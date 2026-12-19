@@ -118,6 +118,8 @@ test('safety choices give feedback and fit a narrow phone', async ({ page }) => 
   await expect(recap).toContainText('Check the address as well as HTTPS.');
   await fits();
   await page.locator('.lesson-controls').getByRole('link').click();
+  await expect(page.getByRole('heading', { name: 'Email Security' })).toBeVisible();
+  await page.getByRole('link', { name: 'All lessons' }).click();
   await expect(page.getByRole('heading', { name: 'Learn cyber security' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Browser Safety/ })).toContainText('9 steps');
 });

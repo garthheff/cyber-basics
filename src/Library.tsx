@@ -1,8 +1,13 @@
 import { useRef } from 'react';
-import { ArrowRight, ChevronDown, Clock3, ExternalLink, LayoutGrid, LifeBuoy, X } from 'lucide-react';
+import {
+  ArrowRight, ChevronDown, Clock3, CloudDownload, Contact, Database, ExternalLink, Fingerprint,
+  Heart, Wifi, KeyRound, LayoutGrid, LifeBuoy, PhoneCall, RefreshCw, ScanFace, ShieldAlert,
+  ShoppingBag, Smartphone, TrendingUp, UsersRound, X,
+} from 'lucide-react';
 import Artwork from './Artwork';
 import Passwords from './Passwords';
 import BrowserSafety from './BrowserSafety';
+import EmailSecurity from './EmailSecurity';
 import Phishing from './Phishing';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
@@ -37,6 +42,48 @@ const topics = [
     format: '9 steps',
     description:
       'See how a website remembers you, spot a fake security check and learn how to sign out safely.',
+  },
+  {
+    title: 'Email Security',
+    kind: 'email',
+    path: '?email',
+    time: '5 min',
+    format: '6 steps',
+    description:
+      'Explore a practice inbox and see why losing access to it can affect your other accounts.',
+  },
+] as const;
+
+const plannedTopics = [
+  {
+    heading: 'Protect yourself',
+    topics: [
+      ['Software Updates', RefreshCw],
+      ['Mobile Phone Security', Smartphone],
+      ['Social Media & Privacy', UsersRound],
+      ['Home Wi-Fi & Smart Devices', Wifi],
+      ['Passkeys', Fingerprint],
+    ],
+  },
+  {
+    heading: 'Recognise the threat',
+    topics: [
+      ['Phone & Impersonation Scams', PhoneCall],
+      ['Online Shopping & Marketplace Scams', ShoppingBag],
+      ['AI & Deepfakes', ScanFace],
+      ['Investment Scams', TrendingUp],
+      ['Romance Scams', Heart],
+    ],
+  },
+  {
+    heading: 'When things go wrong',
+    topics: [
+      ['Data Breaches', Database],
+      ['Identity Theft', Contact],
+      ['Account Recovery', KeyRound],
+      ['Backups & Ransomware', CloudDownload],
+      ['Reporting Cybercrime', ShieldAlert],
+    ],
   },
 ] as const;
 
@@ -161,6 +208,27 @@ function Home() {
           </a>
         ))}
       </div>
+      <section className="planned" aria-labelledby="planned-title">
+        <h2 id="planned-title">Planned lessons</h2>
+        <div className="planned-groups">
+          {plannedTopics.map(({ heading, topics }) => (
+            <div key={heading}>
+              <h3>{heading}</h3>
+              <ul>
+                {topics.map(([title, Icon]) => (
+                  <li key={title}>
+                    <Icon aria-hidden="true" />
+                    <div>
+                      <b>{title}</b>
+                      <small>To be built</small>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -204,6 +272,8 @@ export default function Library() {
           <Phishing />
         ) : page?.kind === 'browser' ? (
           <BrowserSafety />
+        ) : page?.kind === 'email' ? (
+          <EmailSecurity />
         ) : (
           <Home />
         )}

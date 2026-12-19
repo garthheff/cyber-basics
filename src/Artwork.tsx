@@ -1,5 +1,7 @@
 /** Original illustrations shared by the topic cards and lesson headings. */
-export default function Artwork({ kind }: { kind: 'lock' | 'mail' | 'browser' }) {
+const colours = { lock: '#d7ceff', mail: '#bddffb', browser: '#a6e4d6', email: '#ffd39f' };
+
+export default function Artwork({ kind }: { kind: keyof typeof colours }) {
   return (
     <svg
       className="art"
@@ -13,7 +15,7 @@ export default function Artwork({ kind }: { kind: 'lock' | 'mail' | 'browser' })
     >
       <path
         d="M40 96C37 39 91 8 148 14s93 54 69 104c-22 45-75 50-110 46-38-4-65-23-67-68Z"
-        fill={kind === 'lock' ? '#d7ceff' : kind === 'browser' ? '#a6e4d6' : '#bddffb'}
+        fill={colours[kind]}
         stroke="none"
       />
       <path
@@ -75,6 +77,22 @@ export default function Artwork({ kind }: { kind: 'lock' | 'mail' | 'browser' })
           ].map(([x, y]) => (
             <circle key={x} cx={x} cy={y} r="4" fill="#754336" strokeWidth="2" />
           ))}
+        </>
+      ) : kind === 'email' ? (
+        <>
+          <g transform="rotate(-10 122 94)">
+            <rect x="54" y="50" width="141" height="99" rx="12" fill="#6756cb" />
+            <rect x="49" y="44" width="141" height="99" rx="12" fill="#a79bff" />
+            <path d="m53 139 59-47q8-6 16 0l58 47q-3 4-9 4H61q-5 0-8-4Z" fill="#c1b8ff" />
+            <path d="m51 50 61 51q8 6 16 0l60-51q-3-6-10-6H61q-7 0-10 6Z" fill="#fffdf6" />
+            <path d="M81 57h61" stroke="#d8d2fe" strokeWidth="5" />
+          </g>
+          <g transform="rotate(9 177 111)">
+            <path d="M177 64q18 12 40 13v28q0 33-40 51-40-18-40-51V77q22-1 40-13Z" fill="#54c9ac" />
+            <path d="M147 105V86q15-2 30-10" stroke="#bcfff1" strokeWidth="5" />
+            <path d="M171 111a12 12 0 1 1 12 0l3 17h-18Z" fill="#fff" />
+          </g>
+          <path d="m129 28-4-11m16 11 5-10" />
         </>
       ) : (
         <>

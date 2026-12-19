@@ -19,7 +19,13 @@ test('the homepage explains the lessons and expands the author’s introduction'
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await summary.click();
   await expect(purpose).toBeHidden();
-  await expect(page.getByRole('link', { name: /Start lesson/ })).toHaveCount(3);
+  await expect(page.getByRole('link', { name: /Start lesson/ })).toHaveCount(4);
+  const planned = page.getByRole('region', { name: 'Planned lessons' });
+  await expect(planned.getByRole('listitem')).toHaveCount(15);
+  await expect(planned.getByText('To be built', { exact: true })).toHaveCount(15);
+  await expect(planned.locator('a, button')).toHaveCount(0);
+  await expect(planned.getByText('Home Wi-Fi & Smart Devices')).toBeVisible();
+  await expect(planned.getByText('Reporting Cybercrime')).toBeVisible();
 });
 
 test('navigation and assets stay inside the site directory', async ({ page, baseURL }) => {
@@ -46,6 +52,11 @@ test('navigation and assets stay inside the site directory', async ({ page, base
   await expect(page).toHaveURL('./');
   await page.getByRole('link', { name: /Browser Safety/ }).click();
   await page.getByLabel('Jump to step').selectOption({ label: '9. Recap' });
+  await page.getByRole('link', { name: 'Next lesson' }).click();
+  await expect(page).toHaveURL('./?email');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Email Security' })).toBeVisible();
+  await page.getByLabel('Jump to step').selectOption({ label: '6. Recap' });
   await page.locator('.lesson-controls').getByRole('link').click();
   await expect(page).toHaveURL('./');
   await page.getByRole('link', { name: /Spotting Phishing/ }).click();

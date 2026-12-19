@@ -1,0 +1,118 @@
+.guided-course:has(.email-lesson) .lesson-controls {position:static}
+.email-window, .email-settings {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-top: 18px;
+  overflow: hidden;
+}
+.email-bar, .email-byline, .email-account, .email-options, .email-account span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.email-bar {
+  flex-wrap: wrap;
+  padding: 13px 20px;
+  color: #443598;
+  background: var(--lavender);
+  font-weight: 720;
+}
+.email-bar small, .email-bar b, .email-byline small, .email-account span {margin-left:auto}
+.email-bar small {font-weight:550}
+.email-panes {display:grid;grid-template-columns:34% 1fr}
+.email-rows {border-right:1px solid var(--line)}
+.email-lesson .email-rows button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  padding: 14px 17px;
+  border: none;
+  background: white;
+  color: var(--ink);
+  border-radius: 0;
+  margin: 0;
+  gap: 14px;
+}
+.email-lesson .email-rows button + button {border-top:1px solid var(--line)}
+.email-rows button svg, .email-account > svg {color:var(--accent)}
+.email-rows small, .email-account small {display:block;font-weight:450;margin-top:2px}
+.email-rows button[aria-pressed=true] {background:#f1efff;box-shadow:inset 4px 0 var(--accent)}
+.email-lesson .email-rows button:hover {background:#f5f6fc}
+.email-rows button:focus-visible {outline-offset:-4px}
+.email-reading {min-width:0;padding:clamp(18px,2.2vw,27px)}
+.email-byline {padding-bottom:12px;margin-bottom:17px;border-bottom:1px solid var(--line)}
+.email-reading h3 {font-size:1.25rem}
+.email-reading .tip {align-items:flex-start;margin-top:21px}
+.email-reading .tip p {color:var(--ink)}
+.email-demo .email-window {margin-top:0;display:flex;flex-direction:column}
+.email-demo .email-reading {flex:1}
+.email-address, .email-sample {display:block;margin-top:14px}
+.email-address {margin-bottom:15px}
+.email-reading button:disabled {background:#def6ed;color:var(--green);transition:none}
+.email-empty {
+  display: flex;
+  height: 100%;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  color: var(--muted);
+}
+.email-empty svg {width:40px;height:40px;color:#8272d9}
+.email-options {flex-wrap:wrap;margin-top:18px}
+.email-lesson .email-options button {margin:0}
+.email-account {padding:12px 20px;gap:15px}
+.email-account + .email-account, .email-settings > div + div {border-top:1px solid var(--line)}
+.email-account span {font-size:.94rem;color:var(--green);font-weight:650}
+.email-account .blocked {color:#941b24}
+.email-lesson .email-note {margin-top:16px}
+.email-settings > div {display:grid;grid-template-columns:36% 1fr;align-items:center;gap:22px;padding:17px}
+.email-settings button {
+  text-align: left;
+  padding: 13px;
+  background: #f5f6fb;
+  color: var(--ink);
+  border: 1px solid #d0d6e8;
+  justify-content: start;
+}
+.email-settings button span {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-left: auto;
+  border-radius: 22px;
+  padding: 4px 10px;
+  background: #e3e6f1;
+  font-size: .89rem;
+}
+.email-settings button[aria-checked=true] {background:#effbf7;border-color:#9cdac8}
+.email-settings button[aria-checked=true] span {background:var(--green);color:white}
+.email-settings button:not(:disabled):hover {background:var(--lavender);border-color:var(--accent)}
+.email-response ol {margin-top:15px;padding-left:22px}
+.email-response li + li {margin-top:7px}
+.email-guide {margin-top:16px;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:721px) and (max-height:850px) {
+  .email-account {padding-block:7px}
+  .email-account small {display:inline;margin-left:12px}
+  .email-settings > div {padding:11px 15px}
+  .email-settings button {padding:9px 12px}
+}
+@media(max-width:720px) {
+  .email-bar, .email-account {padding:12px 14px;gap:6px}
+  .email-bar small, .email-bar b {width:100%}
+  .email-panes, .email-settings > div {grid-template-columns:minmax(0,1fr)}
+  .email-rows {display:grid;grid-template-columns:1fr 1fr;border:0;border-bottom:1px solid var(--line)}
+  .email-lesson .email-rows button {font-size:.93rem;padding:10px 5px;gap:6px;flex-direction:column;text-align:center}
+  .email-lesson .email-rows button:nth-child(2) {border-top:none}
+  .email-lesson .email-rows button:nth-child(even) {border-left:1px solid var(--line)}
+  .email-rows small {display:none}
+  .email-reading {padding:14px}
+  .email-reading .tip {padding:12px;gap:8px;margin-top:12px}
+  .email-reading .tip svg {width:20px;height:20px}
+  .email-options button {width:100%}
+  .email-byline, .email-account {flex-wrap:wrap}
+  .email-account {column-gap:12px}
+  .email-account span {width:100%;gap:12px}
+  .email-settings > div {padding:14px;gap:10px}
+  .email-reading h3 {font-size:1.1rem}
+}

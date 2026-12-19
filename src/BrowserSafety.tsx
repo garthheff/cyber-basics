@@ -1048,7 +1048,7 @@ const activities = [
 export default function BrowserSafety() {
   const [step, go] = useState(0);
   return (
-    <LessonFrame title="Browser Safety" steps={steps} step={step} go={go}>
+    <LessonFrame title="Browser Safety" steps={steps} step={step} go={go} nextLesson="?email">
       {activities.map((Activity, i) => (
         <section key={steps[i]} hidden={step !== i} className="browser-lesson">
           <Activity />
