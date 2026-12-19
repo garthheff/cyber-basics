@@ -1,0 +1,37 @@
+name: cyber-basics
+services:
+  lessons:
+    build:
+      context: .
+      target: production
+    ports:
+      - "127.0.0.1:${BASICS_PORT:-8081}:80"
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: development
+    ports:
+      - "127.0.0.1:${DEV_PORT:-5174}:5173"
+    volumes:
+      - ./src:/app/src:ro
+      - ./index.html:/app/index.html:ro
+      - ./vite.config.ts:/app/vite.config.ts:ro
+    security_opt: ["no-new-privileges:true"]
+  test:
+    profiles: [test]
+    build:
+      context: .
+      target: development
+    command: ["sh", "-c", "npm run build"]
+    network_mode: none
+    security_opt: ["no-new-privileges:true"]
+  browser-tests:
+    profiles: [browser]
+    build:
+      context: .
+      dockerfile: Dockerfile.browser
+    network_mode: none
+    security_opt: ["no-new-privileges:true"]

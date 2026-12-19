@@ -1,0 +1,11 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.log
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agents/
