@@ -282,8 +282,11 @@ export default function Passwords() {
           ))}
         </div>
         <p>
-          Plaintext shows your password to anyone who sees the table. A hash lets the shop check it
-          without saving a readable copy.
+          Anyone who sees the plaintext table can read your password. <b>With a hash, the shop
+          can check your password without keeping a copy of it.</b> When you sign in, the shop
+          makes a fingerprint of what you type and compares it with the one it saved.
+          That’s why, if you forget your password, the shop can help you reset it but can’t
+          tell you what it was.
         </p>
         <div className="tip">
           <Fingerprint />
