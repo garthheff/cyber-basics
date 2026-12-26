@@ -1,0 +1,173 @@
+WEBVTT
+
+00:00.850 --> 00:04.420
+Sam asks a chatbot when his train
+leaves.
+
+00:04.470 --> 00:06.350
+It says 8:15.
+
+00:06.400 --> 00:10.110
+Did it check the timetable?
+
+00:10.160 --> 00:13.810
+Artificial intelligence helps
+computers do things people do,
+
+00:13.860 --> 00:16.050
+like answering Sam’s question.
+
+00:16.100 --> 00:20.170
+His chatbot uses generative AI to
+write a reply.
+
+00:20.220 --> 00:23.590
+Imagine reading millions of books
+and conversations.
+
+00:23.640 --> 00:27.110
+You’d start noticing which words go
+together.
+
+00:27.160 --> 00:30.200
+A language model learns patterns
+like that.
+
+00:30.250 --> 00:34.800
+Imagine you read, “The train pulled
+into the…”
+
+00:34.850 --> 00:36.380
+What came to mind?
+
+00:36.430 --> 00:40.100
+Station? Maybe a tunnel?
+
+00:40.150 --> 00:44.860
+The model gives each possible next
+piece a score.
+
+00:44.910 --> 00:50.170
+It picks one, adds it to the
+sentence, and repeats.
+
+00:50.220 --> 00:55.380
+Change train to car, and now garage
+sounds likely.
+
+00:55.430 --> 01:00.240
+The words that came before change
+what comes next.
+
+01:00.290 --> 01:01.650
+Here’s the catch.
+
+01:01.700 --> 01:05.300
+8:15 sounds like a real departure
+time.
+
+01:05.350 --> 01:10.100
+Sam’s chatbot never checked if that
+train exists.
+
+01:10.150 --> 01:13.750
+The model predicts what words fit
+together.
+
+01:13.800 --> 01:16.200
+Even when it’s missing a fact,
+
+01:16.250 --> 01:20.100
+it can fill the gap with something
+that sounds right.
+
+01:20.150 --> 01:24.390
+Sam checks tomorrow’s timetable in
+the train company’s app.
+
+01:24.440 --> 01:27.090
+His train leaves at 8:50.
+
+01:27.140 --> 01:30.050
+The earlier train doesn’t exist.
+
+01:30.100 --> 01:33.860
+That made-up departure is called a
+hallucination.
+
+01:33.910 --> 01:36.420
+Sam verified the time by checking
+
+01:36.470 --> 01:40.160
+the original timetable for the right
+route and date.
+
+01:40.210 --> 01:44.820
+Now Sam gives an AI agent a goal.
+
+01:44.870 --> 01:50.170
+Find me the cheapest train that
+arrives before ten tomorrow.
+
+01:50.220 --> 01:52.850
+An agent can use tools.
+
+01:52.900 --> 01:56.470
+It checks the timetable, reads the
+results,
+
+01:56.520 --> 02:00.210
+then decides what to do next.
+
+02:00.260 --> 02:02.910
+The cheapest train arrives too late.
+
+02:02.960 --> 02:05.810
+So the agent checks the next fare.
+
+02:05.860 --> 02:10.180
+Twenty dollars, arriving at 9:40.
+
+02:10.230 --> 02:15.790
+Before it buys anything, Sam checks
+the date and price.
+
+02:15.840 --> 02:20.260
+He only gave it permission to
+search.
+
+02:20.310 --> 02:23.730
+That’s where cyber safety comes in.
+
+02:23.780 --> 02:26.410
+A wrong answer can confuse you.
+
+02:26.460 --> 02:30.070
+A wrong action can cost you money.
+
+02:30.120 --> 02:34.340
+Give an agent only the access it
+needs.
+
+02:34.390 --> 02:40.130
+Keep payments and private messages
+under your control.
+
+02:40.180 --> 02:43.150
+That’s the simple version.
+
+02:43.200 --> 02:48.300
+Now you know something many people
+miss when they use AI.
+
+02:50.190 --> 02:52.200
+Ask three questions.
+
+02:52.250 --> 02:54.030
+What did it predict?
+
+02:54.080 --> 02:56.090
+What did it check?
+
+02:56.140 --> 02:59.750
+And what can it do on my behalf?

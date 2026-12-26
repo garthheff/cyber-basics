@@ -209,6 +209,19 @@ const illustrations = {
   'browser-safety': <Cookie />,
   'data-breach': <Leak />,
   ai: <Robot />,
+  'how-ai-works': (
+    <g transform="rotate(-6 300 165)">
+      <rect x="178" y="65" width="231" height="188" rx="44" fill={white} />
+      <rect x="195" y="101" width="197" height="79" rx="18" fill={purple} />
+      <path d="M294 102v76M251 84h87" />
+      <path d="M180 196h227v28q-4 29-39 29H219q-38 0-39-29Z" fill={gold} />
+      <circle cx="223" cy="222" r="12" fill={white} />
+      <circle cx="365" cy="222" r="12" fill={white} />
+      <path d="M228 254l-39 32m169-32 39 32m-188-14h170" />
+      <path d="M347 40h101q23 0 23 23v42q0 23-23 23h-47l-37 26v-26h-17q-23 0-23-23V63q0-23 23-23Z" fill={ink} />
+      {[363,398,433].map(x => <circle key={x} cx={x} cy="84" r="9" fill={white} stroke="none" />)}
+    </g>
+  ),
   help: <image href="./art/margaret.svg" x="107" y="32" width="386" height="246" />,
 };
 export function Cover({ slug }: { slug: Slug }) {

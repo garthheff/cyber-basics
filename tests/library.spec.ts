@@ -39,7 +39,7 @@ async function expectPanel(dialog: Locator, expanded?: 'Chapters' | 'Transcript'
   if (!expanded) await expect(dialog.locator('.cue')).toHaveCount(0);
 }
 
-test('home shows only the nine videos and makes no media or off-site requests', async ({
+test('home shows only the ten videos and makes no media or off-site requests', async ({
   page,
   baseURL,
 }) => {
@@ -50,7 +50,7 @@ test('home shows only the nine videos and makes no media or off-site requests', 
   });
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('strong?');
-  await expect(page.locator('article')).toHaveCount(9);
+  await expect(page.locator('article')).toHaveCount(10);
   await expect(page.locator('.feature-picture image')).toHaveAttribute(
     'href',
     './art/sam-laptop.svg',
@@ -81,6 +81,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'ai',
     'caller',
     'help',
+    'how-ai-works',
   ];
   const order = () =>
     page
@@ -92,7 +93,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
   for (const [name, expected] of [
     ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
     ['Scams', ['phishing', 'ai', 'caller', 'help']],
-    ['Privacy & security', ['browser-safety', 'data-breach']],
+    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works']],
     ['All videos', creationOrder],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -106,7 +107,7 @@ test('topic and search work together, including clearing a search with no result
   await page.goto('./');
   for (const [name, n] of [
     ['Scams', 4],
-    ['Privacy & security', 2],
+    ['Privacy & security', 3],
     ['Passwords', 3],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -120,11 +121,11 @@ test('topic and search work together, including clearing a search with no result
   await expect(page.locator('article a')).toHaveAttribute('href', '?watch=mfa');
   await field.fill('scam');
   await page.getByRole('button', { name: 'Show all videos' }).click();
-  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByRole('article')).toHaveCount(10);
   await field.fill('margaret');
   await expect(page.locator('article a')).toHaveAttribute('href', '?watch=help');
   await field.press('Escape');
-  await expect(page.getByRole('article')).toHaveCount(9);
+  await expect(page.getByRole('article')).toHaveCount(10);
 });
 
 for (const episode of videos) {
@@ -276,6 +277,8 @@ test('Next video is available with details hidden and resets the menu on every e
   await expect(page).toHaveURL('./?watch=browser-safety');
   await expectDetailsClosed(dialog);
   await page.goto('./?watch=help');
+  await next.click();
+  await expect(page).toHaveURL('./?watch=how-ai-works');
   await expectDetailsClosed(dialog);
   await expect(next).toHaveCount(0);
   await openDetails(dialog);
@@ -324,7 +327,7 @@ test('legacy bookmarks open a relevant video without playing sound', async ({ pa
   }
   await page.goto('./?watch=unknown');
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(9);
+  await expect(page.locator('article')).toHaveCount(10);
 });
 
 test('Back closes the player, Forward returns paused and preserves filters', async ({ page }) => {
@@ -351,7 +354,7 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('./');
-    await expect(page.locator('article')).toHaveCount(9);
+    await expect(page.locator('article')).toHaveCount(10);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.locator('.feature .watch').click();
     await expect(page.locator('.viewer')).toBeVisible();

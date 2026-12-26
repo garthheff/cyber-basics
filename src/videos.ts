@@ -100,6 +100,15 @@ export const videos: Episode[] = [
     color: '#c4b0fa',
     keywords: 'virus fake warning pop-up popup tech support remote access Windows Microsoft',
   },
+  {
+    slug: 'how-ai-works',
+    title: 'How does AI work?',
+    description: 'Sam’s chatbot says his train leaves at 8:15. Did it check the timetable or just predict a convincing answer?',
+    duration: 180,
+    topic: 'Privacy & security',
+    color: '#90e2e8',
+    keywords: 'artificial intelligence generative AI agentic agents hallucinations language models verification permissions',
+  },
 ];
 
 export const featured = videos[0];

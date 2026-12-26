@@ -652,5 +652,79 @@
       "start": 170.1,
       "title": "Check independently"
     }
+  ],
+  "how-ai-works": [
+    {
+      "start": 0,
+      "title": "Sam asks about his train"
+    },
+    {
+      "start": 10.1,
+      "title": "What is AI?"
+    },
+    {
+      "start": 20.1,
+      "title": "How models learn"
+    },
+    {
+      "start": 30.1,
+      "title": "Finish the sentence"
+    },
+    {
+      "start": 40.1,
+      "title": "Predicting tokens"
+    },
+    {
+      "start": 50.1,
+      "title": "Context"
+    },
+    {
+      "start": 60.1,
+      "title": "An unchecked claim"
+    },
+    {
+      "start": 70.1,
+      "title": "Why AI fills gaps"
+    },
+    {
+      "start": 80.1,
+      "title": "Check the source"
+    },
+    {
+      "start": 90.1,
+      "title": "What is a hallucination?"
+    },
+    {
+      "start": 100.1,
+      "title": "Setting a goal"
+    },
+    {
+      "start": 110.1,
+      "title": "Using tools"
+    },
+    {
+      "start": 120.1,
+      "title": "Comparing fares"
+    },
+    {
+      "start": 130.1,
+      "title": "Asking permission"
+    },
+    {
+      "start": 140.1,
+      "title": "Cyber safety"
+    },
+    {
+      "start": 150.1,
+      "title": "Limiting access"
+    },
+    {
+      "start": 160.1,
+      "title": "The simple version"
+    },
+    {
+      "start": 170.1,
+      "title": "Three questions"
+    }
   ]
 }
