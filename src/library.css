@@ -209,7 +209,7 @@ nav {
   height: 16px;
 }
 h1 {
-  font-size: clamp(3rem, 5.15vw, 4.85rem);
+  font-size: clamp(2.48rem, 4.55vw, 3.925rem);
   font-weight: 880;
   letter-spacing: -0.062em;
   line-height: 1.006;
@@ -410,8 +410,16 @@ h3 {
   font-weight: 800;
   line-height: 1.19;
 }
+.episode-number {
+  display: block;
+  margin-top: 19px;
+  font-size: 14px;
+  font-weight: 780;
+  letter-spacing: 0.015em;
+  color: var(--purple);
+}
 .tile h3 {
-  margin: 21px 0 8px;
+  margin: 5px 0 8px;
 }
 .tile p,
 .empty p,
@@ -606,7 +614,7 @@ dialog::backdrop {
     padding: 30px 0 32px 28px;
   }
   h1 {
-    font-size: clamp(2.5rem, 5.85vw, 3.25rem);
+    font-size: clamp(1.95rem, 4.7vw, 2.65rem);
     margin: 17px 0 20px;
   }
   .feature-copy p {
@@ -695,7 +703,7 @@ dialog::backdrop {
     height: 14px;
   }
   h1 {
-    font-size: clamp(2.5rem, 10.75vw, 3.4rem);
+    font-size: clamp(2rem, 9.35vw, 3.5rem);
     margin: 14px 0 19px;
   }
   .feature-copy p {
@@ -742,7 +750,7 @@ dialog::backdrop {
     gap: 30px;
   }
   .tile h3 {
-    margin: 17px 0 6px;
+    margin: 5px 0 6px;
     font-size: 23px;
   }
   .play-icon {
@@ -812,7 +820,7 @@ dialog::backdrop {
     gap: 11px;
   }
   h1 {
-    font-size: 35px;
+    font-size: 9.5vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Captions, Check, Link2, Play, X } from 'lucide-react';
-import { clock, getChapters, watchURL } from './videos';
+import { ArrowRight, Captions, Check, ChevronDown, Link2, Play, X } from 'lucide-react';
+import { Cover } from './Covers';
+import { clock, episodeNumber, getChapters, videos, watchURL } from './videos';
 import type { Episode } from './videos';
 import './player.css';
 
@@ -10,16 +11,20 @@ export default function Player({
   video,
   play,
   close,
+  next,
 }: {
   video: Episode;
   play: boolean;
   close: () => void;
+  next: (video: Episode) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const track = useRef<HTMLTrackElement>(null);
   const [time, setTime] = useState(0);
-  const [transcript, setTranscript] = useState(false);
+  const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
+  const number = episodeNumber(video);
+  const following = videos[number];
   const [cues, setCues] = useState<Cue[]>([]);
   const [started, setStarted] = useState(false);
   const [subtitles, setSubtitles] = useState(false);
@@ -29,9 +34,10 @@ export default function Player({
   const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready');
   const link = new URL(watchURL(video), window.location.href).href;
   const base = './videos/' + video.slug;
-  const chapters = getChapters(video);
-  const rows = transcript ? cues : chapters.map(({ start, title }) => ({ time: start, text: title }));
-  const list = useRef<HTMLDivElement>(null);
+  const rows =
+    panel === 'Chapters'
+      ? getChapters(video).map(({ start, title }) => ({ time: start, text: title }))
+      : cues;
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
@@ -147,7 +153,7 @@ export default function Player({
         </div>
         <div className="viewer-details">
           <div className="video-meta">
-            {video.topic} <span>·</span> {clock(video.duration)}
+            Episode {number} of {videos.length} <span>·</span> {clock(video.duration)}
           </div>
           <h2 id="video-title">{video.title}</h2>
           <p>{video.description}</p>
@@ -193,47 +199,75 @@ export default function Player({
             />
           )}
           <div className="modes" role="group" aria-label="Video navigation">
-            {['Chapters', 'Transcript'].map((label, index) => (
+            {(['Chapters', 'Transcript'] as const).map((label) => (
               <button
                 key={label}
-                aria-pressed={index === +transcript}
-                onClick={() => {
-                  setTranscript(!!index);
-                  list.current?.scrollTo(0, 0);
-                }}
+                aria-expanded={panel === label}
+                aria-controls={panel === label ? 'cue-list' : undefined}
+                onClick={() => setPanel((open) => (open === label ? null : label))}
               >
-                {label}
+                {label} <ChevronDown size={18} aria-hidden="true" />
               </button>
             ))}
           </div>
-          <div
-            className="cue-list"
-            ref={list}
-            tabIndex={0}
-            role="region"
-            aria-label={transcript ? 'Transcript' : 'Chapters'}
-          >
-            {transcript && !rows.length && (
-              <p>
-                {captionsFailed
-                  ? 'Captions could not be loaded. Try refreshing this page.'
-                  : 'Loading transcript…'}
-              </p>
-            )}
-            {rows.map(({ time: start, text }, i) => (
-              <button
-                key={start}
-                className="cue"
-                aria-current={
-                  time >= start && (!rows[i + 1] || time < rows[i + 1].time) ? 'true' : undefined
-                }
-                onClick={() => jump(start)}
-              >
-                <span>{clock(start)}</span>
-                {text}
-              </button>
-            ))}
-          </div>
+          {panel && (
+            <div
+              key={panel}
+              id="cue-list"
+              className="cue-list"
+              tabIndex={0}
+              role="region"
+              aria-label={panel}
+            >
+              {panel === 'Transcript' && !rows.length && (
+                <p>
+                  {captionsFailed
+                    ? 'Captions could not be loaded. Try refreshing this page.'
+                    : 'Loading transcript…'}
+                </p>
+              )}
+              {rows.map(({ time: start, text }, i) => (
+                <button
+                  key={start}
+                  className="cue"
+                  aria-current={
+                    time >= start && (!rows[i + 1] || time < rows[i + 1].time) ? 'true' : undefined
+                  }
+                  onClick={() => jump(start)}
+                >
+                  <span>{clock(start)}</span>
+                  {text}
+                </button>
+              ))}
+            </div>
+          )}
+          {following && (
+            <a
+              className="next-video"
+              href={watchURL(following)}
+              onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.button !== 0
+                )
+                  return;
+                event.preventDefault();
+                next(following);
+              }}
+            >
+              <span className="next-thumb" style={{ backgroundColor: following.color }}>
+                <Cover slug={following.slug} />
+              </span>
+              <span>
+                <span className="next-label">Next video · {clock(following.duration)}</span>
+                {following.title}
+              </span>
+              <ArrowRight size={20} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
     </dialog>

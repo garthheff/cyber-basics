@@ -4,7 +4,7 @@ import { ArrowUp, ArrowUpRight, Clock3, LifeBuoy, Play, Search, X } from 'lucide
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
 import Player from './Player';
-import { clock, featured, linkedVideo, topics, videos, watchURL } from './videos';
+import { clock, episodeNumber, featured, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
@@ -119,7 +119,7 @@ function PlayLink({
       href={watchURL(video)}
       className={className}
       onClick={handleClick}
-      aria-label={'Watch ' + video.title + ' (' + clock(video.duration) + ')'}
+      aria-label={`Watch episode ${episodeNumber(video)}, ${video.title} (${clock(video.duration)})`}
     >
       {children}
     </a>
@@ -143,13 +143,13 @@ function Feature({ open }: { open: (video: Episode) => void }) {
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
           </svg>
-          Featured video
+          Start here · Episode 1
         </div>
         <h1 id="featured-title">
-          Help! Have I<br />
-          been{' '}
+          What makes a<br />
+          password{' '}
           <span>
-            hacked?
+            strong?
             <svg aria-hidden="true" viewBox="0 0 280 19" preserveAspectRatio="none">
               <path
                 d="M4 14Q106 -4 274 10"
@@ -223,6 +223,11 @@ export default function Library() {
   function openVideo(video: Episode) {
     opener.current = document.activeElement as HTMLElement;
     history.pushState({ fromLibrary: true }, '', watchURL(video));
+    setPage({ video, play: true });
+  }
+  function playNext(video: Episode) {
+    // Closing a sequence should return to the library in a single step.
+    history.replaceState(history.state, '', watchURL(video));
     setPage({ video, play: true });
   }
   function closeVideo() {
@@ -329,6 +334,7 @@ export default function Library() {
                     </span>
                     <span className="time">{clock(video.duration)}</span>
                   </div>
+                  <span className="episode-number">Episode {episodeNumber(video)}</span>
                   <h3>{video.title}</h3>
                   <p>{video.description}</p>
                 </PlayLink>
@@ -363,7 +369,13 @@ export default function Library() {
       </footer>
       {info && <Info name={info} close={() => setInfo(undefined)} />}
       {page.video && (
-        <Player key={page.video.slug} video={page.video} play={page.play} close={closeVideo} />
+        <Player
+          key={page.video.slug}
+          video={page.video}
+          play={page.play}
+          close={closeVideo}
+          next={playNext}
+        />
       )}
     </>
   );

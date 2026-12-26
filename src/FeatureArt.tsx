@@ -18,7 +18,7 @@ export function Star({
   );
 }
 
-// The same Margaret, laptop and daisy sticker that appear in the film.
+// Sam at his laptop in the opening episode.
 export function FeatureArt() {
   return (
     <svg
@@ -37,7 +37,7 @@ export function FeatureArt() {
         fill="#b09af4"
         stroke="none"
       />
-      <image href="./art/margaret.svg" x="101" y="68" width="760" height="480" />
+      <image href="./art/sam-laptop.svg" x="80" y="64" width="820" height="485" />
       <g transform="translate(650 119) rotate(7)">
         <path
           d="M-129-81H129Q151-81 151-59V54Q151 78 127 78H34L-10 110L-7 78H-129Q-151 78-151 54V-59Q-151-81-129-81Z"
@@ -48,17 +48,27 @@ export function FeatureArt() {
           d="M-129-81H129Q151-81 151-59V54Q151 78 127 78H34L-10 110L-7 78H-129Q-151 78-151 54V-59Q-151-81-129-81Z"
           fill="#fffdf4"
         />
-        <path d="M-82-44Q-75-57-66-44L-19 35Q-13 48-28 48H-121Q-137 48-130 34Z" fill="#ffcf4b" />
-        <path d="M-74-14v27" strokeWidth="11" />
-        <circle cx="-74" cy="30" r="6" fill="#16151f" stroke="none" />
-        <path d="M4-29h113M4-1h90M4 27h58" strokeWidth="11" />
+        <g transform="translate(-87 4)">
+          <path d="M-24-11v-19a24 24 0 0 1 48 0v19" strokeWidth="13" />
+          <rect x="-38" y="-15" width="76" height="63" rx="12" fill="#ffcf4b" />
+          <circle cy="11" r="10" stroke="none" fill="#16151f" />
+          <path d="M0 12v16" strokeWidth="10" />
+        </g>
+        {[-8, 33, 74, 115].map((x) => (
+          <path
+            key={x}
+            transform={`translate(${x} 2)`}
+            d="M0-14v28M-12-7 12 7M-12 7 12-7"
+            strokeWidth="8"
+          />
+        ))}
       </g>
-      <path d="M435 109l27-37m-7 70 31-9M846 111l39-20m-34 57 49 4m-65-79 11-28" strokeWidth="9" />
-      <Star x={91} y={207} size={1.08} color="#ffda53" />
-      <Star x={840} y={403} size={1.28} color="#ffda53" />
+      <path d="M846 111l39-20m-34 57 49 4m-65-79 11-28" strokeWidth="9" />
+      <Star x={85} y={203} size={1.08} color="#ffda53" />
+      <Star x={864} y={404} size={1.28} color="#ffda53" />
       <Star x={893} y={345} size={0.62} />
       <Star x={149} y={99} size={0.63} />
-      <path d="M118 352l-41-15m36 53-24 6" strokeWidth={8} />
+      <path d="M97 299l-41-15m36 53-24 6" strokeWidth={8} />
     </svg>
   );
 }

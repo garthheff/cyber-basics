@@ -2,7 +2,7 @@
 
 [Watch Cyber Basics](https://garthheff.github.io/cyber-basics/) for short, narrated stories that explain why everyday online safety advice matters and how to put it into practice.
 
-The library covers password safety, phishing, caller ID, multi-factor authentication, password managers, browser safety, data breaches, AI scams and fake computer warnings. Each episode includes English captions, a searchable topic description, chapter links, a transcript and adjustable playback speed. The stories use fictional examples and provide general guidance.
+The library follows the order the videos were made, starting with password safety, multi-factor authentication, browser safety and password managers. The series continues with data breaches, phishing, AI scams, caller ID and fake computer warnings. Viewers can choose Next video to continue the story. Chapters and Transcript start collapsed and open on request. Each episode includes English captions, a searchable topic description, chapter links, a transcript and adjustable playback speed. The stories use fictional examples and provide general guidance.
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
@@ -30,7 +30,7 @@ python3 scripts/posters.py
 
 The library uses files named `example.mp4`, `example.webm`, `example.vtt` and `example.jpg` in `public/videos/`. MP4 is the preferred format and WebM supports browsers without H.264. Each viewer loads one version. The poster is a still from the opening scene.
 
-Add the episode's chapter titles and start times in seconds to `src/chapters.json`. Add its description, duration, topic and search terms to `src/videos.ts` and its illustration to `src/Covers.tsx`. The player uses the same WebVTT cues for captions and the transcript. Check the start and end of each spoken section before publishing.
+Append new videos to the end of the series so earlier episode numbers stay the same. Add the episode's chapter titles and start times in seconds to `src/chapters.json`. Add its description, duration, topic and search terms to `src/videos.ts` and its illustration to `src/Covers.tsx`. The player uses the same WebVTT cues for captions and the transcript. Check the start and end of each spoken section before publishing.
 
 ## Test and publish
 

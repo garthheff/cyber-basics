@@ -14,6 +14,7 @@ export type Episode = {
   keywords: string;
 };
 
+// Keep the original release order, including when the library is filtered.
 export const videos: Episode[] = [
   {
     slug: 'password-safety',
@@ -26,24 +27,6 @@ export const videos: Episode[] = [
     keywords: 'unique hashing salt reuse sign in login',
   },
   {
-    slug: 'phishing',
-    title: 'Can you spot a phishing scam?',
-    description: 'A bank email, a delivery text and a message from a friend. Only one is real.',
-    duration: 179,
-    topic: 'Scams',
-    color: '#ffcf62',
-    keywords: 'fake website parcel SMS links email social media',
-  },
-  {
-    slug: 'caller',
-    title: 'Can you trust caller ID?',
-    description: 'The number matches the one on Sam’s bank card. How can a scammer be calling?',
-    duration: 132,
-    topic: 'Scams',
-    color: '#ffab9c',
-    keywords: 'phone call spoofing impersonation bank fraud',
-  },
-  {
     slug: 'mfa',
     title: 'Why use a second sign-in step?',
     description:
@@ -52,15 +35,6 @@ export const videos: Episode[] = [
     topic: 'Passwords',
     color: '#a3d5ff',
     keywords: 'two factor 2fa code authenticator verification login',
-  },
-  {
-    slug: 'password-vaults',
-    title: 'How do password managers work?',
-    description: 'Follow Sam as he sets up a password vault and learns how to keep it safe.',
-    duration: 179,
-    topic: 'Passwords',
-    color: '#c5b4ff',
-    keywords: 'autofill passphrase encryption apps master passwords',
   },
   {
     slug: 'browser-safety',
@@ -72,6 +46,15 @@ export const videos: Episode[] = [
     keywords: 'tabs cookies session log out hotel TV extensions browsing',
   },
   {
+    slug: 'password-vaults',
+    title: 'How do password managers work?',
+    description: 'Follow Sam as he sets up a password vault and learns how to keep it safe.',
+    duration: 179,
+    topic: 'Passwords',
+    color: '#c5b4ff',
+    keywords: 'autofill passphrase encryption apps master passwords',
+  },
+  {
     slug: 'data-breach',
     title: 'What is a data breach?',
     description: 'A shop loses Sam’s details. What should he check first, and what can he change?',
@@ -81,6 +64,15 @@ export const videos: Episode[] = [
     keywords: 'stolen personal information exposed identity hack leaked email',
   },
   {
+    slug: 'phishing',
+    title: 'Can you spot a phishing scam?',
+    description: 'A bank email, a delivery text and a message from a friend. Only one is real.',
+    duration: 179,
+    topic: 'Scams',
+    color: '#ffcf62',
+    keywords: 'fake website parcel SMS links email social media',
+  },
+  {
     slug: 'ai',
     title: 'What is AI hacking?',
     description: 'A familiar voice asks Sam for money. Learn how to check who’s really calling.',
@@ -88,6 +80,15 @@ export const videos: Episode[] = [
     topic: 'Scams',
     color: '#90e2e8',
     keywords: 'voice clone deepfake video artificial intelligence ads investment',
+  },
+  {
+    slug: 'caller',
+    title: 'Can you trust caller ID?',
+    description: 'The number matches the one on Sam’s bank card. How can a scammer be calling?',
+    duration: 132,
+    topic: 'Scams',
+    color: '#ffab9c',
+    keywords: 'phone call spoofing impersonation bank fraud',
   },
   {
     slug: 'help',
@@ -100,7 +101,8 @@ export const videos: Episode[] = [
   },
 ];
 
-export const featured = videos.find((v) => v.slug === 'help')!;
+export const featured = videos[0];
+export const episodeNumber = (episode: Episode) => videos.indexOf(episode) + 1;
 export const getChapters = (episode: Episode) => chapters[episode.slug];
 export const clock = (seconds: number) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
