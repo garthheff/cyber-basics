@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { Cover } from './Covers';
-import { clock, episodeNumber, getChapters, videos, watchURL } from './videos';
+import { clock, episodeNumber, getChapters, recommendedVideo, videos, watchURL } from './videos';
 import type { Episode } from './videos';
 import './player.css';
 
@@ -37,7 +37,7 @@ export default function Player({
   const DetailsIcon = detailsOpen ? PanelRightClose : PanelRightOpen;
   const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
   const number = episodeNumber(video);
-  const following = videos[number];
+  const following = recommendedVideo(video);
   const [cues, setCues] = useState<Cue[]>([]);
   const [started, setStarted] = useState(false);
   const [subtitles, setSubtitles] = useState(false);
@@ -114,11 +114,11 @@ export default function Player({
     player.current?.pause();
     close();
   };
-  const nextLink = following && (
+  const nextLink = (
     <a
       className="next-video"
       href={watchURL(following)}
-      aria-label={'Next video, ' + following.title}
+      aria-label={'Recommended viewing, ' + following.title}
       title={following.title}
       onClick={(event) => {
         if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0)
@@ -133,12 +133,15 @@ export default function Player({
             <Cover slug={following.slug} />
           </span>
           <span>
-            <span className="next-label">Next video · {clock(following.duration)}</span>
+            <span className="next-label">Recommended viewing · {clock(following.duration)}</span>
             {following.title}
           </span>
         </>
       ) : (
-        'Next video'
+        <span className="recommendation">
+          <span>Recommended</span>
+          {following.title}
+        </span>
       )}
       <ArrowRight size={18} aria-hidden="true" />
     </a>

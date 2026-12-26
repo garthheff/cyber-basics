@@ -249,17 +249,17 @@ test('chapters and transcript can each be closed and only one can be open', asyn
   await expectPanel(dialog);
 });
 
-test('Next video is available with details hidden and resets the menu on every episode', async ({
+test('A recommendation is available with details hidden and resets the menu on every episode', async ({
   page,
 }) => {
   await page.goto('./?watch=password-safety');
   const dialog = page.getByRole('dialog');
-  const next = dialog.getByRole('link', { name: /^Next video/ });
+  const next = dialog.getByRole('link', { name: /^Recommended viewing/ });
   await expectDetailsClosed(dialog);
   await expect(next).toHaveCount(1);
   await expect(next).toBeVisible();
   await expect(next).toHaveAttribute('href', '?watch=mfa');
-  await expect(next).toHaveText('Next video');
+  await expect(next).toContainText(videos[1].title);
   await openDetails(dialog);
   await expect(next).toContainText(videos[1].title);
   await expect(next.locator('.next-thumb')).toBeVisible();
@@ -276,13 +276,28 @@ test('Next video is available with details hidden and resets the menu on every e
   await next.click();
   await expect(page).toHaveURL('./?watch=browser-safety');
   await expectDetailsClosed(dialog);
-  await page.goto('./?watch=help');
-  await next.click();
-  await expect(page).toHaveURL('./?watch=how-ai-works');
-  await expectDetailsClosed(dialog);
-  await expect(next).toHaveCount(0);
-  await openDetails(dialog);
-  await expect(next).toHaveCount(0);
+  const recommendations = [
+    ['browser-safety', 'password-vaults'],
+    ['password-vaults', 'data-breach'],
+    ['data-breach', 'phishing'],
+    ['phishing', 'caller'],
+    ['ai', 'caller'],
+    ['caller', 'help'],
+    ['help', 'browser-safety'],
+    ['how-ai-works', 'ai'],
+  ];
+  for (const [current, target] of recommendations) {
+    await page.goto('./?watch=' + current);
+    await expectDetailsClosed(dialog);
+    const title = videos.find((episode) => episode.slug === target)!.title;
+    await expect(next).toContainText(title);
+    await expect(next).toHaveAttribute('href', '?watch=' + target);
+    await openDetails(dialog);
+    await expect(next).toContainText(title);
+    await next.click();
+    await expect(page).toHaveURL('./?watch=' + target);
+    await expectDetailsClosed(dialog);
+  }
 });
 
 test('a shared link starts paused and the bank-call transcript jumps to the correct part', async ({

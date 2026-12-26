@@ -111,6 +111,23 @@ export const videos: Episode[] = [
   },
 ];
 
+// Follow the closing lesson, independently of release order.
+const followUps: Record<Slug, Slug> = {
+  'password-safety': 'mfa',
+  mfa: 'browser-safety',
+  'browser-safety': 'password-vaults',
+  'password-vaults': 'data-breach',
+  'data-breach': 'phishing',
+  phishing: 'caller',
+  ai: 'caller',
+  caller: 'help',
+  help: 'browser-safety',
+  'how-ai-works': 'ai',
+};
+
+export const recommendedVideo = (episode: Episode) =>
+  videos.find(({ slug }) => slug === followUps[episode.slug])!;
+
 export const featured = videos[0];
 export const episodeNumber = (episode: Episode) => videos.indexOf(episode) + 1;
 export const getChapters = (episode: Episode) => chapters[episode.slug];

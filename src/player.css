@@ -1,5 +1,5 @@
 .viewer {
-  --toolbar-height: 56px;
+  --toolbar-height: 70px;
   --video-height: min(calc(94dvh - var(--toolbar-height) - 4px), 850px, 95vw);
   --video-width: max(300px, calc(var(--video-height) * 9 / 16));
   width: calc(var(--video-width) + 4px);
@@ -19,8 +19,8 @@
 .viewer-toolbar {
   height: var(--toolbar-height);
   justify-content: space-between;
-  gap: 10px;
-  padding: 0 12px 0 16px;
+  gap: 8px;
+  padding: 0 10px;
   border-bottom: 2px solid var(--ink);
   font-size: 15px;
 }
@@ -36,6 +36,27 @@
 }
 .viewer-toolbar .next-video {
   color: var(--purple);
+}
+.recommendation {
+  font-size: 14px;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.recommendation > span {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.viewer-toolbar .details-toggle,
+.viewer-toolbar svg,
+.viewer-toolbar .close {
+  flex-shrink: 0;
+}
+@media (max-width: 390px), (max-height: 710px) {
+  .viewer-toolbar .details-toggle svg { display: none; }
+  .viewer-toolbar .details-toggle { font-size: 13px; }
+  .recommendation { font-size: 13px; }
 }
 .details-toggle:hover,
 .viewer-toolbar .next-video:hover {
