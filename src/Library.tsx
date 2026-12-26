@@ -8,8 +8,6 @@ import {
   Download,
   FileText,
   IdCard,
-  Landmark,
-  PhoneCall,
   Info as InfoIcon,
   LifeBuoy,
   MailSearch,
@@ -27,8 +25,6 @@ import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
 
-const contactCard = './australian-scam-help.png';
-
 const resources = [
   {
     title: 'IDCARE',
@@ -36,20 +32,6 @@ const resources = [
     description: 'Get free help if your identity or personal details are at risk. Call 1800 595 160.',
     icon: LifeBuoy,
     color: '#ffbc9e',
-  },
-  {
-    title: 'ReportCyber',
-    url: 'https://www.cyber.gov.au/submit-a-report?report_type=individual',
-    description: 'Report cybercrime to Australian police, including identity theft or a hacked account.',
-    icon: Landmark,
-    color: '#9acfff',
-  },
-  {
-    title: 'Australian Cyber Security Hotline',
-    url: 'https://www.cyber.gov.au/guidance/help-during-a-cybercrime',
-    description: 'Call 1300 292 371 any time for advice on a cyber incident or help making a report.',
-    icon: PhoneCall,
-    color: '#a8efba',
   },
   {
     title: 'Scamwatch',
@@ -60,9 +42,9 @@ const resources = [
   },
   {
     title: 'Australian Cyber Security Centre',
-    url: 'https://www.cyber.gov.au/protect-yourself-and-your-family-online',
+    url: 'https://www.cyber.gov.au/',
     description:
-      'Find step-by-step advice on protecting your devices, accounts and personal information.',
+      'Get safety advice, report cybercrime through ReportCyber or call the 24-hour hotline on 1300 292 371.',
     icon: ShieldCheck,
     color: '#83dfc9',
   },
@@ -117,22 +99,13 @@ function Resources() {
             </span>
           </a>
         ))}
-        <a href={contactCard} download="Australian-scam-help.png">
-          <span className="resource-icon" style={{ backgroundColor: '#cbb9ff' }}>
-            <Download size={26} aria-hidden="true" />
-          </span>
-          <h3>Australian scam help card</h3>
-          <p>Keep the phone numbers and websites from Margaret’s story handy, even when you’re offline.</p>
-          <span className="resource-address">
-            Save contact card <Download size={19} aria-hidden="true" />
-          </span>
-        </a>
       </div>
     </section>
   );
 }
 
 function ScamHelp() {
+  const contactCard = './australian-scam-help.png';
   return (
     <>
       <div className="help-heading">

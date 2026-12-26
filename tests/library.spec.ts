@@ -422,22 +422,19 @@ test('homepage guidance leads to trusted resources on desktop and mobile', async
     await note.getByRole('link', { name: 'Trusted resources' }).click();
     const section = page.getByRole('region', { name: 'Trusted resources' });
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
-    await expect(section.getByRole('link')).toHaveCount(9);
-    const card = section.getByRole('link', { name: /Save contact card/ });
-    await expect(card).toHaveAttribute('download', 'Australian-scam-help.png');
-    const [download] = await Promise.all([page.waitForEvent('download'), card.click()]);
-    expect(await download.failure()).toBeNull();
+    const links = section.getByRole('link');
+    await expect(links).toHaveCount(6);
+    await expect(section.locator('[download]')).toHaveCount(0);
+    const hosts = await links.evaluateAll((items) =>
+      items.map((item) => (item as HTMLAnchorElement).hostname.replace(/^www\./, '')),
+    );
+    expect(new Set(hosts).size).toBe(hosts.length);
     for (const [name, url] of [
       ['Scamwatch', 'https://www.scamwatch.gov.au/'],
       ['IDCARE', 'https://www.idcare.org/contact'],
-      ['ReportCyber', 'https://www.cyber.gov.au/submit-a-report?report_type=individual'],
-      ['Australian Cyber Security Hotline', 'https://www.cyber.gov.au/guidance/help-during-a-cybercrime'],
       ['Privacy regulator', 'https://www.oaic.gov.au/privacy/your-privacy-rights/data-breaches'],
       ['Credential Protection Register', 'https://www.idmatch.gov.au/about-our-services/credential-protection-register'],
-      [
-        'Australian Cyber Security Centre',
-        'https://www.cyber.gov.au/protect-yourself-and-your-family-online',
-      ],
+      ['Australian Cyber Security Centre', 'https://www.cyber.gov.au/'],
       ['Have I Been Pwned', 'https://haveibeenpwned.com/'],
     ]) {
       const link = section.getByRole('link', { name: new RegExp(name) });
