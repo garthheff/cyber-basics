@@ -726,5 +726,79 @@
       "start": 170.1,
       "title": "Three questions"
     }
+  ],
+  "scam-help": [
+    {
+      "start": 0,
+      "title": "Margaret’s $2,000 transfer"
+    },
+    {
+      "start": 10.1,
+      "title": "Call the bank straight away"
+    },
+    {
+      "start": 20.1,
+      "title": "What to say to the bank"
+    },
+    {
+      "start": 30.1,
+      "title": "Keep the evidence"
+    },
+    {
+      "start": 40.1,
+      "title": "Secure your accounts"
+    },
+    {
+      "start": 50.1,
+      "title": "A photo of her licence"
+    },
+    {
+      "start": 60.1,
+      "title": "Free help from IDCARE"
+    },
+    {
+      "start": 70.1,
+      "title": "Reporting to police"
+    },
+    {
+      "start": 80.1,
+      "title": "How Scamwatch helps"
+    },
+    {
+      "start": 90.1,
+      "title": "Why make two reports?"
+    },
+    {
+      "start": 100.1,
+      "title": "Australian Cyber Security Centre"
+    },
+    {
+      "start": 110.1,
+      "title": "The 24-hour hotline"
+    },
+    {
+      "start": 120.1,
+      "title": "An unexpected offer"
+    },
+    {
+      "start": 130.1,
+      "title": "The recovery scam"
+    },
+    {
+      "start": 140.1,
+      "title": "Margaret takes control"
+    },
+    {
+      "start": 150.1,
+      "title": "Telling someone she trusts"
+    },
+    {
+      "start": 160.1,
+      "title": "What to do first"
+    },
+    {
+      "start": 170.1,
+      "title": "Australian contacts to save"
+    }
   ]
 }

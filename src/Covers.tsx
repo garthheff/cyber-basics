@@ -180,6 +180,39 @@ function Leak() {
     </g>
   );
 }
+function ScamHelp() {
+  return (
+    <g>
+      <g transform="translate(250 162) rotate(-9)">
+        <rect x="-100" y="-132" width="207" height="275" rx="32" fill="#655596" />
+        <rect x="-103" y="-137" width="203" height="272" rx="30" fill={ink} />
+        <path d="M-30-119h49m18 0h1" stroke={white} strokeWidth="7" />
+        <rect x="-92" y="-99" width="181" height="176" fill={mint} stroke="none" />
+        <svg x="-92" y="-99" width="181" height="176" viewBox="42 0 362 352" overflow="hidden">
+          <image href="./art/margaret.svg" width="760" height="480" />
+        </svg>
+        <rect x="-45" y="89" width="90" height="35" rx="17" fill={mint} stroke="none" />
+        <path d="M-17 111v-6q17-11 34 0v6" strokeWidth="7" />
+      </g>
+      <g transform="translate(381 196) rotate(14)">
+        <rect x="-78" y="-78" width="156" height="156" rx="47" strokeWidth="9" />
+        <circle r="59" strokeWidth="51" />
+        <circle r="59" stroke={white} strokeWidth="36" />
+        {[0, 90, 180, 270].map((angle) => (
+          <path
+            key={angle}
+            transform={`rotate(${angle})`}
+            d="M-26-73Q0-82 26-73L14-38Q0-43-14-38Z"
+            fill="#ff644a"
+            strokeWidth="6"
+          />
+        ))}
+        <path d="M-16-63q14-4 26-1" stroke={white} strokeWidth="6" />
+      </g>
+      <path d="m373 89 13-29m13 46 27-16" />
+    </g>
+  );
+}
 function Robot() {
   return (
     <g transform="translate(293 170) rotate(-5)">
@@ -223,6 +256,7 @@ const illustrations = {
     </g>
   ),
   help: <image href="./art/margaret.svg" x="107" y="32" width="386" height="246" />,
+  'scam-help': <ScamHelp />,
 };
 export function Cover({ slug }: { slug: Slug }) {
   return (

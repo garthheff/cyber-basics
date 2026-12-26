@@ -109,6 +109,16 @@ export const videos: Episode[] = [
     color: '#90e2e8',
     keywords: 'artificial intelligence generative AI agentic agents hallucinations language models verification permissions',
   },
+  {
+    slug: 'scam-help',
+    title: 'I’ve been scammed. Who can help?',
+    description:
+      'Margaret sent $2,000 to a fake bank caller. Who should she call first, and where can she report the scam in Australia?',
+    duration: 180,
+    topic: 'Scams',
+    color: '#ffda76',
+    keywords: 'IDCARE Scamwatch ReportCyber ACSC recovery identity theft hotline licence fraud police',
+  },
 ];
 
 // Follow the closing lesson, independently of release order.
@@ -121,8 +131,9 @@ const followUps: Record<Slug, Slug> = {
   phishing: 'caller',
   ai: 'caller',
   caller: 'help',
-  help: 'browser-safety',
+  help: 'scam-help',
   'how-ai-works': 'ai',
+  'scam-help': 'caller',
 };
 
 export const recommendedVideo = (episode: Episode) =>

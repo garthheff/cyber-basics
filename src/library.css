@@ -995,3 +995,121 @@ dialog::backdrop {
     display: inline;
   }
 }
+
+.info.help-dialog {
+  width: min(850px, 94vw);
+}
+.help-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 38px;
+}
+.help-heading h2 {
+  margin: 0;
+}
+.help-content {
+  display: grid;
+  grid-template-columns: 1fr minmax(215px, 30%);
+  grid-template-rows: auto 1fr;
+  gap: 0 32px;
+  margin-top: 20px;
+}
+.help-first p:first-child {
+  margin: 0;
+}
+.help-support > span {
+  display: block;
+  color: #484550;
+  font-size: 16px;
+}
+.help-support a,
+.help-more a {
+  min-height: 36px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.help-support a svg {
+  flex-shrink: 0;
+}
+.contact-card {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  text-align: center;
+}
+.contact-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.contact-card h3 {
+  margin-top: 14px;
+  font-size: 19px;
+}
+.contact-card a {
+  margin: 0 auto;
+}
+.contact-card a.save-card {
+  margin-top: 10px;
+  padding: 10px 14px;
+  justify-content: center;
+  min-height: 46px;
+  background: var(--lavender);
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  color: var(--ink);
+  box-shadow: 0 3px var(--ink);
+}
+.contact-card .save-card:hover {
+  background: #ddcfff;
+  color: var(--ink);
+}
+.help-more {
+  margin-top: 24px;
+  border-top: 1px solid #ccc5bd;
+}
+@media (max-width: 730px) {
+  .help-dialog .info-inner {
+    padding: 23px 19px;
+  }
+  .help-heading h2 {
+    font-size: 27px;
+  }
+  .help-content {
+    display: block;
+  }
+  .contact-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 16px 0;
+    border-block: 1px solid #ccc5bd;
+  }
+  .contact-card > a {
+    width: 82px;
+    flex: none;
+    margin: 0;
+  }
+  .contact-card img {
+    border-radius: 7px;
+  }
+  .contact-card h3 {
+    margin-top: 0;
+  }
+  .contact-card a.save-card {
+    padding: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .help-heading > svg,
+  .contact-card .save-card svg {
+    display: none;
+  }
+  .contact-card a.save-card {
+    font-size: 16px;
+    text-wrap: balance;
+  }
+}

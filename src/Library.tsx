@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Clock3,
+  Download,
   Info as InfoIcon,
   LifeBuoy,
   MailSearch,
@@ -72,6 +73,71 @@ function Resources() {
   );
 }
 
+const contactCard = './australian-scam-help.png';
+
+function ScamHelp() {
+  return (
+    <>
+      <div className="help-heading">
+        <LifeBuoy size={34} aria-hidden="true" />
+        <h2 id="info-title">Worried about a scam?</h2>
+      </div>
+      <div className="help-content">
+        <div className="help-first">
+          <p>
+            <b>Hang up or stop replying.</b> If anyone is in immediate danger, call 000.
+          </p>
+          <p>
+            <b>Sent money or shared bank details?</b> Call your bank immediately
+            using the number on your card. Ask if they can stop the payment.
+          </p>
+        </div>
+        <section className="contact-card" aria-label="Australian scam help card">
+          <a href={contactCard} target="_blank" rel="noopener noreferrer"
+            aria-label="View full-size Australian contact card (opens in a new tab)">
+            <img src={contactCard} width={1080} height={1920} alt="Australian scam help phone numbers and websites" />
+          </a>
+          <div>
+            <h3>Australian contacts</h3>
+            <a className="save-card" href={contactCard} download="Australian-scam-help.png">
+              <Download aria-hidden="true" /> Save contact card
+            </a>
+          </div>
+        </section>
+        <div className="help-support">
+          <h3>Where to get help in Australia</h3>
+          <a href="tel:1800595160">IDCARE · 1800 595 160</a>
+          <span>Free help if you shared personal details.</span>
+          <a href="tel:1300292371">Cyber Security Hotline · 1300 292 371</a>
+          <span>Cyber security advice, 24 hours a day.</span>
+          <a href="https://www.cyber.gov.au/submit-a-report?report_type=individual"
+            target="_blank" rel="noopener noreferrer">
+            Report cybercrime to police via ReportCyber <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a href="https://www.scamwatch.gov.au/report-a-scam" target="_blank" rel="noopener noreferrer">
+            Report a scam to Scamwatch <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a href="https://www.scamwatch.gov.au/stop-check-protect/what-to-do-if-youve-been-scammed"
+            target="_blank" rel="noopener noreferrer">
+            Get recovery advice from Scamwatch <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div className="help-more">
+        <p>
+          <b>Gave someone control of your device?</b> Disconnect it from the internet. Use a
+          different, trusted device to get help and secure your accounts.
+        </p>
+        <p>
+          <b>Shared a password?</b> Change it through the official website or app, including
+          anywhere else you used it. Sign out of other sessions.
+        </p>
+        <a href="?watch=scam-help"><Play size={17} aria-hidden="true" /> Watch Margaret’s story (3 min)</a>
+      </div>
+    </>
+  );
+}
+
 function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -81,7 +147,7 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
   }, []);
   return (
     <dialog
-      className="info"
+      className={name === 'help' ? 'info help-dialog' : 'info'}
       ref={ref}
       aria-labelledby="info-title"
       onCancel={close}
@@ -116,41 +182,7 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
             </p>
           </>
         ) : (
-          <>
-            <LifeBuoy size={44} strokeWidth={2.2} />
-            <h2 id="info-title">Worried about a scam?</h2>
-            <p>
-              <b>Stop contact.</b> Hang up or stop replying. Use a number you already trust to check
-              with the person or organisation.
-            </p>
-            <p>
-              <b>Sent money or shared bank details?</b> Call your bank immediately using the number on
-              your card. Ask if they can stop the payment.
-            </p>
-            <p>
-              <b>Gave someone control of your device?</b> Disconnect it from the internet. Use a
-              different, trusted device to get help and secure your accounts.
-            </p>
-            <p>
-              <b>Shared a password?</b> Change it through the official website or app, including
-              anywhere else you used it. Sign out of other sessions.
-            </p>
-            <h3>Australian support</h3>
-            <a
-              href="https://www.scamwatch.gov.au/stop-check-protect/what-to-do-if-youve-been-scammed"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Get recovery advice from Scamwatch <ArrowUpRight />
-            </a>
-            <a
-              href="https://www.cyber.gov.au/submit-a-report"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Report cybercrime to the Australian Cyber Security Centre <ArrowUpRight />
-            </a>
-          </>
+          <ScamHelp />
         )}
         <button className="watch done" onClick={close}>
           Done

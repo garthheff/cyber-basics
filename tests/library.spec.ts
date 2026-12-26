@@ -39,7 +39,7 @@ async function expectPanel(dialog: Locator, expanded?: 'Chapters' | 'Transcript'
   if (!expanded) await expect(dialog.locator('.cue')).toHaveCount(0);
 }
 
-test('home shows only the ten videos and makes no media or off-site requests', async ({
+test('home shows the full library and makes no media or off-site requests', async ({
   page,
   baseURL,
 }) => {
@@ -50,7 +50,7 @@ test('home shows only the ten videos and makes no media or off-site requests', a
   });
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('strong?');
-  await expect(page.locator('article')).toHaveCount(10);
+  await expect(page.locator('article')).toHaveCount(videos.length);
   await expect(page.locator('.feature-picture image')).toHaveAttribute(
     'href',
     './art/sam-laptop.svg',
@@ -64,7 +64,7 @@ test('home shows only the ten videos and makes no media or off-site requests', a
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Get help' }).click();
   await expect(page.getByRole('dialog')).toContainText('your bank');
-  await expect(page.locator('dialog a')).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Save contact card' })).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
 });
@@ -82,6 +82,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'caller',
     'help',
     'how-ai-works',
+    'scam-help',
   ];
   const order = () =>
     page
@@ -92,7 +93,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
   await expect.poll(order).toEqual(creationOrder);
   for (const [name, expected] of [
     ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
-    ['Scams', ['phishing', 'ai', 'caller', 'help']],
+    ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help']],
     ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works']],
     ['All videos', creationOrder],
   ] as const) {
@@ -106,7 +107,7 @@ test('topic and search work together, including clearing a search with no result
 }) => {
   await page.goto('./');
   for (const [name, n] of [
-    ['Scams', 4],
+    ['Scams', 5],
     ['Privacy & security', 3],
     ['Passwords', 3],
   ] as const) {
@@ -121,11 +122,13 @@ test('topic and search work together, including clearing a search with no result
   await expect(page.locator('article a')).toHaveAttribute('href', '?watch=mfa');
   await field.fill('scam');
   await page.getByRole('button', { name: 'Show all videos' }).click();
-  await expect(page.getByRole('article')).toHaveCount(10);
+  await expect(page.getByRole('article')).toHaveCount(videos.length);
   await field.fill('margaret');
-  await expect(page.locator('article a')).toHaveAttribute('href', '?watch=help');
+  await expect(page.locator('article a')).toHaveCount(2);
+  await expect(page.locator('article a').first()).toHaveAttribute('href', '?watch=help');
+  await expect(page.locator('article a').last()).toHaveAttribute('href', '?watch=scam-help');
   await field.press('Escape');
-  await expect(page.getByRole('article')).toHaveCount(10);
+  await expect(page.getByRole('article')).toHaveCount(videos.length);
 });
 
 for (const episode of videos) {
@@ -283,7 +286,8 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['phishing', 'caller'],
     ['ai', 'caller'],
     ['caller', 'help'],
-    ['help', 'browser-safety'],
+    ['help', 'scam-help'],
+    ['scam-help', 'caller'],
     ['how-ai-works', 'ai'],
   ];
   for (const [current, target] of recommendations) {
@@ -342,7 +346,7 @@ test('legacy bookmarks open a relevant video without playing sound', async ({ pa
   }
   await page.goto('./?watch=unknown');
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(10);
+  await expect(page.locator('article')).toHaveCount(videos.length);
 });
 
 test('Back closes the player, Forward returns paused and preserves filters', async ({ page }) => {
@@ -352,7 +356,7 @@ test('Back closes the player, Forward returns paused and preserves filters', asy
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(4);
+  await expect(page.locator('article')).toHaveCount(5);
   await page.goForward();
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expectDetailsClosed(page.getByRole('dialog'));
@@ -369,7 +373,7 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('./');
-    await expect(page.locator('article')).toHaveCount(10);
+    await expect(page.locator('article')).toHaveCount(videos.length);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.locator('.feature .watch').click();
     await expect(page.locator('.viewer')).toBeVisible();
@@ -419,5 +423,31 @@ test('homepage guidance leads to the three trusted resources on desktop and mobi
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('Get help offers the Australian contact card and direct support on phones and desktops', async ({
+  page,
+}) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Get help' }).click();
+    const dialog = page.getByRole('dialog');
+    const image = dialog.getByRole('img', { name: /scam help phone numbers and websites/i });
+    await expect(image).toHaveJSProperty('naturalWidth', 1080);
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    const card = './australian-scam-help.png';
+    await expect(dialog.getByRole('link', { name: /view full-size/i })).toHaveAttribute('href', card);
+    const save = dialog.getByRole('link', { name: 'Save contact card' });
+    await expect(save).toHaveAttribute('href', card);
+    const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
+    expect(download.suggestedFilename()).toBe('Australian-scam-help.png');
+    expect(await download.failure()).toBeNull();
+    await expect(dialog.getByRole('link', { name: /IDCARE/ })).toHaveAttribute('href', 'tel:1800595160');
+    await expect(dialog.getByRole('link', { name: /Hotline/ })).toHaveAttribute('href', 'tel:1300292371');
+    await dialog.getByRole('link', { name: /Watch Margaret/ }).click();
+    await expect(page).toHaveURL('./?watch=scam-help');
+    await expect(page.locator('video')).toHaveJSProperty('paused', true);
   }
 });
