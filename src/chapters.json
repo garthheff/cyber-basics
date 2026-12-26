@@ -441,40 +441,60 @@
       "title": "Why use a strong password?"
     },
     {
-      "start": 5.55,
-      "title": "A digital fingerprint"
+      "start": 6.11,
+      "title": "One password for two accounts"
     },
     {
-      "start": 13.26,
+      "start": 17.11,
+      "title": "What does the shop save?"
+    },
+    {
+      "start": 28.11,
       "title": "One wrong digit"
     },
     {
-      "start": 23.04,
-      "title": "Forgotten your password?"
+      "start": 48.11,
+      "title": "Why reset a forgotten password?"
     },
     {
-      "start": 28.75,
+      "start": 59.11,
       "title": "A warning sign"
     },
     {
-      "start": 35.15,
-      "title": "The shop gets hacked"
+      "start": 70.11,
+      "title": "The shop loses a copy of its records"
     },
     {
-      "start": 43.18,
+      "start": 81.11,
+      "title": "What does offline mean?"
+    },
+    {
+      "start": 94.11,
+      "title": "The same password"
+    },
+    {
+      "start": 104.61,
+      "title": "What if Sam used different passwords?"
+    },
+    {
+      "start": 115.11,
       "title": "What makes a password strong?"
     },
     {
-      "start": 54.33,
-      "title": "Sam reuses his password"
+      "start": 126.11,
+      "title": "Four or more random words"
     },
     {
-      "start": 60.4,
-      "title": "A different password for each site"
+      "start": 137.11,
+      "title": "How a password manager helps"
     },
     {
-      "start": 64.84,
-      "title": "Password managers and MFA"
+      "start": 151.61,
+      "title": "Strong and unique"
+    },
+    {
+      "start": 163.61,
+      "title": "A second sign-in check"
     }
   ],
   "password-vaults": [

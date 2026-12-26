@@ -20,11 +20,12 @@ export const videos: Episode[] = [
     slug: 'password-safety',
     title: 'What makes a password strong?',
     description:
-      'Sam uses one password everywhere. See how a leak at one shop puts his email at risk.',
-    duration: 70,
+      'Sam uses one password for a shop and his email. What happens to his inbox when the shop gets hacked?',
+    duration: 177,
     topic: 'Passwords',
     color: '#83dfc9',
-    keywords: 'unique hashing salt reuse sign in login',
+    keywords:
+      'unique hash hashing fingerprint reuse sign in login passphrase random words password manager',
   },
   {
     slug: 'mfa',
