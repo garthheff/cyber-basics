@@ -446,6 +446,58 @@ test('homepage guidance leads to trusted resources on desktop and mobile', async
   }
 });
 
+test('password manager shortcuts lead to official product and setup pages', async ({ page }) => {
+  const section = page.getByRole('region', { name: 'Set up a password manager' });
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('./');
+    await page.getByRole('link', { name: 'Password manager guides' }).click();
+    await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+
+  await expect(section.getByRole('link')).toHaveCount(8);
+  for (const [name, product, guide] of [
+    ['Apple Passwords', 'https://apps.apple.com/au/app/passwords/id6473799789', 'https://support.apple.com/en-au/120758'],
+    ['Google Password Manager', 'https://passwords.google/intl/en_au/', 'https://support.google.com/accounts/answer/6208650'],
+    ['Bitwarden', 'https://bitwarden.com/products/personal/', 'https://bitwarden.com/help/courses/password-manager-personal/'],
+    ['1Password', 'https://1password.com/personal-family-security', 'https://support.1password.com/explore/get-started/'],
+  ]) {
+    const row = section.getByRole('listitem').filter({ hasText: name });
+    const links = row.getByRole('link');
+    await expect(links.first()).toHaveAttribute('href', product);
+    await expect(links.last()).toHaveAttribute('href', guide);
+    await expect(links.last()).toHaveAccessibleName(new RegExp('Setup guide for ' + name));
+    for (const link of await links.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  }
+});
+
+test('both password episodes pause and keep their place when opening setup guides', async ({ page }) => {
+  for (const [slug, width] of [['password-safety', 1280], ['password-vaults', 320]] as const) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('./?watch=' + slug);
+    const dialog = page.getByRole('dialog');
+    await openDetails(dialog);
+    await dialog.getByRole('button', { name: 'Chapters' }).click();
+    await dialog.locator('.cue').nth(1).click();
+    const video = dialog.locator('video');
+    await expect(video).toHaveJSProperty('paused', false);
+    const [guides] = await Promise.all([
+      page.context().waitForEvent('page'),
+      dialog.getByRole('link', { name: /Password manager setup guides/ }).click(),
+    ]);
+    await expect(guides).toHaveURL(/\/\#password-managers$/);
+    await expect(guides.getByRole('heading', { name: 'Set up a password manager' })).toBeInViewport();
+    await expect(guides.getByRole('link', { name: /Setup guide for Apple/ })).toBeInViewport();
+    await guides.close();
+    await expect(video).toHaveJSProperty('paused', true);
+    expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
+  }
+});
+
 test('Get help offers the Australian contact card and direct support on phones and desktops', async ({
   page,
 }) => {

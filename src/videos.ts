@@ -53,7 +53,8 @@ export const videos: Episode[] = [
     duration: 179,
     topic: 'Passwords',
     color: '#c5b4ff',
-    keywords: 'autofill passphrase encryption apps master passwords',
+    keywords:
+      'autofill passphrase encryption apps master passwords apple iphone google android chrome bitwarden 1password setup guides',
   },
   {
     slug: 'data-breach',

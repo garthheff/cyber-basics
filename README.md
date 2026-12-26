@@ -6,6 +6,8 @@ The library follows the order the videos were made, starting with password safet
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
+The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
+
 ## Local development
 
 Use Node.js 22 or newer.

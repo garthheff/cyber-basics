@@ -9,11 +9,14 @@ import {
   FileText,
   IdCard,
   Info as InfoIcon,
+  KeyRound,
   LifeBuoy,
+  LockKeyhole,
   MailSearch,
   Play,
   Search,
   ShieldCheck,
+  Smartphone,
   TriangleAlert,
   X,
 } from 'lucide-react';
@@ -73,16 +76,8 @@ const resources = [
 ];
 
 function Resources() {
-  const section = useRef<HTMLElement>(null);
-  useEffect(() => {
-    // The browser may have looked for the fragment before React rendered the cards.
-    if (location.hash === '#resources' && !linkedVideo()) {
-      section.current?.scrollIntoView({ behavior: 'instant' });
-    }
-  }, []);
-
   return (
-    <section ref={section} id="resources" aria-labelledby="resources-title">
+    <section id="resources" aria-labelledby="resources-title">
       <h2 id="resources-title">Trusted resources</h2>
       <div className="resource-links">
         {resources.map(({ title, url, description, icon: Icon, color }) => (
@@ -100,6 +95,75 @@ function Resources() {
           </a>
         ))}
       </div>
+    </section>
+  );
+}
+
+const passwordManagers = [
+  {
+    name: 'Apple Passwords',
+    description: 'Look for the Passwords app on your iPhone, iPad or Mac.',
+    site: 'https://apps.apple.com/au/app/passwords/id6473799789',
+    siteLabel: 'App Store',
+    guide: 'https://support.apple.com/en-au/120758',
+    icon: Smartphone,
+    color: '#cbb9ff',
+  },
+  {
+    name: 'Google Password Manager',
+    description: 'Built into Android and the Google Chrome browser.',
+    site: 'https://passwords.google/intl/en_au/',
+    guide: 'https://support.google.com/accounts/answer/6208650',
+    icon: KeyRound,
+    color: '#ffda59',
+  },
+  {
+    name: 'Bitwarden',
+    description: 'Offers a free account you can use on your phone and computer.',
+    site: 'https://bitwarden.com/products/personal/',
+    guide: 'https://bitwarden.com/help/courses/password-manager-personal/',
+    icon: ShieldCheck,
+    color: '#a3d5ff',
+  },
+  {
+    name: '1Password',
+    description: 'Offers paid plans for individuals and families.',
+    site: 'https://1password.com/personal-family-security',
+    guide: 'https://support.1password.com/explore/get-started/',
+    icon: LockKeyhole,
+    color: '#83dfc9',
+  },
+];
+
+function PasswordManagers() {
+  return (
+    <section id="password-managers" aria-labelledby="managers-title">
+      <h2 id="managers-title">Set up a password manager</h2>
+      <p>
+        You may already have one on your phone. Each setup guide comes from the team that makes the app.
+      </p>
+      <ul className="manager-list">
+        {passwordManagers.map(({ name, description, site, siteLabel, guide, icon: Icon, color }) => (
+          <li key={name}>
+            <span className="resource-icon" style={{ backgroundColor: color }}>
+              <Icon size={26} aria-hidden="true" />
+            </span>
+            <div>
+              <h3>{name}</h3>
+              <p>{description}</p>
+            </div>
+            <div className="manager-links">
+              {[[siteLabel ?? 'Official site', site], ['Setup guide', guide]].map(([label, url]) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                  <span className="sr-only"> for {name} (opens in a new tab)</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -328,6 +392,10 @@ export default function Library() {
   });
 
   useEffect(() => {
+    // Shared links may arrive before React has rendered the target section.
+    if (['#resources', '#password-managers'].includes(location.hash) && !linkedVideo()) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
     function onPop() {
       setPage({ video: linkedVideo(), play: false });
       setInfo(undefined);
@@ -397,9 +465,14 @@ export default function Library() {
             <strong>These videos are a starting point.</strong> They offer general guidance and can’t
             cover every situation.
           </p>
-          <a href="#resources">
-            Trusted resources <ArrowDown size={17} aria-hidden="true" />
-          </a>
+          <div className="guidance-links">
+            <a href="#resources">
+              Trusted resources <ArrowDown size={17} aria-hidden="true" />
+            </a>
+            <a href="#password-managers">
+              Password manager guides <ArrowDown size={17} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <section id="videos" aria-labelledby="videos-title">
           <div className="library-head">
@@ -493,6 +566,7 @@ export default function Library() {
           )}
         </section>
         <Resources />
+        <PasswordManagers />
       </main>
       <footer>
         <div className="wrap">

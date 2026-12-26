@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   Captions,
   Check,
   ChevronDown,
@@ -214,6 +215,19 @@ export default function Player({
           </div>
           <h2>{video.title}</h2>
           <p>{video.description}</p>
+          {(video.slug === 'password-safety' || video.slug === 'password-vaults') && (
+            <a
+              className="manager-shortcut"
+              href="./#password-managers"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => player.current?.pause()}
+            >
+              Password manager setup guides
+              <ArrowUpRight size={18} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
           <div className="tools">
             <button
               aria-pressed={subtitles}
