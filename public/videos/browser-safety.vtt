@@ -1,0 +1,180 @@
+WEBVTT
+
+00:00:00.270 --> 00:00:03.540
+Sam’s finished shopping,
+so he closes the tab.
+
+00:00:03.890 --> 00:00:05.570
+Did he just sign out?
+
+00:00:06.300 --> 00:00:09.380
+He opens the shop again.
+There’s his order.
+
+00:00:09.680 --> 00:00:11.680
+How did it remember him?
+
+00:00:12.260 --> 00:00:15.290
+A few minutes earlier,
+Sam entered his password.
+
+00:00:15.610 --> 00:00:18.550
+Then he approved the sign-in on his phone.
+
+00:00:19.240 --> 00:00:23.640
+Once he’s signed in, the shop
+gives his browser a digital ticket.
+
+00:00:24.000 --> 00:00:27.680
+The browser saves
+the ticket number in a cookie.
+
+00:00:28.260 --> 00:00:32.550
+When Sam opens another shop page,
+his browser shows that ticket.
+
+00:00:32.920 --> 00:00:36.550
+The shop checks it and knows
+he’s already signed in.
+
+00:00:37.220 --> 00:00:40.350
+Think of a ticket for a fairground ride.
+
+00:00:40.570 --> 00:00:43.700
+A copy might get someone else on, too.
+
+00:00:44.200 --> 00:00:47.530
+Sam wants to track his headphones.
+
+00:00:47.840 --> 00:00:50.650
+He clicks what looks
+like a security check.
+
+00:00:51.180 --> 00:00:54.700
+Now the page wants him to run a command.
+
+00:00:55.250 --> 00:00:57.280
+That’s a trick. Close the tab.
+
+00:00:57.470 --> 00:00:59.760
+Sam runs it, installing harmful software.
+
+00:01:00.220 --> 00:01:02.980
+It steals a copy of his sign-in cookie.
+
+00:01:03.160 --> 00:01:05.760
+The shop thinks the thief is Sam.
+
+00:01:06.220 --> 00:01:10.650
+The thief orders a speaker
+and a watch on Sam’s saved card.
+
+00:01:11.210 --> 00:01:13.890
+An order confirmation?
+He only bought headphones!
+
+00:01:14.120 --> 00:01:15.760
+Sam calls his bank.
+
+00:01:16.180 --> 00:01:19.350
+But what about
+multi-factor authentication?
+
+00:01:19.550 --> 00:01:22.760
+The shop issued that ticket
+after both checks.
+
+00:01:23.190 --> 00:01:26.740
+On his phone, Sam chooses
+to sign out everywhere.
+
+00:01:27.100 --> 00:01:29.600
+The shop cancels both copies.
+
+00:01:30.310 --> 00:01:33.410
+The thief tries to open
+Sam’s orders again.
+
+00:01:33.720 --> 00:01:37.550
+This time the ticket fails.
+It’s back to the sign-in page.
+
+00:01:38.220 --> 00:01:41.830
+On his phone, Sam changes
+passwords and checks his accounts.
+
+00:01:42.040 --> 00:01:45.650
+He reports the order and gets
+his laptop cleaned up.
+
+00:01:46.230 --> 00:01:49.430
+Sam finds a browser extension
+called Rainbow Tabs.
+
+00:01:49.750 --> 00:01:51.700
+It colours his tabs.
+
+00:01:52.280 --> 00:01:56.580
+So why does it need permission
+to read and change every website?
+
+00:01:56.840 --> 00:02:00.630
+It could even read his emails.
+Sam cancels.
+
+00:02:01.160 --> 00:02:04.650
+Think of a postcard and a sealed envelope.
+
+00:02:05.230 --> 00:02:08.810
+HTTPS protects the connection.
+Scam sites use it too.
+
+00:02:09.230 --> 00:02:12.530
+If your browser shows
+a certificate warning, go back.
+
+00:02:12.790 --> 00:02:15.570
+Sam uses the official app instead.
+
+00:02:16.170 --> 00:02:19.850
+Remember me can keep
+that ticket valid for longer.
+
+00:02:20.090 --> 00:02:23.680
+Sam skips it.
+His password manager fills in his details.
+
+00:02:24.190 --> 00:02:27.440
+When he’s finished, Sam signs out.
+
+00:02:27.700 --> 00:02:30.730
+Closing the tab alone
+can leave the ticket active.
+
+00:02:31.220 --> 00:02:35.150
+Some browsers can clear cookies
+automatically when you close them.
+
+00:02:35.450 --> 00:02:38.750
+That removes your copy.
+A stolen one could still work.
+
+00:02:39.200 --> 00:02:42.650
+Ever found someone else
+signed in on a hotel TV?
+
+00:02:43.230 --> 00:02:46.650
+Turning it off can leave
+your account open.
+
+00:02:47.210 --> 00:02:50.360
+Already left? Check
+your streaming account on your phone.
+
+00:02:50.600 --> 00:02:53.770
+Look under devices
+and sign out the hotel TV.
+
+00:02:54.150 --> 00:02:58.610
+When you’re done, sign out.
+Your vault makes signing back in easy.

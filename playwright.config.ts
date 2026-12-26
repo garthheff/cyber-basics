@@ -9,7 +9,13 @@ export default defineConfig({
   timeout: 30000,
   retries: 0,
   workers: 1,
-  use: { baseURL, viewport: { width: 1600, height: 1000 }, headless: true },
+  use: {
+    baseURL,
+    launchOptions: { args: ['--mute-audio'] },
+    channel: process.env.TEST_CHROME === '1' ? 'chrome' : undefined,
+    viewport: { width: 1600, height: 1000 },
+    headless: true,
+  },
   webServer: {
     command: pages
       ? 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort --base /cyber-basics/'

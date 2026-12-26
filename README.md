@@ -1,38 +1,46 @@
 # Cyber Basics
 
-[Open Cyber Basics](https://garthheff.github.io/cyber-basics/) to practise everyday online safety decisions with fictional accounts and messages.
+[Watch Cyber Basics](https://garthheff.github.io/cyber-basics/) for short, narrated stories that explain why everyday online safety advice matters and how to put it into practice.
 
-To run the lessons locally, use `docker compose up -d --build lessons` and open http://127.0.0.1:8081/.
+The library covers password safety, phishing, caller ID, multi-factor authentication, password managers, browser safety, data breaches, AI scams and fake computer warnings. Each episode includes English captions, a searchable topic description, chapter links, a transcript and adjustable playback speed. The stories use fictional examples and provide general guidance.
 
-- **Password Security** follows a fictional shop account through 11 steps, including a comparison of storage methods, login, password reuse, MFA, vault safety and a fictional breach report.
-- **Spotting Phishing** has three practice messages, optional clues, feedback for each choice, a recap and replay.
-- **Browser Safety** uses a pretend shop to explain session cookies, tickets, MFA, signing out, verification scams, permissions and public Wi-Fi. Its nine steps include a two-stage ClickFix example, an HTTP and HTTPS comparison, a simulated certificate warning, an action plan and a recap. Each practice sign-in gets a fictional session ID held in memory. The simulation never contacts a shop, touches the clipboard, runs commands, sets cookies or requests device permissions.
-- **Email Security** uses a fictional inbox to show what messages reveal, where a password reset goes and which accounts Alex could recover without email. Practise protecting the inbox and responding to unfamiliar sent mail. The six steps use local examples and never send mail or change any account settings.
-- **Get help** provides immediate steps and links to Australian guidance. The only external links are guidance pages, including Chrome help in Browser Safety.
+The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
-The homepage lists future lessons separately. Cards marked **To be built** are placeholders with no active links.
+## Local development
 
-Use invented details only. The lesson deliberately displays examples in plaintext. The browser performs the password check locally using Web Crypto and keeps practice state in memory until refresh. The MFA prompt is a demonstration and does not validate any real codes. Report figures are illustrative. The lessons require no account, server database or live breach data.
+Use Node.js 22 or newer.
 
-Run `docker compose run --rm --build browser-tests` for the browser tests. Run `docker compose run --rm --build test` for TypeScript and the production build.
+```sh
+npm ci
+npm run dev
+```
 
-## GitHub Pages
+For a production build, run `npm run build`. The resulting `dist/` folder can be served at the domain root or under a repository name. Alternatively, use `docker compose up -d --build lessons` to build the site and serve it at [localhost](http://127.0.0.1:8081/).
 
-The lessons run entirely in the browser. Relative links and assets let the same build work at
-`https://OWNER.github.io/REPOSITORY/` or at the root of a domain. Lesson URLs use query
-strings such as `?browser`, so refreshing a lesson needs no server rewrite.
+## Add or update a video
 
-1. In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** as the source under **Build and deployment**.
-2. Push the project to the default branch. If it is already there, open **Actions → Deploy Cyber Basics to GitHub Pages → Run workflow** and select the default branch.
-3. Open the site URL shown by the deployment. Use HTTPS so the password lesson can use Web Crypto.
+Use a short slug with lowercase letters, digits and hyphens. Keep the full-resolution master and the raw narration outside this repository. The following commands expect a narrated MP4 and its matching English SRT in the same source folder. They require Python 3, FFmpeg and ffprobe.
 
-Each subsequent push to the default branch builds the site with Node.js 22 and runs the browser
-tests. Only the tested `dist/` directory is deployed. The workflow uses GitHub’s built-in
-permissions and needs no personal access token or Docker server.
+```sh
+python3 scripts/encode-videos.py /path/to/example-narrated.mp4
+python3 scripts/webm.py /path/to/example-narrated.mp4
+python3 scripts/captions.py /path/to/exports
+python3 scripts/posters.py
+```
 
-To run the production build and browser tests locally under a sample repository path, use
-`docker compose run --rm --build browser-tests npm run test:pages`.
+The library uses files named `example.mp4`, `example.webm`, `example.vtt` and `example.jpg` in `public/videos/`. MP4 is the preferred format and WebM supports browsers without H.264. Each viewer loads one version. The poster is a still from the opening scene.
 
-GitHub Pages does not load `nginx.conf`. Production HTML includes a content security policy and a
-no-referrer policy. The local server’s framing restriction and `nosniff` header require HTTP
-headers and cannot be set through HTML.
+Add the episode's chapter titles and start times in seconds to `src/chapters.json`. Add its description, duration, topic and search terms to `src/videos.ts` and its illustration to `src/Covers.tsx`. The player uses the same WebVTT cues for captions and the transcript. Check the start and end of each spoken section before publishing.
+
+## Test and publish
+
+```sh
+npx playwright install --with-deps chromium --only-shell
+npm run test:pages
+```
+
+Or run `docker compose run --rm --build browser-tests npm run test:pages`. To also test the MP4 path with locally installed Google Chrome, use `TEST_CHROME=1 npm run test:pages`.
+
+The Pages tests serve a production build at `/cyber-basics/`. They check playback, captions, chapter links, transcripts, search, filters, navigation, shared links and small screens. Pushing to the default branch starts the GitHub Pages workflow. It deploys the tested build only when these checks pass.
+
+Use links such as [Margaret's computer warning](https://garthheff.github.io/cyber-basics/?watch=help) to share one episode. The previous password, browser and phishing bookmarks open the matching videos. The old email bookmark opens the phishing episode, which includes an email example.

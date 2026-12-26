@@ -17,6 +17,7 @@ services:
       - "127.0.0.1:${DEV_PORT:-5174}:5173"
     volumes:
       - ./src:/app/src:ro
+      - ./public:/app/public:ro
       - ./index.html:/app/index.html:ro
       - ./vite.config.ts:/app/vite.config.ts:ro
     security_opt: ["no-new-privileges:true"]

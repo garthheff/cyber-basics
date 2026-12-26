@@ -9,3 +9,5 @@ test-results/
 .aws/
 .codex/
 .agents/
+/Sound Auditions/
+__pycache__/

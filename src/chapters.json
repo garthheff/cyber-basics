@@ -1,0 +1,636 @@
+{
+  "ai": [
+    {
+      "start": 0.0,
+      "title": "Can AI hack my phone?"
+    },
+    {
+      "start": 9.1,
+      "title": "What changes with AI?"
+    },
+    {
+      "start": 19.1,
+      "title": "Two emails, one trick"
+    },
+    {
+      "start": 28.1,
+      "title": "Where did the details come from?"
+    },
+    {
+      "start": 38.1,
+      "title": "Why the message feels personal"
+    },
+    {
+      "start": 48.1,
+      "title": "How Sam checks a delivery"
+    },
+    {
+      "start": 57.1,
+      "title": "A familiar voice"
+    },
+    {
+      "start": 66.1,
+      "title": "What is a voice clone?"
+    },
+    {
+      "start": 76.1,
+      "title": "Calling Jamie back"
+    },
+    {
+      "start": 86.1,
+      "title": "An investment advert"
+    },
+    {
+      "start": 96.1,
+      "title": "What is a deepfake?"
+    },
+    {
+      "start": 106.1,
+      "title": "Checking the claim"
+    },
+    {
+      "start": 115.1,
+      "title": "What about real hacking?"
+    },
+    {
+      "start": 125.1,
+      "title": "Why updates matter"
+    },
+    {
+      "start": 135.1,
+      "title": "What still protects Sam?"
+    },
+    {
+      "start": 145.1,
+      "title": "A second check"
+    },
+    {
+      "start": 154.1,
+      "title": "If you’ve already sent money"
+    },
+    {
+      "start": 164.1,
+      "title": "Check another way"
+    }
+  ],
+  "browser-safety": [
+    {
+      "start": 0.0,
+      "title": "Did Sam sign out?"
+    },
+    {
+      "start": 6.1,
+      "title": "Back at the shop"
+    },
+    {
+      "start": 12.1,
+      "title": "Password and phone check"
+    },
+    {
+      "start": 19.1,
+      "title": "A sign-in cookie"
+    },
+    {
+      "start": 28.1,
+      "title": "How the shop recognises Sam"
+    },
+    {
+      "start": 37.1,
+      "title": "A fairground ticket"
+    },
+    {
+      "start": 44.1,
+      "title": "A fake delivery check"
+    },
+    {
+      "start": 51.1,
+      "title": "A warning sign in Command Prompt"
+    },
+    {
+      "start": 60.1,
+      "title": "One ticket, two copies"
+    },
+    {
+      "start": 66.1,
+      "title": "On the thief’s laptop"
+    },
+    {
+      "start": 71.1,
+      "title": "On Sam’s phone"
+    },
+    {
+      "start": 76.1,
+      "title": "Why there was no new MFA prompt"
+    },
+    {
+      "start": 83.1,
+      "title": "Sam signs out everywhere"
+    },
+    {
+      "start": 90.1,
+      "title": "The thief tries again"
+    },
+    {
+      "start": 98.1,
+      "title": "After signing out"
+    },
+    {
+      "start": 106.1,
+      "title": "Sam finds Rainbow Tabs"
+    },
+    {
+      "start": 112.1,
+      "title": "What would Rainbow Tabs be able to see?"
+    },
+    {
+      "start": 121.1,
+      "title": "HTTP and HTTPS"
+    },
+    {
+      "start": 129.1,
+      "title": "Certificate warnings"
+    },
+    {
+      "start": 136.1,
+      "title": "Leave “Remember me” unticked"
+    },
+    {
+      "start": 144.1,
+      "title": "Sign out after use"
+    },
+    {
+      "start": 151.1,
+      "title": "Clear cookies on exit"
+    },
+    {
+      "start": 159.1,
+      "title": "The hotel TV"
+    },
+    {
+      "start": 167.1,
+      "title": "Already checked out?"
+    },
+    {
+      "start": 174.1,
+      "title": "Sign out first"
+    }
+  ],
+  "caller": [
+    {
+      "start": 0.0,
+      "title": "Can you trust caller ID?"
+    },
+    {
+      "start": 9.1,
+      "title": "The numbers match"
+    },
+    {
+      "start": 18.1,
+      "title": "A worrying payment"
+    },
+    {
+      "start": 27.1,
+      "title": "How do they know about Sam?"
+    },
+    {
+      "start": 37.1,
+      "title": "The so-called safe account"
+    },
+    {
+      "start": 47.1,
+      "title": "Sam ends the call"
+    },
+    {
+      "start": 56.1,
+      "title": "The return address"
+    },
+    {
+      "start": 66.1,
+      "title": "Why the saved name appeared"
+    },
+    {
+      "start": 76.1,
+      "title": "Caller ID spoofing"
+    },
+    {
+      "start": 85.1,
+      "title": "Sam makes a fresh call"
+    },
+    {
+      "start": 95.1,
+      "title": "What the bank found"
+    },
+    {
+      "start": 104.1,
+      "title": "Keep sign-in codes private"
+    },
+    {
+      "start": 113.1,
+      "title": "If you’ve already shared details"
+    },
+    {
+      "start": 123.1,
+      "title": "A simple rule to remember"
+    }
+  ],
+  "data-breach": [
+    {
+      "start": 0.0,
+      "title": "What is a data breach?"
+    },
+    {
+      "start": 8.1,
+      "title": "Checking the notice"
+    },
+    {
+      "start": 16.1,
+      "title": "Sam’s headphone order"
+    },
+    {
+      "start": 24.1,
+      "title": "Inside the database"
+    },
+    {
+      "start": 33.1,
+      "title": "What counts as a breach?"
+    },
+    {
+      "start": 42.1,
+      "title": "Three ways it can happen"
+    },
+    {
+      "start": 52.1,
+      "title": "Which details were exposed?"
+    },
+    {
+      "start": 62.1,
+      "title": "Is Sam in the clear?"
+    },
+    {
+      "start": 69.1,
+      "title": "Would you trust this message?"
+    },
+    {
+      "start": 79.1,
+      "title": "Why it sounds convincing"
+    },
+    {
+      "start": 88.1,
+      "title": "Calling the shop"
+    },
+    {
+      "start": 97.1,
+      "title": "How separate leaks add up"
+    },
+    {
+      "start": 107.1,
+      "title": "What can Sam change?"
+    },
+    {
+      "start": 115.1,
+      "title": "Responding to a notice"
+    },
+    {
+      "start": 124.1,
+      "title": "If a password was exposed"
+    },
+    {
+      "start": 134.1,
+      "title": "If card or ID details leaked"
+    },
+    {
+      "start": 144.1,
+      "title": "Checking your email address"
+    },
+    {
+      "start": 154.1,
+      "title": "What a clear result means"
+    },
+    {
+      "start": 162.1,
+      "title": "Sharing less"
+    },
+    {
+      "start": 171.1,
+      "title": "Real details, fake message"
+    }
+  ],
+  "help": [
+    {
+      "start": 0.0,
+      "title": "Has Margaret been hacked?"
+    },
+    {
+      "start": 9.1,
+      "title": "A warning fills the screen"
+    },
+    {
+      "start": 18.1,
+      "title": "But I made the call"
+    },
+    {
+      "start": 27.1,
+      "title": "Margaret pauses"
+    },
+    {
+      "start": 36.1,
+      "title": "A webpage can look like a warning"
+    },
+    {
+      "start": 46.1,
+      "title": "The number was part of the trick"
+    },
+    {
+      "start": 55.1,
+      "title": "What is remote access?"
+    },
+    {
+      "start": 65.1,
+      "title": "What could they see?"
+    },
+    {
+      "start": 75.1,
+      "title": "Let’s rewind"
+    },
+    {
+      "start": 84.1,
+      "title": "Closing the warning on Windows"
+    },
+    {
+      "start": 94.1,
+      "title": "If the window won’t close"
+    },
+    {
+      "start": 104.1,
+      "title": "Finding help you trust"
+    },
+    {
+      "start": 113.1,
+      "title": "Already gave someone access?"
+    },
+    {
+      "start": 123.1,
+      "title": "Contact your bank"
+    },
+    {
+      "start": 132.1,
+      "title": "Secure your accounts and computer"
+    },
+    {
+      "start": 142.1,
+      "title": "Choose where to get help"
+    }
+  ],
+  "mfa": [
+    {
+      "start": 0.0,
+      "title": "Why bother with MFA?"
+    },
+    {
+      "start": 6.1,
+      "title": "An email about unusual activity"
+    },
+    {
+      "start": 13.1,
+      "title": "A fake sign-in page"
+    },
+    {
+      "start": 21.1,
+      "title": "Inside Sam’s inbox without MFA"
+    },
+    {
+      "start": 28.1,
+      "title": "What if Sam had switched on MFA?"
+    },
+    {
+      "start": 33.1,
+      "title": "Two ways to prove it’s you"
+    },
+    {
+      "start": 41.1,
+      "title": "Sam approves his own sign-in"
+    },
+    {
+      "start": 49.1,
+      "title": "An unexpected request"
+    },
+    {
+      "start": 58.1,
+      "title": "Sam taps Deny"
+    },
+    {
+      "start": 64.1,
+      "title": "A sign-in code and a fake support call"
+    },
+    {
+      "start": 88.1,
+      "title": "Ways to use MFA"
+    },
+    {
+      "start": 96.1,
+      "title": "Turn on MFA and save your recovery codes"
+    },
+    {
+      "start": 107.1,
+      "title": "How a second check helps"
+    }
+  ],
+  "password-safety": [
+    {
+      "start": 0,
+      "title": "Why use a strong password?"
+    },
+    {
+      "start": 5.55,
+      "title": "A digital fingerprint"
+    },
+    {
+      "start": 13.26,
+      "title": "One wrong digit"
+    },
+    {
+      "start": 23.04,
+      "title": "Forgotten your password?"
+    },
+    {
+      "start": 28.75,
+      "title": "A warning sign"
+    },
+    {
+      "start": 35.15,
+      "title": "The shop gets hacked"
+    },
+    {
+      "start": 43.18,
+      "title": "What makes a password strong?"
+    },
+    {
+      "start": 54.33,
+      "title": "Sam reuses his password"
+    },
+    {
+      "start": 60.4,
+      "title": "A different password for each site"
+    },
+    {
+      "start": 64.84,
+      "title": "Password managers and MFA"
+    }
+  ],
+  "password-vaults": [
+    {
+      "start": 0.0,
+      "title": "24 accounts"
+    },
+    {
+      "start": 7.1,
+      "title": "What's a vault?"
+    },
+    {
+      "start": 16.1,
+      "title": "Choose the official app"
+    },
+    {
+      "start": 24.1,
+      "title": "Start with email"
+    },
+    {
+      "start": 33.1,
+      "title": "Generate and save"
+    },
+    {
+      "start": 43.1,
+      "title": "Try autofill"
+    },
+    {
+      "start": 52.1,
+      "title": "A phishing email"
+    },
+    {
+      "start": 59.1,
+      "title": "Same logo, different address"
+    },
+    {
+      "start": 68.1,
+      "title": "Why can a vault show my password?"
+    },
+    {
+      "start": 75.1,
+      "title": "Can the provider read his vault?"
+    },
+    {
+      "start": 87.1,
+      "title": "What if the provider gets hacked?"
+    },
+    {
+      "start": 100.1,
+      "title": "A stronger master passphrase"
+    },
+    {
+      "start": 110.1,
+      "title": "Decline the browser prompt"
+    },
+    {
+      "start": 119.1,
+      "title": "Where should Sam unlock his vault?"
+    },
+    {
+      "start": 127.1,
+      "title": "Lock the vault on your phone"
+    },
+    {
+      "start": 136.1,
+      "title": "Protect the vault"
+    },
+    {
+      "start": 145.1,
+      "title": "Keep MFA codes separate"
+    },
+    {
+      "start": 153.1,
+      "title": "Separate your second factor"
+    },
+    {
+      "start": 162.1,
+      "title": "Plan for a lost phone"
+    },
+    {
+      "start": 172.1,
+      "title": "One account at a time"
+    }
+  ],
+  "phishing": [
+    {
+      "start": 0.0,
+      "title": "One real message, two scams"
+    },
+    {
+      "start": 8.1,
+      "title": "What is phishing?"
+    },
+    {
+      "start": 17.1,
+      "title": "Why it works"
+    },
+    {
+      "start": 27.1,
+      "title": "Message 1 · The bank email"
+    },
+    {
+      "start": 40.1,
+      "title": "Checking the bank alert"
+    },
+    {
+      "start": 49.1,
+      "title": "Why that was a safe choice"
+    },
+    {
+      "start": 57.1,
+      "title": "Message 2 · The delivery text"
+    },
+    {
+      "start": 70.1,
+      "title": "Checking the delivery"
+    },
+    {
+      "start": 80.1,
+      "title": "Two similar shops"
+    },
+    {
+      "start": 89.1,
+      "title": "What HTTPS tells you"
+    },
+    {
+      "start": 98.1,
+      "title": "Message 3 · A friend’s message"
+    },
+    {
+      "start": 111.1,
+      "title": "Checking with Jamie"
+    },
+    {
+      "start": 121.1,
+      "title": "How did you go?"
+    },
+    {
+      "start": 129.1,
+      "title": "A question to ask yourself"
+    },
+    {
+      "start": 138.1,
+      "title": "Stop, check, protect"
+    },
+    {
+      "start": 149.1,
+      "title": "Already clicked?"
+    },
+    {
+      "start": 158.1,
+      "title": "Shared a code or bank details?"
+    },
+    {
+      "start": 170.1,
+      "title": "Check independently"
+    }
+  ]
+}

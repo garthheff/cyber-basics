@@ -10,3 +10,6 @@ playwright-report
 test-results
 *.log
 investigations
+
+Sound Auditions/
+__pycache__/

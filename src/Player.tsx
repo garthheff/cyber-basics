@@ -1,0 +1,241 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Captions, Check, Link2, Play, X } from 'lucide-react';
+import { clock, getChapters, watchURL } from './videos';
+import type { Episode } from './videos';
+import './player.css';
+
+type Cue = { time: number; text: string };
+
+export default function Player({
+  video,
+  play,
+  close,
+}: {
+  video: Episode;
+  play: boolean;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const player = useRef<HTMLVideoElement>(null);
+  const track = useRef<HTMLTrackElement>(null);
+  const [time, setTime] = useState(0);
+  const [transcript, setTranscript] = useState(false);
+  const [cues, setCues] = useState<Cue[]>([]);
+  const [started, setStarted] = useState(false);
+  const [subtitles, setSubtitles] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [failed, setFailed] = useState(false);
+  const [captionsFailed, setCaptionsFailed] = useState(false);
+  const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready');
+  const link = new URL(watchURL(video), window.location.href).href;
+  const base = './videos/' + video.slug;
+  const chapters = getChapters(video);
+  const rows = transcript ? cues : chapters.map(({ start, title }) => ({ time: start, text: title }));
+  const list = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const modal = dialog.current!;
+    const media = player.current!;
+    const captions = track.current!;
+    modal.showModal();
+    // A hidden track still loads its cues, which also supply the transcript.
+    const read = () => {
+      const data = Array.from(captions.track.cues ?? []) as VTTCue[];
+      setCues(data.map((c) => ({ time: c.startTime, text: c.getCueAsHTML().textContent ?? '' })));
+    };
+    const unavailable = () => setCaptionsFailed(true);
+    captions.addEventListener('load', read);
+    captions.addEventListener('error', unavailable);
+    if (captions.track.mode === 'disabled') captions.track.mode = 'hidden';
+    if (captions.readyState === 2) read();
+    const syncCaptions = () => setSubtitles(captions.track.mode === 'showing');
+    syncCaptions();
+    media.textTracks.addEventListener('change', syncCaptions);
+    function onVisibility() {
+      if (document.hidden) media.pause();
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    // A shared link or a history navigation never starts sound by itself.
+    if (play && !document.hidden) void media.play().catch(() => {});
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      media.textTracks.removeEventListener('change', syncCaptions);
+      captions.removeEventListener('load', read);
+      captions.removeEventListener('error', unavailable);
+      media.pause();
+      modal.close();
+    };
+  }, [play]);
+
+  useEffect(() => {
+    if (copy !== 'done') return;
+    const id = window.setTimeout(() => setCopy('ready'), 2600);
+    return () => clearTimeout(id);
+  }, [copy]);
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopy('done');
+    } catch {
+      setCopy('manual');
+    }
+  }
+  const jump = (seconds: number) => {
+    const el = player.current!;
+    el.currentTime = seconds;
+    setTime(seconds);
+    if (el.getBoundingClientRect().top < 0) {
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    void el.play().catch(() => {});
+  };
+  const stop = () => {
+    player.current?.pause();
+    close();
+  };
+  return (
+    <dialog
+      ref={dialog}
+      className="viewer"
+      aria-labelledby="video-title"
+      onCancel={stop}
+      onClick={(e) => {
+        if (e.target === dialog.current) stop();
+      }}
+    >
+      <div className="viewer-layout">
+        <button className="round close" aria-label="Close video" onClick={stop}>
+          <X />
+        </button>
+        <div className="stage">
+          <video
+            ref={player}
+            controls
+            playsInline
+            preload={play ? 'auto' : 'metadata'}
+            poster={base + '.jpg'}
+            aria-label={video.title}
+            onPlaying={() => setStarted(true)}
+            onRateChange={(event) => setSpeed(event.currentTarget.playbackRate)}
+            onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+            onError={(event) => {
+              // React also reports a skipped MP4 source here, before WebM loads.
+              if (event.target === event.currentTarget) setFailed(true);
+            }}
+          >
+            <source src={base + '.mp4'} type='video/mp4; codecs="avc1.64001f, mp4a.40.2"' />
+            <source
+              src={base + '.webm'}
+              type='video/webm; codecs="vp9, opus"'
+              onError={() => setFailed(true)}
+            />
+            <track ref={track} kind="captions" label="English" srcLang="en" src={base + '.vtt'} />
+          </video>
+          {!started && !failed && (
+            <button className="start-video" onClick={() => jump(0)}>
+              <Play size={22} fill="currentColor" /> Play video
+            </button>
+          )}
+          {failed && (
+            <div className="failed">
+              This browser couldn’t play the video. <a href={base + '.mp4'}>Open the MP4</a> or read
+              the transcript.
+            </div>
+          )}
+        </div>
+        <div className="viewer-details">
+          <div className="video-meta">
+            {video.topic} <span>·</span> {clock(video.duration)}
+          </div>
+          <h2 id="video-title">{video.title}</h2>
+          <p>{video.description}</p>
+          <div className="tools">
+            <button
+              aria-pressed={subtitles}
+              disabled={captionsFailed}
+              onClick={() => {
+                track.current!.track.mode = subtitles ? 'hidden' : 'showing';
+              }}
+            >
+              <Captions size={21} />
+              Captions
+            </button>
+            <label>
+              Speed
+              <select
+                aria-label="Playback speed"
+                value={speed}
+                onChange={(e) => {
+                  player.current!.playbackRate = Number(e.target.value);
+                }}
+              >
+                {Array.from(new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, speed])).map((rate) => (
+                  <option key={rate} value={rate}>
+                    {rate}×
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="share" onClick={copyLink}>
+              {copy === 'done' ? <Check size={18} /> : <Link2 size={18} />}
+              <span aria-live="polite">{copy === 'done' ? 'Copied' : 'Copy link'}</span>
+            </button>
+          </div>
+          {copy === 'manual' && (
+            <input
+              aria-label="Video link"
+              className="manual-link"
+              value={link}
+              readOnly
+              onFocus={(e) => e.target.select()}
+            />
+          )}
+          <div className="modes" role="group" aria-label="Video navigation">
+            {['Chapters', 'Transcript'].map((label, index) => (
+              <button
+                key={label}
+                aria-pressed={index === +transcript}
+                onClick={() => {
+                  setTranscript(!!index);
+                  list.current?.scrollTo(0, 0);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div
+            className="cue-list"
+            ref={list}
+            tabIndex={0}
+            role="region"
+            aria-label={transcript ? 'Transcript' : 'Chapters'}
+          >
+            {transcript && !rows.length && (
+              <p>
+                {captionsFailed
+                  ? 'Captions could not be loaded. Try refreshing this page.'
+                  : 'Loading transcript…'}
+              </p>
+            )}
+            {rows.map(({ time: start, text }, i) => (
+              <button
+                key={start}
+                className="cue"
+                aria-current={
+                  time >= start && (!rows[i + 1] || time < rows[i + 1].time) ? 'true' : undefined
+                }
+                onClick={() => jump(start)}
+              >
+                <span>{clock(start)}</span>
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
