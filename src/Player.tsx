@@ -1,5 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, Captions, Check, ChevronDown, Link2, Play, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Captions,
+  Check,
+  ChevronDown,
+  Link2,
+  PanelRightClose,
+  PanelRightOpen,
+  Play,
+  X,
+} from 'lucide-react';
 import { Cover } from './Covers';
 import { clock, episodeNumber, getChapters, videos, watchURL } from './videos';
 import type { Episode } from './videos';
@@ -19,9 +29,12 @@ export default function Player({
   next: (video: Episode) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const layout = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const track = useRef<HTMLTrackElement>(null);
   const [time, setTime] = useState(0);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const DetailsIcon = detailsOpen ? PanelRightClose : PanelRightOpen;
   const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
   const number = episodeNumber(video);
   const following = videos[number];
@@ -91,9 +104,9 @@ export default function Player({
     const el = player.current!;
     el.currentTime = seconds;
     setTime(seconds);
-    if (el.getBoundingClientRect().top < 0) {
+    if (layout.current?.scrollTop) {
       el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      layout.current.scrollTop = 0;
     }
     void el.play().catch(() => {});
   };
@@ -101,20 +114,61 @@ export default function Player({
     player.current?.pause();
     close();
   };
+  const nextLink = following && (
+    <a
+      className="next-video"
+      href={watchURL(following)}
+      aria-label={'Next video, ' + following.title}
+      title={following.title}
+      onClick={(event) => {
+        if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0)
+          return;
+        event.preventDefault();
+        next(following);
+      }}
+    >
+      {detailsOpen ? (
+        <>
+          <span className="next-thumb" style={{ backgroundColor: following.color }}>
+            <Cover slug={following.slug} />
+          </span>
+          <span>
+            <span className="next-label">Next video · {clock(following.duration)}</span>
+            {following.title}
+          </span>
+        </>
+      ) : (
+        'Next video'
+      )}
+      <ArrowRight size={18} aria-hidden="true" />
+    </a>
+  );
   return (
     <dialog
       ref={dialog}
-      className="viewer"
-      aria-labelledby="video-title"
+      className={detailsOpen ? 'viewer expanded' : 'viewer'}
+      aria-label={video.title}
       onCancel={stop}
       onClick={(e) => {
         if (e.target === dialog.current) stop();
       }}
     >
-      <div className="viewer-layout">
-        <button className="round close" aria-label="Close video" onClick={stop}>
-          <X />
+      <div className="viewer-toolbar">
+        <button
+          className="details-toggle"
+          aria-expanded={detailsOpen}
+          aria-controls="video-details"
+          onClick={() => setDetailsOpen((open) => !open)}
+        >
+          <DetailsIcon size={19} aria-hidden="true" />
+          {detailsOpen ? 'Hide details' : 'Show details'}
         </button>
+        {!detailsOpen && nextLink}
+        <button className="round close" aria-label="Close video" onClick={stop}>
+          <X size={21} />
+        </button>
+      </div>
+      <div className="viewer-layout" ref={layout}>
         <div className="stage">
           <video
             ref={player}
@@ -151,11 +205,11 @@ export default function Player({
             </div>
           )}
         </div>
-        <div className="viewer-details">
+        <div id="video-details" className="viewer-details" hidden={!detailsOpen}>
           <div className="video-meta">
             Episode {number} of {videos.length} <span>·</span> {clock(video.duration)}
           </div>
-          <h2 id="video-title">{video.title}</h2>
+          <h2>{video.title}</h2>
           <p>{video.description}</p>
           <div className="tools">
             <button
@@ -241,33 +295,7 @@ export default function Player({
               ))}
             </div>
           )}
-          {following && (
-            <a
-              className="next-video"
-              href={watchURL(following)}
-              onClick={(event) => {
-                if (
-                  event.metaKey ||
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.button !== 0
-                )
-                  return;
-                event.preventDefault();
-                next(following);
-              }}
-            >
-              <span className="next-thumb" style={{ backgroundColor: following.color }}>
-                <Cover slug={following.slug} />
-              </span>
-              <span>
-                <span className="next-label">Next video · {clock(following.duration)}</span>
-                {following.title}
-              </span>
-              <ArrowRight size={20} aria-hidden="true" />
-            </a>
-          )}
+          {detailsOpen && nextLink}
         </div>
       </div>
     </dialog>

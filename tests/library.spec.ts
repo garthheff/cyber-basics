@@ -1,6 +1,34 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { getChapters, videos } from '../src/videos';
 
+async function expectDetailsClosed(dialog: Locator) {
+  const show = dialog.getByRole('button', { name: 'Show details', exact: true });
+  await expect(show).toBeVisible();
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  await expect(dialog.locator('.viewer-details')).toBeHidden();
+  await expect(dialog.getByRole('button', { name: /^(Chapters|Transcript)$/ })).toHaveCount(0);
+}
+
+async function openDetails(dialog: Locator) {
+  await expectDetailsClosed(dialog);
+  await dialog.getByRole('button', { name: 'Show details', exact: true }).click();
+  const hide = dialog.getByRole('button', { name: 'Hide details', exact: true });
+  await expect(hide).toBeVisible();
+  await expect(hide).toHaveAttribute('aria-expanded', 'true');
+  await expect(dialog.locator('.viewer-details')).toBeVisible();
+}
+
+async function expectCentredVideo(dialog: Locator) {
+  await expect
+    .poll(() =>
+      dialog.locator('video').evaluate((video) => {
+        const box = video.getBoundingClientRect();
+        return Math.abs(box.left + box.width / 2 - window.innerWidth / 2);
+      }),
+    )
+    .toBeLessThanOrEqual(2);
+}
+
 async function expectPanel(dialog: Locator, expanded?: 'Chapters' | 'Transcript') {
   for (const name of ['Chapters', 'Transcript']) {
     await expect(dialog.getByRole('button', { name, exact: true })).toHaveAttribute(
@@ -109,7 +137,6 @@ for (const episode of videos) {
       const card = page.locator('article a[href="?watch=' + episode.slug + '"]');
       await card.click();
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByRole('heading', { name: episode.title, exact: true })).toBeVisible();
       const player = page.locator('video');
       await page.waitForFunction(() => {
         const el = document.querySelector('video')!;
@@ -127,6 +154,8 @@ for (const episode of videos) {
       expect(Math.abs(duration - episode.duration)).toBeLessThan(0.05);
       expect(src.endsWith('/videos/' + episode.slug + (mp4 ? '.mp4' : '.webm'))).toBeTruthy();
       expect(total).toBeGreaterThan(10);
+      await openDetails(dialog);
+      await expect(dialog.getByRole('heading', { name: episode.title, exact: true })).toBeVisible();
       await expectPanel(dialog);
       await dialog.getByRole('button', { name: 'Captions' }).click();
       await expect
@@ -154,11 +183,55 @@ for (const episode of videos) {
   );
 }
 
+test('showing and hiding details preserves playback, position, captions and speed', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.locator('.feature .watch').click();
+  const dialog = page.getByRole('dialog');
+  const video = dialog.locator('video');
+  const time = () => video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  const hide = dialog.getByRole('button', { name: 'Hide details', exact: true });
+  await expectCentredVideo(dialog);
+  await expect.poll(time).toBeGreaterThan(0);
+  await openDetails(dialog);
+  await dialog.getByRole('button', { name: 'Captions' }).click();
+  await dialog.getByRole('combobox').selectOption('0.75');
+  await video.evaluate((v: HTMLVideoElement) => {
+    v.pause();
+    v.currentTime = 23;
+  });
+  await expect(video).toHaveJSProperty('seeking', false);
+  await hide.click();
+  await expectDetailsClosed(dialog);
+  await expectCentredVideo(dialog);
+  await expect(video).toHaveJSProperty('paused', true);
+  expect(await time()).toBeCloseTo(23, 1);
+  await openDetails(dialog);
+  await expect(video).toHaveJSProperty('paused', true);
+  expect(await time()).toBeCloseTo(23, 1);
+  await expect(dialog.getByRole('combobox')).toHaveValue('0.75');
+  await expect(dialog.getByRole('button', { name: 'Captions' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await video.evaluate((v: HTMLVideoElement) => v.play());
+  await hide.click();
+  await expectDetailsClosed(dialog);
+  await expect(video).toHaveJSProperty('paused', false);
+  await expect.poll(time).toBeGreaterThan(23);
+  const before = await time();
+  await openDetails(dialog);
+  await expect(video).toHaveJSProperty('paused', false);
+  await expect.poll(time).toBeGreaterThan(before);
+});
+
 test('chapters and transcript can each be closed and only one can be open', async ({ page }) => {
   await page.goto('./?watch=password-safety');
   const dialog = page.getByRole('dialog');
   const chapters = dialog.getByRole('button', { name: 'Chapters' });
   const transcript = dialog.getByRole('button', { name: 'Transcript' });
+  await openDetails(dialog);
   await expectPanel(dialog);
   const initialTop = (await chapters.boundingBox())!.y;
   await chapters.click();
@@ -175,21 +248,37 @@ test('chapters and transcript can each be closed and only one can be open', asyn
   await expectPanel(dialog);
 });
 
-test('Next video opens MFA with both panels closed and stops at the final video', async ({
+test('Next video is available with details hidden and resets the menu on every episode', async ({
   page,
 }) => {
   await page.goto('./?watch=password-safety');
   const dialog = page.getByRole('dialog');
   const next = dialog.getByRole('link', { name: /^Next video/ });
+  await expectDetailsClosed(dialog);
+  await expect(next).toHaveCount(1);
+  await expect(next).toBeVisible();
+  await expect(next).toHaveAttribute('href', '?watch=mfa');
+  await expect(next).toHaveText('Next video');
+  await openDetails(dialog);
+  await expect(next).toContainText(videos[1].title);
+  await expect(next.locator('.next-thumb')).toBeVisible();
   await dialog.getByRole('button', { name: 'Transcript' }).click();
   await expectPanel(dialog, 'Transcript');
-  await expect(next).toHaveAttribute('href', '?watch=mfa');
+  await expect(next).toHaveCount(1);
   await next.click();
   await expect(page).toHaveURL('./?watch=mfa');
   await expect(dialog.locator('video source').first()).toHaveAttribute('src', './videos/mfa.mp4');
+  await openDetails(dialog);
   await expectPanel(dialog);
+  await dialog.getByRole('button', { name: 'Hide details' }).click();
+  await expectDetailsClosed(dialog);
+  await next.click();
+  await expect(page).toHaveURL('./?watch=browser-safety');
+  await expectDetailsClosed(dialog);
   await page.goto('./?watch=help');
-  await expect(dialog).toBeVisible();
+  await expectDetailsClosed(dialog);
+  await expect(next).toHaveCount(0);
+  await openDetails(dialog);
   await expect(next).toHaveCount(0);
 });
 
@@ -201,6 +290,8 @@ test('a shared link starts paused and the bank-call transcript jumps to the corr
   await page.goto('./?watch=help');
   const player = page.locator('video');
   await expect(page.getByRole('button', { name: 'Play video', exact: true })).toBeVisible();
+  await expect(player).toHaveJSProperty('paused', true);
+  await openDetails(page.getByRole('dialog'));
   await expect(player).toHaveJSProperty('paused', true);
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByText('Copied', { exact: true })).toBeVisible();
@@ -229,6 +320,7 @@ test('legacy bookmarks open a relevant video without playing sound', async ({ pa
       './videos/' + slug + '.mp4',
     );
     await expect(page.locator('video')).toHaveJSProperty('paused', true);
+    await expectDetailsClosed(page.getByRole('dialog'));
   }
   await page.goto('./?watch=unknown');
   await expect(page.locator('video')).toHaveCount(0);
@@ -245,6 +337,7 @@ test('Back closes the player, Forward returns paused and preserves filters', asy
   await expect(page.locator('article')).toHaveCount(4);
   await page.goForward();
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
+  await expectDetailsClosed(page.getByRole('dialog'));
 });
 
 test('small screens, rotated phones and tablets fit the library and chapter navigation', async ({
@@ -268,6 +361,9 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
       await page.locator('dialog').evaluate((el) => el.scrollWidth - el.clientWidth),
     ).toBeLessThanOrEqual(1);
     const dialog = page.getByRole('dialog');
+    await expectCentredVideo(dialog);
+    await openDetails(dialog);
+    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expectPanel(dialog);
     await dialog.getByRole('button', { name: 'Chapters' }).click();
     await expectPanel(dialog, 'Chapters');
