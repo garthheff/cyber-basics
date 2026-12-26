@@ -119,6 +119,17 @@ export const videos: Episode[] = [
     color: '#ffda76',
     keywords: 'IDCARE Scamwatch ReportCyber ACSC recovery identity theft hotline licence fraud police',
   },
+  {
+    slug: 'breach-response',
+    title: 'Another data breach. Why isn’t Australia doing anything?',
+    description:
+      'Margaret hears about the Woolworths breach and asks where the fines are. Sam explains why warnings can come years before a court decision.',
+    duration: 180,
+    topic: 'Privacy & security',
+    color: '#88e0dd',
+    keywords:
+      'Australia privacy law penalties notifiable data breaches Optus Australian Clinical Labs OAIC IDCARE ReportCyber Credential Protection Register licence identity theft',
+  },
 ];
 
 // Follow the closing lesson, independently of release order.
@@ -134,6 +145,7 @@ const followUps: Record<Slug, Slug> = {
   help: 'scam-help',
   'how-ai-works': 'ai',
   'scam-help': 'caller',
+  'breach-response': 'scam-help',
 };
 
 export const recommendedVideo = (episode: Episode) =>

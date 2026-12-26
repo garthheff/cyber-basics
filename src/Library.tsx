@@ -6,6 +6,10 @@ import {
   ArrowUpRight,
   Clock3,
   Download,
+  FileText,
+  IdCard,
+  Landmark,
+  PhoneCall,
   Info as InfoIcon,
   LifeBuoy,
   MailSearch,
@@ -23,7 +27,30 @@ import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
 
+const contactCard = './australian-scam-help.png';
+
 const resources = [
+  {
+    title: 'IDCARE',
+    url: 'https://www.idcare.org/contact',
+    description: 'Get free help if your identity or personal details are at risk. Call 1800 595 160.',
+    icon: LifeBuoy,
+    color: '#ffbc9e',
+  },
+  {
+    title: 'ReportCyber',
+    url: 'https://www.cyber.gov.au/submit-a-report?report_type=individual',
+    description: 'Report cybercrime to Australian police, including identity theft or a hacked account.',
+    icon: Landmark,
+    color: '#9acfff',
+  },
+  {
+    title: 'Australian Cyber Security Hotline',
+    url: 'https://www.cyber.gov.au/guidance/help-during-a-cybercrime',
+    description: 'Call 1300 292 371 any time for advice on a cyber incident or help making a report.',
+    icon: PhoneCall,
+    color: '#a8efba',
+  },
   {
     title: 'Scamwatch',
     url: 'https://www.scamwatch.gov.au/',
@@ -47,6 +74,20 @@ const resources = [
     icon: MailSearch,
     color: '#cbb9ff',
   },
+  {
+    title: 'Privacy regulator (OAIC)',
+    url: 'https://www.oaic.gov.au/privacy/your-privacy-rights/data-breaches',
+    description: 'Find out when you must be told about a breach, what to do next and how to make a privacy complaint.',
+    icon: FileText,
+    color: '#ffda76',
+  },
+  {
+    title: 'Credential Protection Register',
+    url: 'https://www.idmatch.gov.au/about-our-services/credential-protection-register',
+    description: 'Learn how the agency that issued your ID can block an exposed document from passing certain identity checks.',
+    icon: IdCard,
+    color: '#90e2e8',
+  },
 ];
 
 function Resources() {
@@ -68,12 +109,20 @@ function Resources() {
             </span>
           </a>
         ))}
+        <a href={contactCard} download="Australian-scam-help.png">
+          <span className="resource-icon" style={{ backgroundColor: '#cbb9ff' }}>
+            <Download size={26} aria-hidden="true" />
+          </span>
+          <h3>Australian scam help card</h3>
+          <p>Keep the phone numbers and websites from Margaret’s story handy, even when you’re offline.</p>
+          <span className="resource-address">
+            Save contact card <Download size={19} aria-hidden="true" />
+          </span>
+        </a>
       </div>
     </section>
   );
 }
-
-const contactCard = './australian-scam-help.png';
 
 function ScamHelp() {
   return (

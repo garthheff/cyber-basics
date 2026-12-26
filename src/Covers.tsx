@@ -180,6 +180,45 @@ function Leak() {
     </g>
   );
 }
+function CaseLock() {
+  return (
+    <g strokeWidth={4}>
+      <path d="M-10-1v-6a10 10 0 0 1 20 0v6" />
+      <rect x="-15" y="-4" width="30" height="22" rx="5" fill={mint} />
+      <path d="M0 5v5" />
+    </g>
+  );
+}
+function BreachResponse() {
+  return (
+    <g transform="translate(271 172) rotate(-7)">
+      <rect x="-110" y="-117" width="230" height="251" rx="20" fill="#c38a42" />
+      <rect x="-115" y="-124" width="230" height="251" rx="20" fill={gold} />
+      <rect x="-99" y="-107" width="198" height="218" rx="10" fill={white} strokeWidth="5" />
+      <path d="M-48-90v-24q0-8 9-8h21a18 18 0 0 1 36 0h21q9 0 9 8v24Z" fill={purple} />
+      <path d="M0-123h.1" />
+      <path d="M-73-51H7m-80 20h48m-48 40H9m-82 20h46m-46 39H7m-80 20h54" />
+      <g transform="translate(64 81)" strokeWidth="5">
+        <rect x="-21" y="-15" width="42" height="30" rx="5" fill={purple} />
+        <path d="M-19-12 0 2l19-14" />
+      </g>
+      <g transform="translate(66 -35)">
+        <CaseLock />
+        <g transform="rotate(-37)">
+          <path d="M0 67v44" strokeWidth="28" />
+          <rect x="-21" y="92" width="42" height="85" rx="18" fill={orange} />
+          <path d="M-8 112v43" stroke={white} strokeWidth="5" />
+        </g>
+        <circle r="83" fill={gold} />
+        <circle r="66" fill="#eafffc" strokeWidth="6" />
+        <g transform="scale(2.65)">
+          <CaseLock />
+        </g>
+        <path d="M-53-14q5-22 26-33" stroke="white" strokeWidth="8" />
+      </g>
+    </g>
+  );
+}
 function ScamHelp() {
   return (
     <g>
@@ -257,6 +296,7 @@ const illustrations = {
   ),
   help: <image href="./art/margaret.svg" x="107" y="32" width="386" height="246" />,
   'scam-help': <ScamHelp />,
+  'breach-response': <BreachResponse />,
 };
 export function Cover({ slug }: { slug: Slug }) {
   return (

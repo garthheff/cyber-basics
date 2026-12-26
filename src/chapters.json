@@ -800,5 +800,79 @@
       "start": 170.1,
       "title": "Australian contacts to save"
     }
+  ],
+  "breach-response": [
+    {
+      "start": 0.0,
+      "title": "Another data breach. Where are the fines?"
+    },
+    {
+      "start": 10.1,
+      "title": "Why customers get a warning"
+    },
+    {
+      "start": 20.1,
+      "title": "Who must be told?"
+    },
+    {
+      "start": 30.1,
+      "title": "A message about rewards points"
+    },
+    {
+      "start": 40.1,
+      "title": "A worldwide problem"
+    },
+    {
+      "start": 50.1,
+      "title": "Did the company break the law?"
+    },
+    {
+      "start": 60.1,
+      "title": "How large can a penalty be?"
+    },
+    {
+      "start": 70.1,
+      "title": "The Australian Clinical Labs case"
+    },
+    {
+      "start": 80.1,
+      "title": "The Federal Court’s decision"
+    },
+    {
+      "start": 90.1,
+      "title": "Margaret’s grocery delivery"
+    },
+    {
+      "start": 100.1,
+      "title": "The impact on sales"
+    },
+    {
+      "start": 110.1,
+      "title": "Would you join another rewards club?"
+    },
+    {
+      "start": 120.1,
+      "title": "What happens to trust?"
+    },
+    {
+      "start": 130.1,
+      "title": "A different example with a licence"
+    },
+    {
+      "start": 140.1,
+      "title": "The Credential Protection Register"
+    },
+    {
+      "start": 150.1,
+      "title": "What to do if your ID is exposed"
+    },
+    {
+      "start": 160.1,
+      "title": "Australian services that can help"
+    },
+    {
+      "start": 170.1,
+      "title": "What Margaret does next"
+    }
   ]
 }

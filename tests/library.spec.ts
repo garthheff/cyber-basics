@@ -64,7 +64,7 @@ test('home shows the full library and makes no media or off-site requests', asyn
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Get help' }).click();
   await expect(page.getByRole('dialog')).toContainText('your bank');
-  await expect(page.getByRole('link', { name: 'Save contact card' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('link', { name: 'Save contact card' })).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
 });
@@ -83,6 +83,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'help',
     'how-ai-works',
     'scam-help',
+    'breach-response',
   ];
   const order = () =>
     page
@@ -94,7 +95,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
   for (const [name, expected] of [
     ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
     ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help']],
-    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works']],
+    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works', 'breach-response']],
     ['All videos', creationOrder],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -108,7 +109,7 @@ test('topic and search work together, including clearing a search with no result
   await page.goto('./');
   for (const [name, n] of [
     ['Scams', 5],
-    ['Privacy & security', 3],
+    ['Privacy & security', 4],
     ['Passwords', 3],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -124,9 +125,10 @@ test('topic and search work together, including clearing a search with no result
   await page.getByRole('button', { name: 'Show all videos' }).click();
   await expect(page.getByRole('article')).toHaveCount(videos.length);
   await field.fill('margaret');
-  await expect(page.locator('article a')).toHaveCount(2);
+  await expect(page.locator('article a')).toHaveCount(3);
   await expect(page.locator('article a').first()).toHaveAttribute('href', '?watch=help');
-  await expect(page.locator('article a').last()).toHaveAttribute('href', '?watch=scam-help');
+  await expect(page.locator('article a').nth(1)).toHaveAttribute('href', '?watch=scam-help');
+  await expect(page.locator('article a').last()).toHaveAttribute('href', '?watch=breach-response');
   await field.press('Escape');
   await expect(page.getByRole('article')).toHaveCount(videos.length);
 });
@@ -288,6 +290,7 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['caller', 'help'],
     ['help', 'scam-help'],
     ['scam-help', 'caller'],
+    ['breach-response', 'scam-help'],
     ['how-ai-works', 'ai'],
   ];
   for (const [current, target] of recommendations) {
@@ -396,7 +399,7 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
   }
 });
 
-test('homepage guidance leads to the three trusted resources on desktop and mobile', async ({
+test('homepage guidance leads to trusted resources on desktop and mobile', async ({
   page,
 }) => {
   for (const width of [1280, 320]) {
@@ -408,9 +411,18 @@ test('homepage guidance leads to the three trusted resources on desktop and mobi
     await note.getByRole('link', { name: 'Trusted resources' }).click();
     const section = page.getByRole('region', { name: 'Trusted resources' });
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
-    await expect(section.getByRole('link')).toHaveCount(3);
+    await expect(section.getByRole('link')).toHaveCount(9);
+    const card = section.getByRole('link', { name: /Save contact card/ });
+    await expect(card).toHaveAttribute('download', 'Australian-scam-help.png');
+    const [download] = await Promise.all([page.waitForEvent('download'), card.click()]);
+    expect(await download.failure()).toBeNull();
     for (const [name, url] of [
       ['Scamwatch', 'https://www.scamwatch.gov.au/'],
+      ['IDCARE', 'https://www.idcare.org/contact'],
+      ['ReportCyber', 'https://www.cyber.gov.au/submit-a-report?report_type=individual'],
+      ['Australian Cyber Security Hotline', 'https://www.cyber.gov.au/guidance/help-during-a-cybercrime'],
+      ['Privacy regulator', 'https://www.oaic.gov.au/privacy/your-privacy-rights/data-breaches'],
+      ['Credential Protection Register', 'https://www.idmatch.gov.au/about-our-services/credential-protection-register'],
       [
         'Australian Cyber Security Centre',
         'https://www.cyber.gov.au/protect-yourself-and-your-family-online',
