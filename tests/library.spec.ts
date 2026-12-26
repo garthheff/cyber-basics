@@ -399,6 +399,17 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
   }
 });
 
+test('shared resource links land on the resource cards on first load', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('about:blank');
+    await page.goto('./#resources');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('heading', { name: 'Trusted resources' })).toBeInViewport();
+    await expect(page.locator('#resources a').first()).toBeInViewport();
+  }
+});
+
 test('homepage guidance leads to trusted resources on desktop and mobile', async ({
   page,
 }) => {

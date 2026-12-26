@@ -91,8 +91,16 @@ const resources = [
 ];
 
 function Resources() {
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // The browser may have looked for the fragment before React rendered the cards.
+    if (location.hash === '#resources' && !linkedVideo()) {
+      section.current?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, []);
+
   return (
-    <section id="resources" aria-labelledby="resources-title">
+    <section ref={section} id="resources" aria-labelledby="resources-title">
       <h2 id="resources-title">Trusted resources</h2>
       <div className="resource-links">
         {resources.map(({ title, url, description, icon: Icon, color }) => (
