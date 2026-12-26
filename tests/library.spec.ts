@@ -23,7 +23,10 @@ test('home shows only the nine videos and makes no media or off-site requests', 
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('strong?');
   await expect(page.locator('article')).toHaveCount(9);
-  await expect(page.locator('.feature-picture image')).toHaveAttribute('href', './art/sam-laptop.svg');
+  await expect(page.locator('.feature-picture image')).toHaveAttribute(
+    'href',
+    './art/sam-laptop.svg',
+  );
   await expect(page.locator('.feature .watch')).toHaveAttribute('href', '?watch=password-safety');
   await expect(page.locator('video, form, iframe, input[type=password]')).toHaveCount(0);
   await expect(page.getByText(/start lesson|to be built|planned lessons/i)).toHaveCount(0);
@@ -52,9 +55,11 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'help',
   ];
   const order = () =>
-    page.locator('article a').evaluateAll((links) =>
-      links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('watch')),
-    );
+    page
+      .locator('article a')
+      .evaluateAll((links) =>
+        links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('watch')),
+      );
   await expect.poll(order).toEqual(creationOrder);
   for (const [name, expected] of [
     ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
@@ -270,5 +275,35 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
     await expect(page.locator('video')).toBeInViewport({ ratio: 0.94 });
     await page.getByRole('button', { name: 'Close video' }).click();
     await expect(page.locator('video')).toHaveCount(0);
+  }
+});
+
+test('homepage guidance leads to the three trusted resources on desktop and mobile', async ({
+  page,
+}) => {
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('./');
+    const note = page.getByRole('note', { name: 'Disclaimer' });
+    await expect(note).toContainText('general guidance');
+    await expect(note).toContainText('can’t cover every situation');
+    await note.getByRole('link', { name: 'Trusted resources' }).click();
+    const section = page.getByRole('region', { name: 'Trusted resources' });
+    await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+    await expect(section.getByRole('link')).toHaveCount(3);
+    for (const [name, url] of [
+      ['Scamwatch', 'https://www.scamwatch.gov.au/'],
+      [
+        'Australian Cyber Security Centre',
+        'https://www.cyber.gov.au/protect-yourself-and-your-family-online',
+      ],
+      ['Have I Been Pwned', 'https://haveibeenpwned.com/'],
+    ]) {
+      const link = section.getByRole('link', { name: new RegExp(name) });
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });

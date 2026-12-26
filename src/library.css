@@ -280,7 +280,7 @@ h1 svg {
   z-index: 1;
 }
 .library-head {
-  margin: 56px 0 25px;
+  margin: 28px 0 25px;
   gap: 16px;
 }
 h2 {
@@ -634,7 +634,7 @@ dialog::backdrop {
   }
   .library-head {
     flex-wrap: wrap;
-    margin: 42px 0 20px;
+    margin: 26px 0 20px;
     row-gap: 16px;
   }
   .filters {
@@ -728,7 +728,7 @@ dialog::backdrop {
     padding: 13px 22px;
   }
   .library-head {
-    margin-top: 39px;
+    margin-top: 25px;
   }
   h2 {
     font-size: 31px;
@@ -838,4 +838,160 @@ dialog::backdrop {
   margin: 26px 0 0 auto;
   font-size: 16px;
   padding: 11px 28px;
+}
+
+.guidance {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 21px 2px 18px;
+  border-bottom: 1px solid #d9d5d0;
+  color: #474552;
+  line-height: 1.5;
+}
+.guidance strong {
+  color: var(--ink);
+  font-weight: 730;
+}
+.guidance > svg {
+  color: var(--purple);
+}
+.guidance a,
+.resource-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--purple);
+  font-weight: 720;
+}
+.guidance a {
+  min-height: 34px;
+  justify-self: start;
+}
+#resources {
+  margin-top: 58px;
+  padding-top: 43px;
+  border-top: 2px solid var(--ink);
+}
+.resource-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2vw, 30px);
+  margin-top: 25px;
+}
+.resource-links a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 2px solid var(--ink);
+  border-radius: 19px;
+  padding: clamp(19px, 2vw, 27px);
+  box-shadow: 0 3px var(--ink);
+  background: white;
+}
+.resource-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  width: 50px;
+  height: 50px;
+  border: 2px solid;
+  transform: rotate(-5deg);
+  margin-bottom: 19px;
+}
+.resource-links h3 {
+  font-size: clamp(21px, 1.78vw, 24px);
+}
+.resource-links p {
+  margin: 10px 0 24px;
+  color: #4b4955;
+  line-height: 1.5;
+  font-size: 17px;
+}
+.resource-address {
+  margin-top: auto;
+}
+.guidance a:hover,
+.resource-links a:hover .resource-address {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.resource-links a:hover {
+  background: #f5f1ff;
+}
+@media (max-width: 1060px) {
+  .guidance {
+    column-gap: 10px;
+  }
+  .guidance strong {
+    display: block;
+  }
+}
+@media (max-width: 860px) {
+  .guidance {
+    grid-template-columns: auto 1fr;
+    row-gap: 3px;
+    align-items: start;
+    padding: 23px 0 11px;
+  }
+  .guidance > svg {
+    margin-top: 2px;
+  }
+  .guidance a {
+    grid-column: 2;
+    min-height: 38px;
+  }
+  #resources {
+    margin-top: 42px;
+    padding-top: 30px;
+  }
+  .resource-links {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .resource-links a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 18px;
+  }
+  .resource-links p,
+  .resource-address {
+    grid-column: 2;
+  }
+  .resource-icon {
+    grid-row: 1/4;
+    margin: 0;
+  }
+  .resource-links p {
+    margin: 6px 0 13px;
+  }
+}
+@media (max-width: 520px) {
+  .resource-links a {
+    padding: 20px;
+    grid-template-columns: 43px 1fr;
+    column-gap: 13px;
+    align-items: center;
+  }
+  .resource-icon {
+    grid-row: 1;
+    width: 43px;
+    height: 43px;
+  }
+  .resource-links p,
+  .resource-address {
+    grid-column: 1/-1;
+  }
+  .resource-links p {
+    margin: 14px 0;
+    font-size: 16px;
+  }
+  .guidance {
+    font-size: 15px;
+  }
+  .guidance strong {
+    display: inline;
+  }
 }

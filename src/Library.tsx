@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import { ArrowUp, ArrowUpRight, Clock3, LifeBuoy, Play, Search, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  Clock3,
+  Info as InfoIcon,
+  LifeBuoy,
+  MailSearch,
+  Play,
+  Search,
+  ShieldCheck,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
 import Player from './Player';
@@ -8,6 +21,56 @@ import { clock, episodeNumber, featured, linkedVideo, topics, videos, watchURL }
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
+
+const resources = [
+  {
+    title: 'Scamwatch',
+    url: 'https://www.scamwatch.gov.au/',
+    description: 'Learn how to spot common scams and what to do if you’ve been caught by one.',
+    icon: TriangleAlert,
+    color: '#ffda59',
+  },
+  {
+    title: 'Australian Cyber Security Centre',
+    url: 'https://www.cyber.gov.au/protect-yourself-and-your-family-online',
+    description:
+      'Find step-by-step advice on protecting your devices, accounts and personal information.',
+    icon: ShieldCheck,
+    color: '#83dfc9',
+  },
+  {
+    title: 'Have I Been Pwned',
+    url: 'https://haveibeenpwned.com/',
+    description:
+      'Check whether your email address appears in a known data breach. You won’t need your password.',
+    icon: MailSearch,
+    color: '#cbb9ff',
+  },
+];
+
+function Resources() {
+  return (
+    <section id="resources" aria-labelledby="resources-title">
+      <h2 id="resources-title">Trusted resources</h2>
+      <div className="resource-links">
+        {resources.map(({ title, url, description, icon: Icon, color }) => (
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+            <span className="resource-icon" style={{ backgroundColor: color }}>
+              <Icon size={26} aria-hidden="true" />
+            </span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <span className="resource-address">
+              {new URL(url).hostname.replace(/^www\./, '')}
+              <ArrowUpRight size={19} aria-hidden="true" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -266,6 +329,16 @@ export default function Library() {
       </header>
       <main className="wrap">
         <Feature open={openVideo} />
+        <div className="guidance" role="note" aria-label="Disclaimer">
+          <InfoIcon size={21} aria-hidden="true" />
+          <p>
+            <strong>These videos are a starting point.</strong> They offer general guidance and can’t
+            cover every situation.
+          </p>
+          <a href="#resources">
+            Trusted resources <ArrowDown size={17} aria-hidden="true" />
+          </a>
+        </div>
         <section id="videos" aria-labelledby="videos-title">
           <div className="library-head">
             <h2 id="videos-title">Video library</h2>
@@ -357,6 +430,7 @@ export default function Library() {
             </div>
           )}
         </section>
+        <Resources />
       </main>
       <footer>
         <div className="wrap">
