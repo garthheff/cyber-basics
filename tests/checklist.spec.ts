@@ -1,7 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
 import { videos } from '../src/videos';
 
-const basics = ['password-safety', 'mfa', 'password-vaults', 'data-breach', 'scam-help'];
+const all = videos.map(({ slug }) => slug);
+const groups = [
+  ['password-safety'],
+  ['mfa'],
+  ['browser-safety'],
+  ['password-vaults'],
+  ['data-breach', 'breach-response'],
+  ['phishing', 'help'],
+  ['ai', 'how-ai-works'],
+  ['caller'],
+  ['scam-help'],
+];
 
 async function expectVideos(page: Page, slugs: string[]) {
   await expect
@@ -11,36 +22,43 @@ async function expectVideos(page: Page, slugs: string[]) {
     .toEqual(slugs.map((slug) => '?watch=' + slug));
 }
 
-test('the checklist suggests each missing topic once, in episode order', async ({ page }) => {
+test('the checklist spans three columns above the videos on desktop', async ({ page }) => {
   await page.goto('./');
   const checklist = page.getByRole('complementary', { name: 'Safety checklist' });
   const boxes = checklist.getByRole('checkbox');
-  await expect(boxes).toHaveCount(6);
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
-  await checklist.getByRole('button', { name: 'View 5 suggested videos' }).click();
-  await expectVideos(page, basics);
+  await expect(boxes).toHaveCount(groups.length);
+  await page.evaluate(() => document.fonts.ready);
+  const columns = await boxes.evaluateAll((items) =>
+    items.map((el) => Math.round(el.getBoundingClientRect().left)),
+  );
+  expect(new Set(columns).size).toBe(3);
+  expect(columns.slice(0, 3)).toEqual([...new Set(columns)].sort((a, b) => a - b));
+  const panel = (await checklist.boundingBox())!;
+  const firstVideo = (await page.getByRole('article').first().boundingBox())!;
+  expect(panel.y + panel.height).toBeLessThanOrEqual(firstVideo.y);
+});
 
-  const [unique, strong, mfa, vault, help, breach] = await boxes.all();
-  await unique.check();
-  await expectVideos(page, basics);
-  await strong.check();
-  await expectVideos(page, basics.slice(1));
-  await unique.uncheck();
-  await expectVideos(page, basics);
-  await unique.check();
-  await mfa.check();
-  await expectVideos(page, ['password-vaults', 'data-breach', 'scam-help']);
-  await vault.check();
-  await expectVideos(page, ['data-breach', 'scam-help']);
-  await help.check();
-  await expectVideos(page, ['data-breach']);
-  await breach.check();
-  await expect(checklist.getByRole('button', { name: 'Explore more videos' })).toBeVisible();
-  const otherVideos = videos.filter(({ slug }) => !basics.includes(slug));
-  await expectVideos(page, otherVideos.map(({ slug }) => slug));
-  await checklist.getByRole('button', { name: 'Clear ticks' }).click();
-  await expect(checklist.getByRole('checkbox', { checked: true })).toHaveCount(0);
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
+test('ticking and unticking only hides and restores the linked episodes in order', async ({ page }) => {
+  await page.goto('./');
+  const boxes = page.getByRole('checkbox');
+  await expectVideos(page, all);
+  for (const [index, group] of groups.entries()) {
+    await boxes.nth(index).check();
+    await expectVideos(page, all.filter((slug) => !group.includes(slug)));
+    await boxes.nth(index).uncheck();
+    await expectVideos(page, all);
+  }
+
+  for (const box of await boxes.all()) await box.check();
+  await expectVideos(page, []);
+  await expect(page.getByRole('heading', { name: /All topics ticked/i })).toBeVisible();
+  await boxes.nth(4).uncheck();
+  await expectVideos(page, ['data-breach', 'breach-response']);
+  await boxes.nth(5).uncheck();
+  await expectVideos(page, ['data-breach', 'phishing', 'help', 'breach-response']);
+  await page.getByRole('button', { name: 'Clear ticks' }).click();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await expectVideos(page, all);
 });
 
 test('the checklist replaces a search and keeps answers while browsing topics', async ({ page }) => {
@@ -49,31 +67,32 @@ test('the checklist replaces a search and keeps answers while browsing topics', 
   await page.getByRole('button', { name: 'Search videos' }).click();
   await page.getByRole('searchbox').fill('phishing');
   await expectVideos(page, ['phishing']);
-  const mfa = page.getByRole('checkbox', { name: /MFA/i });
+  const mfa = page.getByRole('checkbox').nth(1);
   await mfa.check();
-  await expectVideos(page, ['password-safety', 'password-vaults', 'data-breach', 'scam-help']);
+  await expectVideos(page, all.filter((slug) => slug !== 'mfa'));
   await page.getByRole('button', { name: 'Passwords', exact: true }).click();
   await expectVideos(page, ['password-safety', 'mfa', 'password-vaults']);
   await expect(mfa).toBeChecked();
+  await mfa.uncheck();
+  await expectVideos(page, all);
 });
 
 test('the player follows the checklist and returns to the list after its last video', async ({ page }) => {
   await page.goto('./');
   const boxes = page.getByRole('checkbox');
-  for (const index of [0, 1, 3, 4]) await boxes.nth(index).check();
-  await expectVideos(page, ['mfa', 'data-breach']);
+  for (const index of [0, 2, 4, 5, 6, 7, 8]) await boxes.nth(index).check();
+  await expectVideos(page, ['mfa', 'password-vaults']);
   await page.locator('article a').first().click();
   const next = page.getByRole('link', { name: /^Next on your list/ });
-  await expect(next).toHaveAttribute('href', '?watch=data-breach');
+  await expect(next).toHaveAttribute('href', '?watch=password-vaults');
   await next.click();
-  await expect(page).toHaveURL('./?watch=data-breach');
+  await expect(page).toHaveURL('./?watch=password-vaults');
   await page.getByRole('button', { name: 'Back to your list' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expectVideos(page, ['mfa', 'data-breach']);
-  await page.getByRole('button', { name: 'Show all videos' }).click();
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
+  await expectVideos(page, ['mfa', 'password-vaults']);
   await page.reload();
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await expectVideos(page, all);
 });
 
 test('on a phone the checklist folds away and keeps the answers after watching', async ({ page }) => {
@@ -83,19 +102,19 @@ test('on a phone the checklist folds away and keeps the answers after watching',
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
   const boxes = page.getByRole('checkbox');
-  await expect(boxes).toHaveCount(6);
-  for (let i = 0; i < 5; i++) await boxes.nth(i).check();
+  await expect(boxes).toHaveCount(groups.length);
+  await boxes.nth(4).check();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await page.getByRole('button', { name: 'View 1 suggested video' }).click();
+  await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expectVideos(page, ['data-breach']);
-  const video = page.locator('article a');
-  await expect(video).toBeInViewport();
-  await video.click();
+  const remaining = all.filter((slug) => !groups[4].includes(slug));
+  await expectVideos(page, remaining);
+  await page.locator('article a').first().click();
   await page.getByRole('button', { name: 'Close video' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expectVideos(page, ['data-breach']);
+  await expectVideos(page, remaining);
   await toggle.click();
-  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(5);
-  await expect(boxes.last()).not.toBeChecked();
+  await expect(boxes.nth(4)).toBeChecked();
+  await boxes.nth(4).uncheck();
+  await expectVideos(page, all);
 });

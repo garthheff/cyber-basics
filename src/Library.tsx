@@ -407,10 +407,8 @@ export default function Library() {
   const [info, setInfo] = useState<'help' | 'about'>();
   const [topic, setTopic] = useState<Topic | 'checklist'>('All videos');
   const [checked, setChecked] = useState<string[]>([]);
-  const { complete, suggested } = checklistSuggestions(checked);
+  const suggested = checklistSuggestions(checked);
   const fromChecklist = topic === 'checklist';
-  const libraryLayout = useRef<HTMLDivElement>(null);
-  const suggestionTitle = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -475,8 +473,9 @@ export default function Library() {
     if (fromChecklist) setTopic('All videos');
     setSearch(!search);
   }
-  function showSuggestions() {
-    setTopic('checklist');
+  function updateChecklist(answers: string[]) {
+    setChecked(answers);
+    setTopic(answers.length ? 'checklist' : 'All videos');
     setSearch(false);
     setQuery('');
   }
@@ -574,81 +573,58 @@ export default function Library() {
               />
             </div>
           )}
-          <div className="library-layout" ref={libraryLayout}>
-            <SafetyChecklist
-              checked={checked}
-              count={suggested.length}
-              onChange={(answers) => {
-                setChecked(answers);
-                showSuggestions();
-                // A shorter list can move the sticky checklist off screen.
-                const layout = libraryLayout.current!;
-                if (layout.getBoundingClientRect().top < 0 && window.matchMedia('(min-width: 861px)').matches) {
-                  layout.scrollIntoView({ behavior: 'instant' });
-                }
-              }}
-              onClear={() => {
-                setChecked([]);
-                if (fromChecklist) setTopic('All videos');
-              }}
-              onView={() => {
-                showSuggestions();
-                requestAnimationFrame(() => {
-                  suggestionTitle.current?.focus({ preventScroll: true });
-                  libraryLayout.current?.scrollIntoView();
-                });
-              }}
-            />
-            <div>
-              <div role="status" aria-atomic="true">
-                {fromChecklist ? (
-                  <div className="suggestion-summary">
-                    <h3 tabIndex={-1} ref={suggestionTitle}>
-                      {complete
-                        ? 'All six ticked! More to explore'
-                        : `${results.length} suggested ${results.length === 1 ? 'video' : 'videos'} for you`}
-                    </h3>
-                    <button onClick={() => setTopic('All videos')}>Show all videos</button>
+          <SafetyChecklist
+            checked={checked}
+            count={suggested.length}
+            active={fromChecklist}
+            onChange={updateChecklist}
+          />
+          <span className="sr-only" role="status">
+            {results.length} {results.length === 1 ? 'video' : 'videos'} found
+          </span>
+          <div className="cards">
+            {results.map((video) => (
+              <article key={video.slug}>
+                <PlayLink className="tile" video={video} open={openVideo}>
+                  <div className="thumbnail" style={{ backgroundColor: video.color }}>
+                    <Cover slug={video.slug} />
+                    <span className="play-icon">
+                      <Play fill="currentColor" size={20} />
+                    </span>
+                    <span className="time">{clock(video.duration)}</span>
                   </div>
-                ) : (
-                  <span className="sr-only">{results.length} videos found</span>
-                )}
-              </div>
-              <div className="cards">
-                {results.map((video) => (
-                  <article key={video.slug}>
-                    <PlayLink className="tile" video={video} open={openVideo}>
-                      <div className="thumbnail" style={{ backgroundColor: video.color }}>
-                        <Cover slug={video.slug} />
-                        <span className="play-icon">
-                          <Play fill="currentColor" size={20} />
-                        </span>
-                        <span className="time">{clock(video.duration)}</span>
-                      </div>
-                      <span className="episode-number">Episode {episodeNumber(video)}</span>
-                      <h3>{video.title}</h3>
-                      <p>{video.description}</p>
-                    </PlayLink>
-                  </article>
-                ))}
-              </div>
-              {!results.length && (
-                <div className="empty">
+                  <span className="episode-number">Episode {episodeNumber(video)}</span>
+                  <h3>{video.title}</h3>
+                  <p>{video.description}</p>
+                </PlayLink>
+              </article>
+            ))}
+          </div>
+          {!results.length && (
+            <div className="empty">
+              {fromChecklist ? (
+                <>
+                  <h3>All topics ticked!</h3>
+                  <p>Untick any question to bring its videos back.</p>
+                </>
+              ) : (
+                <>
                   <h3>No videos found</h3>
                   <p>Try a different word or choose another topic.</p>
-                  <button
-                    className="watch"
-                    onClick={() => {
-                      setTopic('All videos');
-                      setQuery('');
-                    }}
-                  >
-                    Show all videos
-                  </button>
-                </div>
+                </>
               )}
+              <button
+                className="watch"
+                onClick={() => {
+                  setTopic('All videos');
+                  setQuery('');
+                  setChecked([]);
+                }}
+              >
+                Show all videos
+              </button>
             </div>
-          </div>
+          )}
         </section>
         <Resources />
         <section className="app-guides" id="password-managers" aria-labelledby="managers-title">

@@ -1,75 +1,114 @@
-import { useState } from 'react';
-import { ArrowRight, ChevronDown, ClipboardCheck } from 'lucide-react';
-import { videos } from './videos';
+import { useRef, useState } from 'react';
+import { ArrowDown, ChevronDown, ClipboardCheck } from 'lucide-react';
+import { episodeNumber, videos } from './videos';
 import type { Slug } from './videos';
 import './checklist.css';
 
-const questions = [
-  { id: 'unique', text: 'Use a different password for every account?', video: 'password-safety' },
+const questions: { id: string; text: string; episodes: Slug[] }[] = [
   {
-    id: 'strong',
-    text: 'Make passwords from 4 or more random words or a long, random mix of characters?',
-    video: 'password-safety',
+    id: 'passwords',
+    text: 'Is each password unique, with 4+ random words or a long mix of random characters?',
+    episodes: ['password-safety'],
   },
-  { id: 'mfa', text: 'Use a second sign-in step (MFA) wherever you can?', video: 'mfa' },
-  { id: 'vault', text: 'Use a password manager (also called a vault)?', video: 'password-vaults' },
-  { id: 'help', text: 'Know who to contact if you’ve been scammed?', video: 'scam-help' },
-  { id: 'breach', text: 'Know what a data breach is?', video: 'data-breach' },
-] satisfies { id: string; text: string; video: Slug }[];
+  {
+    id: 'mfa',
+    text: 'Do you use a second sign-in step (MFA) wherever it’s offered?',
+    episodes: ['mfa'],
+  },
+  {
+    id: 'browser',
+    text: 'Do you know why websites keep you signed in?',
+    episodes: ['browser-safety'],
+  },
+  {
+    id: 'vault',
+    text: 'Do you use a password manager, also called a password vault?',
+    episodes: ['password-vaults'],
+  },
+  {
+    id: 'breach',
+    text: 'Do you know what a data breach is and what happens next?',
+    episodes: ['data-breach', 'breach-response'],
+  },
+  {
+    id: 'scams',
+    text: 'Can you spot scam messages and fake pop-up warnings?',
+    episodes: ['phishing', 'help'],
+  },
+  {
+    id: 'ai',
+    text: 'Do you know how AI works and how scammers use it?',
+    episodes: ['ai', 'how-ai-works'],
+  },
+  {
+    id: 'caller',
+    text: 'Do you know how a scam call can show your bank’s number?',
+    episodes: ['caller'],
+  },
+  {
+    id: 'help',
+    text: 'Do you know who to contact if you’ve been scammed?',
+    episodes: ['scam-help'],
+  },
+];
 
-// One episode can cover several questions. Keep it until all of those are ticked.
+// Subtract only the ticked topics so the remaining videos keep their release order.
 export function checklistSuggestions(checked: string[]) {
-  const remaining = questions.filter(({ id }) => !checked.includes(id));
-  const complete = remaining.length === 0;
-  const slugs = new Set<Slug>((complete ? questions : remaining).map(({ video }) => video));
-  // When everything is ticked, offer the topics beyond the checklist.
-  const suggested = videos.filter(({ slug }) => complete ? !slugs.has(slug) : slugs.has(slug));
-  return { complete, suggested };
+  const hidden = new Set(questions.filter(({ id }) => checked.includes(id)).flatMap((q) => q.episodes));
+  return videos.filter(({ slug }) => !hidden.has(slug));
+}
+
+function episodeLabel(episodes: Slug[]) {
+  const numbers = videos.filter(({ slug }) => episodes.includes(slug)).map(episodeNumber);
+  return (numbers.length === 1 ? 'Episode ' : 'Episodes ') + numbers.join(' & ');
 }
 
 export default function SafetyChecklist({
   checked,
   count,
+  active,
   onChange,
-  onClear,
-  onView,
 }: {
   checked: string[];
   count: number;
+  active: boolean;
   onChange: (checked: string[]) => void;
-  onClear: () => void;
-  onView: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const complete = checked.length === questions.length;
+  const [expanded, setExpanded] = useState(() => window.matchMedia('(min-width: 861px)').matches);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const paused = checked.length > 0 && !active;
+  const videoCount = count === 1 ? '1 video' : `${count} videos`;
+
   return (
     <aside className="checklist" aria-labelledby="checklist-title">
       <div className="checklist-head">
-        <span className="checklist-icon">
-          <ClipboardCheck size={24} aria-hidden="true" />
-        </span>
-        <div>
-          <h3 id="checklist-title">Safety checklist</h3>
-          <p>{checked.length ? `${checked.length} of ${questions.length} ticked` : 'Find videos for you'}</p>
+        <h3>
+          <button
+            ref={toggle}
+            aria-expanded={expanded}
+            aria-controls="checklist-questions"
+            onClick={() => setExpanded(!expanded)}
+          >
+            <span className="checklist-icon">
+              <ClipboardCheck size={22} aria-hidden="true" />
+            </span>
+            <span id="checklist-title">Safety checklist</span>
+            <ChevronDown className="checklist-chevron" size={20} aria-hidden="true" />
+          </button>
+        </h3>
+        <p id="checklist-hint">Tick a question to hide its videos. Untick to bring them back.</p>
+        <div className="checklist-actions">
+          {paused ? (
+            <button onClick={() => onChange(checked)}>Apply checklist</button>
+          ) : (
+            <span>{active ? `${videoCount} left` : `${questions.length} questions`}</span>
+          )}
+          {checked.length > 0 && <button onClick={() => onChange([])}>Clear ticks</button>}
         </div>
-        <button
-          className="checklist-toggle"
-          aria-labelledby="checklist-title"
-          aria-expanded={expanded}
-          aria-controls="checklist-questions"
-          onClick={() => setExpanded(!expanded)}
-        >
-          <ChevronDown aria-hidden="true" />
-        </button>
       </div>
-      <div id="checklist-questions" className={expanded ? 'expanded' : ''}>
-        <p id="checklist-hint">Tick what you already do or know. We’ll suggest videos for the rest.</p>
-        <div className="checklist-prompt">
-          <strong id="checklist-prompt">Do you…</strong>
-          {checked.length > 0 && <button onClick={onClear}>Clear ticks</button>}
-        </div>
-        <div role="group" aria-labelledby="checklist-prompt" aria-describedby="checklist-hint">
-          {questions.map(({ id, text }) => (
+      <div id="checklist-questions" hidden={!expanded}>
+        <div className="checklist-grid" role="group" aria-labelledby="checklist-title" aria-describedby="checklist-hint">
+          {questions.map(({ id, text, episodes }) => (
             <label key={id}>
               <input
                 type="checkbox"
@@ -78,19 +117,24 @@ export default function SafetyChecklist({
                   onChange(event.target.checked ? [...checked, id] : checked.filter((item) => item !== id))
                 }
               />
-              {text}
+              <span>
+                <small>{episodeLabel(episodes)}</small>
+                {text}
+              </span>
             </label>
           ))}
         </div>
         <button
           className="checklist-view watch"
           onClick={() => {
+            onChange(checked);
             setExpanded(false);
-            onView();
+            toggle.current?.focus({ preventScroll: true });
+            toggle.current?.closest('aside')?.scrollIntoView();
           }}
         >
-          {complete ? 'Explore more videos' : `View ${count} suggested ${count === 1 ? 'video' : 'videos'}`}
-          <ArrowRight size={20} aria-hidden="true" />
+          {count ? `View ${videoCount}` : 'Close checklist'}
+          <ArrowDown size={18} aria-hidden="true" />
         </button>
       </div>
     </aside>
