@@ -2410,5 +2410,39 @@
       "start": 90,
       "title": "Share one warning sign"
     }
+  ],
+  "australian-creators": [
+    {
+      "start": 0,
+      "title": "Three Australian shows"
+    },
+    {
+      "start": 10,
+      "title": "Girls Talk Cyber"
+    },
+    {
+      "start": 20,
+      "title": "A first episode on passwords"
+    },
+    {
+      "start": 30,
+      "title": "Anatomy of a Scam"
+    },
+    {
+      "start": 40,
+      "title": "Buying and selling online"
+    },
+    {
+      "start": 50,
+      "title": "Troy Hunt"
+    },
+    {
+      "start": 60,
+      "title": "Find Weekly Update on YouTube"
+    },
+    {
+      "start": 70,
+      "title": "Share one thing you learnt"
+    }
   ]
 }

@@ -559,6 +559,45 @@ function Learn() {
   );
 }
 
+function KoalaOnAir() {
+  return (
+    <>
+      <g transform="translate(268 171) rotate(-6)">
+        <path d="M-118-10V-28A118 110 0 0 1 118-28V-10H96V-28A96 88 0 0 0-96-28V-10Z" fill={mint} />
+        {[-1, 1].map((side) => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            <circle cx="96" cy="-39" r="56" fill="#abbad1" />
+            <circle cx="96" cy="-39" r="35" fill={cream} strokeWidth="6" />
+            <path d="M76-31Q87-52 106-41Q116-32 104-16L78-9" fill="#ffaf9e" stroke="none" />
+          </g>
+        ))}
+        <path d="M-105 33Q-102-77-29-79L-41-98Q-11-99 0-85L16-100L20-81Q93-79 104 30C115 127-116 130-105 33Z" fill="#bfcee1" />
+        <ellipse cx="2" cy="55" rx="56" ry="34" fill={cream} stroke="none" />
+        {[-1, 1].map((side) => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            <path d="M37 5Q47-12 58 5" />
+            <ellipse cx="61" cy="25" rx="15" ry="8" stroke="none" fill="#fc8d83" />
+            <rect x="107" y="-27" width="36" height="81" rx="18" fill={navy} />
+            <rect x="88" y="-34" width="36" height="99" rx="17" fill={mint} />
+            <path d="M101-17V10" stroke={cream} strokeWidth="6" />
+          </g>
+        ))}
+        <path d="M-20 59Q0 79 20 59" strokeWidth="7" />
+        <path d="M-22 20Q-18-14 0-14Q18-14 22 20Q26 45 0 45Q-26 45-22 20Z" fill={ink} />
+        <path d="M-10 14Q-9 5-4 2" stroke="#748199" strokeWidth="6" />
+      </g>
+      <g transform="translate(409 216)">
+        <path d="M0 44V75M-29 75H29" strokeWidth="12" />
+        <g transform="rotate(-19)">
+          <path d="M-48-1A48 48 0 0 0 48-1" strokeWidth="11" />
+          <rect x="-32" y="-62" width="64" height="91" rx="32" fill={gold} />
+          <path d="M-30-31H-15M-30-12H-15M30-31H15M30-12H15" strokeWidth="6" />
+        </g>
+      </g>
+    </>
+  );
+}
+
 export const moreIllustrations = {
   'wallet-payments': <Wallet />,
   'website-check': <BootSearch />,
@@ -586,4 +625,5 @@ export const moreIllustrations = {
   'real-appeal': <Appeal />,
   'real-canberra': <Charity />,
   'learn-more': <Learn />,
+  'australian-creators': <KoalaOnAir />,
 };

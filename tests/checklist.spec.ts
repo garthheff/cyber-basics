@@ -26,7 +26,7 @@ const groups = [
   ['real-broome', 'real-sylvie'],
   ['real-payday', 'real-recovery'],
   ['real-tipsy', 'real-flood', 'real-family', 'real-appeal', 'real-canberra'],
-  ['learn-more'],
+  ['learn-more', 'australian-creators'],
 ];
 
 async function expectVideos(page: Page, slugs: string[]) {

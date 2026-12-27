@@ -6,6 +6,10 @@ The original lessons follow Sam and Margaret, fictional characters who encounter
 
 [Learn more and get more involved](https://garthheff.github.io/cyber-basics/#learn-more) introduces Darknet Diaries, Scammer Payback, John Hammond and Be Connected. Choose a podcast, watch a video or find a free online presentation for older Australians. The links alongside the episode take you directly to the providers.
 
+The [Australian shows](https://garthheff.github.io/cyber-basics/#australian-creators) episode introduces Girls Talk Cyber, Anatomy of a Scam and Troy Hunt’s Weekly Update. Each Learn more episode has its own links in the library and a shortcut in the player.
+
+Choose **Feeling overwhelmed? Watch one video at a time** for a shorter view. Start with one video, finish it or choose **Mark watched** to unlock the next one, and replay any finished videos. Existing watched ticks count. Select **Show full library** to browse everything again. The browser remembers the viewing mode. Help and trusted sources remain available in both views.
+
 Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
 
 The **Safety checklist** above the [video library](https://garthheff.github.io/cyber-basics/#videos) lists the episode numbers for each question. Tick a topic you already know to hide its videos. Untick it to restore those episodes in their original order. The player follows the remaining list. Answers stay on the current page and clear on reload.
@@ -16,7 +20,7 @@ Videos get a small green tick when playback reaches the end. You can also select
 
 The homepage features the first unwatched episode in release order, skipping topics you’ve ticked on the checklist. **Watch next** keeps using those answers while you search or browse by topic. The arrow minimises or expands just that episode’s banner. Once you’ve covered the remaining topics, you can review your checklist. If every video is marked as watched, the banner links back to the library for replays.
 
-Speed and captions carry over between episodes. The browser saves these settings, watched ticks and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page.
+Speed and captions carry over between episodes. The browser saves these settings, watched ticks, viewing mode and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page.
 
 The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
 

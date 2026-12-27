@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Cover } from './Covers';
+import { learningGuide } from './LearningLinks';
 import type { usePlaybackPreferences } from './playback';
 import { StoryCredit } from './StoryCredit';
 import { clock, episodeLabel, getChapters, isLearnMore, recommendedVideo, seriesFor, watchURL } from './videos';
@@ -24,6 +25,7 @@ type Cue = { time: number; text: string };
 export default function Player({
   video,
   checklist,
+  path,
   playback,
   play,
   watched,
@@ -33,6 +35,7 @@ export default function Player({
 }: {
   video: Episode;
   checklist?: Episode[];
+  path?: { current?: Episode };
   playback: ReturnType<typeof usePlaybackPreferences>;
   play: boolean;
   watched: boolean;
@@ -49,11 +52,13 @@ export default function Player({
   const DetailsIcon = detailsOpen ? PanelRightClose : PanelRightOpen;
   const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
   const position = checklist?.indexOf(video) ?? -1;
-  const following = position < 0 ? recommendedVideo(video) : checklist?.[position + 1];
-  const nextLabel = position >= 0 ? 'Next on your list'
+  const following = path
+    ? (path.current === video ? undefined : path.current)
+    : position < 0 ? recommendedVideo(video) : checklist?.[position + 1];
+  const nextLabel = path ? 'Next on your path' : position >= 0 ? 'Next on your list'
     : video.source && following?.source ? 'Next story' : 'Recommended viewing';
   const guide = isLearnMore(video)
-    ? { path: './#learn-more', label: 'Podcasts, videos and webinars' }
+    ? learningGuide(video)
     : video.slug === 'mfa'
       ? { path: './#mfa-apps', label: 'MFA app setup guides' }
       : video.slug === 'password-safety' || video.slug === 'password-vaults'
@@ -183,7 +188,7 @@ export default function Player({
     </a>
   ) : (
     <button className="next-video" onClick={stop}>
-      <ListChecks size={19} aria-hidden="true" /> Back to your list
+      <ListChecks size={19} aria-hidden="true" /> {path ? 'Back to your path' : 'Back to your list'}
     </button>
   );
   return (

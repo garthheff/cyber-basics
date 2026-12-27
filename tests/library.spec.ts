@@ -120,7 +120,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'real-appeal',
     'real-canberra',
   ];
-  const creationOrder = [...lessonOrder, ...storyOrder, 'learn-more'];
+  const creationOrder = [...lessonOrder, ...storyOrder, 'learn-more', 'australian-creators'];
   const passwords = ['password-safety', 'mfa', 'password-vaults'];
   const privacy = [
     'browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'social-safety',
@@ -141,7 +141,7 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     ['Scams', scams],
     ['Privacy & security', privacy],
     ['Real Stories', storyOrder],
-    ['Learn more', ['learn-more']],
+    ['Learn more', ['learn-more', 'australian-creators']],
     ['All videos', creationOrder],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -491,7 +491,8 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['mygov-warning', 'real-footscray'],
     ['payid-upgrade', 'unexpected-deposit'],
     ['unexpected-deposit', 'bank-callback'],
-    ['learn-more', 'scams-australia'],
+    ['learn-more', 'australian-creators'],
+    ['australian-creators', 'footy-tickets'],
   ];
   for (const [current, target] of recommendations) {
     await page.goto('./?watch=' + current);

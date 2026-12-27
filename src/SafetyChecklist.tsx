@@ -123,7 +123,7 @@ export const questions: { id: string; text: string; episodes: Slug[] }[] = [
   {
     id: 'learning',
     text: 'Do you know where to find more videos, podcasts or free online safety talks?',
-    episodes: ['learn-more'],
+    episodes: ['learn-more', 'australian-creators'],
   },
 ];
 

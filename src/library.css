@@ -503,14 +503,44 @@ h2 {
 #learn-more .story-icon {
   background: #83dfc9;
 }
+.learning-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+.learning-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  font-weight: 730;
+  color: var(--purple);
+}
+.learning-heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .learning-content {
   display: grid;
   grid-template-columns: 2fr 3fr;
   gap: clamp(25px, 3vw, 44px);
   margin-top: 26px;
 }
+.learning-content + .learning-content {
+  margin-top: clamp(28px, 4vw, 42px);
+  padding-top: clamp(28px, 4vw, 42px);
+  border-top: 1px solid #cdc8be;
+}
+#australian-creators .watch-together {
+  background: #ffede1;
+}
 .learning-content .cards {
   grid-template-columns: minmax(0, 1fr);
+}
+.learning-content h3 {
+  text-wrap: balance;
 }
 .learning-links {
   display: grid;
@@ -981,6 +1011,9 @@ dialog::backdrop {
 }
 @media (max-width: 640px) {
   .nav-stories { display: none; }
+  .learning-heading:has(a) + .learning-content {
+    margin-top: 10px;
+  }
   .cards + #real-stories,
   .cards + #learn-more,
   #real-stories + #learn-more {

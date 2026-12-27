@@ -572,6 +572,15 @@ export const learnMore: Episode[] = [
     color: '#9ee4cf',
     keywords: 'Darknet Diaries Jack Rhysider podcast Scammer Payback John Hammond YouTube creators listen watch community get involved Be Connected eSafety Australian free webinar presentation',
   },
+  {
+    slug: 'australian-creators',
+    title: 'Which Australian cyber safety shows can I try?',
+    description: 'Try two Australian podcasts and a YouTube show about passwords, marketplace scams and data breaches.',
+    duration: 80,
+    topic: 'Learn more',
+    color: '#ffc8a5',
+    keywords: 'Australian creators Aussie podcasts cyber security cybersecurity Girls Talk Cyber Em Jules episode 33 Anatomy of a Scam Deb Knight Trevor Long CommBank Troy Hunt’s Weekly Update Have I Been Pwned online safety buying selling listen watch',
+  },
 ];
 
 export const isLearnMore = (episode: Episode) => episode.topic === 'Learn more';
@@ -624,7 +633,8 @@ const followUps: Record<Slug, Slug> = {
   'real-family': 'real-appeal',
   'real-appeal': 'real-canberra',
   'real-canberra': 'scam-help',
-  'learn-more': 'scams-australia',
+  'learn-more': 'australian-creators',
+  'australian-creators': 'footy-tickets',
 };
 
 export const recommendedVideo = (episode: Episode) =>

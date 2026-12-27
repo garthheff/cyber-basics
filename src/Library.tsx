@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
+  BookMarked,
   BookOpen,
   Check,
   ChevronDown,
@@ -14,9 +15,9 @@ import {
   Info as InfoIcon,
   KeyRound,
   LifeBuoy,
+  ListRestart,
   LockKeyhole,
   MailSearch,
-  MessagesSquare,
   Newspaper,
   Play,
   QrCode,
@@ -29,11 +30,13 @@ import {
 } from 'lucide-react';
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
-import { LearningLinks } from './LearningLinks';
+import { LearningRow } from './LearningLinks';
 import Player from './Player';
 import { StoryCredit } from './StoryCredit';
 import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
 import { usePlaybackPreferences, useWatchedEpisodes } from './playback';
+import { currentStep, type Step } from './pathSteps';
+import { librarySections, PathProgress, useViewingPath, ViewSwitch } from './ViewingPath';
 import { clock, episodeLabel, featured, isLearnMore, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
@@ -312,6 +315,11 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
               Sam and Margaret are fictional. The Real Stories series retells events reported in
               Australia. Each story links to its original source. All videos offer general guidance.
             </p>
+            <p className="fine">
+              <a href="./third-party-notices.txt" target="_blank" rel="noopener noreferrer">
+                Software and font licences<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
           </>
         ) : (
           <ScamHelp />
@@ -407,15 +415,16 @@ function readBannerPreference(key: string) {
   }
 }
 
-function Feature({ video, open }: { video: Episode; open: OpenVideo }) {
+function Feature({ video, open, step }: { video: Episode; open: OpenVideo; step?: Step }) {
   const bannerKey = 'cyber-basics.compact-banner.' + video.slug;
-  const [compact, setCompact] = useState(() => readBannerPreference(bannerKey));
+  const [minimised, setMinimised] = useState(() => readBannerPreference(bannerKey));
+  const compact = !step && minimised;
   const toggleLabel = compact ? 'Expand banner' : 'Minimise banner';
   const intro = video === featured;
   const lastWord = video.title.lastIndexOf(' ') + 1;
 
   function toggle() {
-    setCompact(!compact);
+    setMinimised(!compact);
     try {
       if (compact) localStorage.removeItem(bannerKey);
       else localStorage.setItem(bannerKey, 'true');
@@ -435,7 +444,9 @@ function Feature({ video, open }: { video: Episode; open: OpenVideo }) {
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
           </svg>
-          {!compact && (intro ? 'Start here · ' : 'Watch next · ')}{episodeLabel(video)}
+          {step ? `Step ${step.index + 1} of ${step.steps.length}` : (
+            <>{!compact && (intro ? 'Start here · ' : 'Watch next · ')}{episodeLabel(video)}</>
+          )}
         </div>
         <h1 id="featured-title" className={video.title.length > 45 ? 'long-title' : undefined}>
           {video.title.slice(0, lastWord)}
@@ -467,15 +478,17 @@ function Feature({ video, open }: { video: Episode; open: OpenVideo }) {
           {intro ? <FeatureArt /> : <Cover slug={video.slug} />}
         </div>
       )}
-      <button
-        className="round feature-toggle"
-        aria-label={toggleLabel}
-        title={toggleLabel}
-        aria-expanded={!compact}
-        onClick={toggle}
-      >
-        <ChevronDown aria-hidden="true" />
-      </button>
+      {!step && (
+        <button
+          className="round feature-toggle"
+          aria-label={toggleLabel}
+          title={toggleLabel}
+          aria-expanded={!compact}
+          onClick={toggle}
+        >
+          <ChevronDown aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
 }
@@ -497,6 +510,7 @@ function RecommendationsComplete({ allWatched, onBrowse }: { allWatched: boolean
 export default function Library() {
   const playback = usePlaybackPreferences();
   const { watched, setEpisodeWatched } = useWatchedEpisodes();
+  const { guided, changeView } = useViewingPath();
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
     play: false,
@@ -506,7 +520,8 @@ export default function Library() {
   const [checked, setChecked] = useState<string[]>([]);
   const [checklistOpen, setChecklistOpen] = useState(() => window.matchMedia('(min-width: 861px)').matches);
   const suggested = checklistSuggestions(checked);
-  const nextUnwatched = suggested.find(({ slug }) => !watched.has(slug));
+  const step = guided ? currentStep(suggested, watched) : undefined;
+  const nextUnwatched = guided ? step?.video : suggested.find(({ slug }) => !watched.has(slug));
   const allWatched = watched.size === videos.length;
   const fromChecklist = topic === 'checklist';
   const [query, setQuery] = useState('');
@@ -523,9 +538,11 @@ export default function Library() {
       video.source && 'Real Stories', video.source?.publisher,
     ]
       .join(' ')
+      .replaceAll('’', "'")
       .toLowerCase();
     return query
       .trim()
+      .replaceAll('’', "'")
       .toLowerCase()
       .split(/\s+/)
       .every((word) => label.includes(word));
@@ -537,7 +554,7 @@ export default function Library() {
 
   useEffect(() => {
     // Shared links may arrive before React has rendered the target section.
-    if (['#videos', '#real-stories', '#learn-more', '#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
+    if (librarySections.includes(location.hash) && !linkedVideo()) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     function onPop() {
@@ -559,6 +576,7 @@ export default function Library() {
       // focus. A changed recommendation can also move the card vertically.
       const frame = requestAnimationFrame(() => {
         target?.focus({ preventScroll: true });
+        if (!link.isConnected && guided) target?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         if (top !== undefined && link.isConnected) {
           if (opener.current?.link === link) opener.current.top = undefined;
           window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: 'instant' });
@@ -603,6 +621,7 @@ export default function Library() {
     setQuery('');
   }
   function browseAfterCompletion() {
+    if (guided) changeView(false);
     if (!allWatched) {
       setChecklistOpen(true);
       return;
@@ -617,21 +636,25 @@ export default function Library() {
   const { video } = page;
   return (
     <>
-      <a className="skip" href="#videos">
-        Skip to video library
+      <a className="skip" href={guided ? '#path' : '#videos'}>
+        {guided ? 'Skip to your video' : 'Skip to video library'}
       </a>
       <header id="top">
         <nav className="wrap" aria-label="Main">
           <Brand />
-          <a className="nav-library" href="#videos">
-            Video library
-          </a>
-          <a className="nav-stories" href="#real-stories" onClick={showFullLibrary}>
-            Real Stories
-          </a>
-          <a className="nav-learn" href="#learn-more" onClick={showFullLibrary}>
-            Learn more
-          </a>
+          {!guided && (
+            <>
+              <a className="nav-library" href="#videos">
+                Video library
+              </a>
+              <a className="nav-stories" href="#real-stories" onClick={showFullLibrary}>
+                Real Stories
+              </a>
+              <a className="nav-learn" href="#learn-more" onClick={showFullLibrary}>
+                Learn more
+              </a>
+            </>
+          )}
           <button className="about" onClick={() => setInfo('about')}>
             About
           </button>
@@ -641,11 +664,56 @@ export default function Library() {
           </button>
         </nav>
       </header>
-      <main className="wrap">
-        {nextUnwatched ? (
-          <Feature key={nextUnwatched.slug} video={nextUnwatched} open={openVideo} />
-        ) : (
-          <RecommendationsComplete allWatched={allWatched} onBrowse={browseAfterCompletion} />
+      <main className={guided ? 'wrap guided' : 'wrap'}>
+        <ViewSwitch guided={guided} changeView={(enabled) => {
+          showFullLibrary();
+          changeView(enabled);
+        }} />
+        <div id="path" aria-live={guided ? 'polite' : undefined}>
+          {nextUnwatched ? (
+            <Feature key={nextUnwatched.slug} video={nextUnwatched} open={openVideo} step={step} />
+          ) : (
+            <RecommendationsComplete allWatched={allWatched} onBrowse={browseAfterCompletion} />
+          )}
+        </div>
+        {guided && (
+          <>
+            {step && (
+              <>
+                <PathProgress step={step} watched={watched} />
+                <StoryCredit video={step.video} />
+              </>
+            )}
+            {checked.length > 0 && <p className="path-skips">Your path skips topics you ticked on the checklist for this visit.</p>}
+            {watched.size > 0 && (
+              <details className="path-disclosure">
+                <summary>
+                  <ListRestart aria-hidden="true" />
+                  Watch again ({watched.size})
+                  <ChevronDown aria-hidden="true" />
+                </summary>
+                <ul>
+                  {videos.filter((item) => watched.has(item.slug)).map((item) => (
+                    <li key={item.slug}>
+                      <PlayLink video={item} className="path-replay" watched open={openVideo}>
+                        <Play size={17} fill="currentColor" aria-hidden="true" />
+                        <span>{item.title}</span>
+                        <span>{clock(item.duration)}</span>
+                      </PlayLink>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            <details className="path-disclosure">
+              <summary>
+                <BookMarked aria-hidden="true" />
+                Trusted resources and setup guides
+                <ChevronDown aria-hidden="true" />
+              </summary>
+              <SupportGuides />
+            </details>
+          </>
         )}
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
@@ -653,7 +721,7 @@ export default function Library() {
             <strong>These videos are a starting point.</strong> They offer general guidance and can’t
             cover every situation.
           </p>
-          <div className="guidance-links">
+          {!guided && <div className="guidance-links">
             <a href="#resources">
               Trusted resources <ArrowDown size={17} aria-hidden="true" />
             </a>
@@ -663,9 +731,9 @@ export default function Library() {
             <a href="#mfa-apps">
               MFA app guides <ArrowDown size={17} aria-hidden="true" />
             </a>
-          </div>
+          </div>}
         </div>
-        <section id="videos" aria-labelledby="videos-title">
+        {!guided && <section id="videos" aria-labelledby="videos-title">
           <div className="library-head">
             <h2 id="videos-title">Video library</h2>
             <div className="filters" role="group" aria-label="Filter videos by topic">
@@ -751,23 +819,20 @@ export default function Library() {
           )}
           {learningResults.length > 0 && (
             <section id="learn-more" aria-labelledby="learn-more-title">
-              <h2 id="learn-more-title">
-                <span className="story-icon"><BookOpen size={27} aria-hidden="true" /></span>
-                Learn more and get more involved
-              </h2>
-              <div className="learning-content">
-                <div>
-                  <VideoGrid items={learningResults} watched={watched} openVideo={openVideo} />
-                  <div className="watch-together">
-                    <MessagesSquare size={24} aria-hidden="true" />
-                    <p>
-                      <strong>Watch with a friend.</strong> Take turns pointing out one warning sign.
-                      What would make you stop and check?
-                    </p>
-                  </div>
-                </div>
-                <LearningLinks />
+              <div className="learning-heading">
+                <h2 id="learn-more-title">
+                  <span className="story-icon"><BookOpen size={27} aria-hidden="true" /></span>
+                  Learn more and get more involved
+                </h2>
+                {learningResults.length > 1 && learningResults.some((item) => item.slug === 'australian-creators') && (
+                  <a href="#australian-creators">Australian shows <ArrowDown size={18} aria-hidden="true" /></a>
+                )}
               </div>
+              {learningResults.map((item) => (
+                <LearningRow video={item} key={item.slug}>
+                  <VideoGrid items={[item]} watched={watched} openVideo={openVideo} />
+                </LearningRow>
+              ))}
             </section>
           )}
           {!results.length && (
@@ -795,23 +860,8 @@ export default function Library() {
               </button>
             </div>
           )}
-        </section>
-        <Resources />
-        <section className="app-guides" id="password-managers" aria-labelledby="managers-title">
-          <h2 id="managers-title">Set up a password manager</h2>
-          <p>
-            You may already have one on your phone. Each setup guide comes from the team that makes the app.
-          </p>
-          <AppGuides apps={passwordManagers} />
-        </section>
-        <section className="app-guides" id="mfa-apps" aria-labelledby="mfa-apps-title">
-          <h2 id="mfa-apps-title">Set up an authenticator app</h2>
-          <p>
-            Install one of these apps on your phone. Then open the security settings for each account
-            you want to protect. Turn on multi-factor authentication (MFA) and follow the steps to link your app.
-          </p>
-          <AppGuides apps={mfaApps} />
-        </section>
+        </section>}
+        {!guided && <SupportGuides />}
       </main>
       <footer>
         <div className="wrap">
@@ -827,6 +877,7 @@ export default function Library() {
         <Player
           key={video.slug}
           video={video}
+          path={guided ? { current: nextUnwatched } : undefined}
           checklist={fromChecklist ? suggested : undefined}
           playback={playback}
           play={page.play}
@@ -836,6 +887,29 @@ export default function Library() {
           next={playNext}
         />
       )}
+    </>
+  );
+}
+
+function SupportGuides() {
+  return (
+    <>
+      <Resources />
+      <section className="app-guides" id="password-managers" aria-labelledby="managers-title">
+        <h2 id="managers-title">Set up a password manager</h2>
+        <p>
+          You may already have one on your phone. Each setup guide comes from the team that makes the app.
+        </p>
+        <AppGuides apps={passwordManagers} />
+      </section>
+      <section className="app-guides" id="mfa-apps" aria-labelledby="mfa-apps-title">
+        <h2 id="mfa-apps-title">Set up an authenticator app</h2>
+        <p>
+          Install one of these apps on your phone. Then open the security settings for each account
+          you want to protect. Turn on multi-factor authentication (MFA) and follow the steps to link your app.
+        </p>
+        <AppGuides apps={mfaApps} />
+      </section>
     </>
   );
 }
