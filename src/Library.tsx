@@ -361,70 +361,72 @@ function Brand() {
   );
 }
 
-const bannerKey = 'cyber-basics.compact-banner.' + featured.slug;
-
-function readBannerPreference() {
+function readBannerPreference(key: string) {
   try {
-    return localStorage.getItem(bannerKey) === 'true';
+    return localStorage.getItem(key) === 'true';
   } catch {
     return false;
   }
 }
 
-function Feature({
-  open,
-  compact,
-  watched,
-  toggle,
-}: {
-  open: OpenVideo;
-  compact: boolean;
-  watched: boolean;
-  toggle: () => void;
-}) {
+function Feature({ video, open }: { video: Episode; open: OpenVideo }) {
+  const bannerKey = 'cyber-basics.compact-banner.' + video.slug;
+  const [compact, setCompact] = useState(() => readBannerPreference(bannerKey));
   const toggleLabel = compact ? 'Expand banner' : 'Minimise banner';
+  const intro = video === featured;
+  const lastWord = video.title.lastIndexOf(' ') + 1;
+
+  function toggle() {
+    setCompact(!compact);
+    try {
+      if (compact) localStorage.removeItem(bannerKey);
+      else localStorage.setItem(bannerKey, 'true');
+    } catch {
+      // A manual change still works for this visit if browser storage is blocked.
+    }
+  }
+
   return (
-    <section className={compact ? 'feature compact' : 'feature'} aria-labelledby="featured-title">
+    <section
+      className={compact ? 'feature compact' : 'feature'}
+      aria-labelledby="featured-title"
+      style={intro ? undefined : { backgroundColor: video.color }}
+    >
       <div className="feature-copy">
-        <div className={watched ? 'eyebrow watched' : 'eyebrow'} title={watched ? 'Watched' : undefined}>
-          {watched ? (
-            <Check strokeWidth={3.5} aria-hidden="true" />
-          ) : (
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
-            </svg>
-          )}
-          {compact ? 'Episode 1' : 'Start here · Episode 1'}
+        <div className="eyebrow">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
+          </svg>
+          {!compact && (intro ? 'Start here · ' : 'Watch next · ')}Episode {episodeNumber(video)}
         </div>
-        <h1 id="featured-title">
-          What makes a{compact ? ' ' : <br />}
-          password{' '}
+        <h1 id="featured-title" className={video.title.length > 45 ? 'long-title' : undefined}>
+          {video.title.slice(0, lastWord)}
           <span>
-            strong?
+            {video.title.slice(lastWord)}
             <svg aria-hidden="true" viewBox="0 0 280 19" preserveAspectRatio="none">
               <path
                 d="M4 14Q106 -4 274 10"
                 fill="none"
-                stroke="#ffda53"
+                stroke={intro ? '#ffda53' : '#fffdf7'}
                 strokeWidth="9"
                 strokeLinecap="round"
               />
             </svg>
           </span>
         </h1>
-        {!compact && <p>{featured.description}</p>}
+        {!compact && <p>{video.description}</p>}
         <div className="feature-actions">
-          <PlayLink className="watch" video={featured} watched={watched} open={open}>
+          <PlayLink className="watch" video={video} watched={false} open={open}>
             <Play fill="currentColor" size={21} /> <span>Watch video</span>
           </PlayLink>
           <span>
-            <Clock3 size={19} /> {clock(featured.duration)}
+            <Clock3 size={19} /> {clock(video.duration)}
           </span>
         </div>
       </div>
       {!compact && (
         <div className="feature-picture">
-          <FeatureArt />
+          {intro ? <FeatureArt /> : <Cover slug={video.slug} />}
         </div>
       )}
       <button
@@ -440,10 +442,20 @@ function Feature({
   );
 }
 
+function SeriesComplete() {
+  return (
+    <section className="feature series-complete" aria-labelledby="featured-title">
+      <span className="series-check"><Check size={24} strokeWidth={3} aria-hidden="true" /></span>
+      <h1 id="featured-title">You’ve watched all {videos.length} videos</h1>
+      <a className="watch" href="#videos">Browse videos <ArrowDown size={18} /></a>
+    </section>
+  );
+}
+
 export default function Library() {
   const playback = usePlaybackPreferences();
   const { watched, markWatched } = useWatchedEpisodes();
-  const [compact, setCompact] = useState(readBannerPreference);
+  const nextUnwatched = videos.find(({ slug }) => !watched.has(slug));
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
     play: false,
@@ -488,9 +500,11 @@ export default function Library() {
       : 'Cyber Basics – Everyday online safety, explained';
     if (!page.video && opener.current) {
       const { link, top } = opener.current;
-      link.focus({ preventScroll: true });
-      // History restores a pixel offset, but the banner above the library may now be shorter.
-      if (top !== undefined) {
+      // The old banner link is replaced when its episode finishes.
+      const target = link.isConnected ? link : document.querySelector<HTMLElement>('.feature .watch');
+      target?.focus({ preventScroll: true });
+      // A new recommendation can change the library's vertical position.
+      if (top !== undefined && link.isConnected) {
         opener.current.top = undefined;
         const frame = requestAnimationFrame(() => {
           window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: 'instant' });
@@ -504,7 +518,7 @@ export default function Library() {
   }, [search]);
 
   function openVideo(video: Episode, link: HTMLAnchorElement) {
-    opener.current = { link };
+    opener.current = { link, top: link.closest('article') ? link.getBoundingClientRect().top : undefined };
     history.pushState({ fromLibrary: true }, '', watchURL(video));
     setPage({ video, play: true });
   }
@@ -516,7 +530,6 @@ export default function Library() {
   function finishVideo() {
     if (!page.video) return;
     markWatched(page.video.slug);
-    if (page.video === featured) setBannerCompact(true);
   }
   function closeVideo() {
     if (history.state?.fromLibrary) history.back();
@@ -539,18 +552,6 @@ export default function Library() {
     setSearch(false);
     setQuery('');
   }
-  function setBannerCompact(value: boolean) {
-    if (page.video && !compact && opener.current) {
-      opener.current.top = opener.current.link.getBoundingClientRect().top;
-    }
-    setCompact(value);
-    try {
-      if (value) localStorage.setItem(bannerKey, 'true');
-      else localStorage.removeItem(bannerKey);
-    } catch {
-      // The banner still works for this visit when browser storage is blocked.
-    }
-  }
   return (
     <>
       <a className="skip" href="#videos">
@@ -572,12 +573,11 @@ export default function Library() {
         </nav>
       </header>
       <main className="wrap">
-        <Feature
-          open={openVideo}
-          compact={compact}
-          watched={watched.has(featured.slug)}
-          toggle={() => setBannerCompact(!compact)}
-        />
+        {nextUnwatched ? (
+          <Feature key={nextUnwatched.slug} video={nextUnwatched} open={openVideo} />
+        ) : (
+          <SeriesComplete />
+        )}
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
           <p>

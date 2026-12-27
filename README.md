@@ -10,9 +10,9 @@ The site serves its own videos, artwork and font. It has no accounts, forms, ana
 
 Videos get a small green tick when playback reaches the end. The browser saves a watched flag for each finished episode so the ticks appear on later visits in that browser. This leaves the safety checklist unchanged.
 
-Finishing episode 1 automatically minimises the **Start here** banner. Use the arrow on the banner to minimise or expand it yourself. The play button works in either view.
+The homepage features the first unwatched episode in release order. After the opening password video, **Watch next** shows a full-size banner with the suggested episode’s artwork. The arrow minimises or expands just that episode’s banner. Once you’ve watched every episode, the banner links back to the library for replays.
 
-Speed and captions carry over between episodes. The browser remembers these settings and the banner size locally for later visits. If storage is blocked, they last until you reload or leave the page.
+Speed and captions carry over between episodes. The browser saves these settings, watched ticks and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page.
 
 The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
 
