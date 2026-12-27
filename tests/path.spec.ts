@@ -1,11 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { currentStep, sections } from '../src/pathSteps';
+import { showPlaybackSettings } from './playback-menu';
 import { videos, type Slug } from '../src/videos';
 
-const enter = (page: Page) => page.getByRole('button', { name: /Feeling overwhelmed/ });
+const enter = (page: Page) => page.getByRole('button', { name: 'One at a time' });
 const leave = (page: Page) => page.getByRole('button', { name: 'Show full library' });
 const watch = (page: Page) => page.locator('.feature .watch');
-const mark = (page: Page) => page.getByRole('button', { name: 'Mark watched' });
+async function mark(page: Page) {
+  await showPlaybackSettings(page);
+  await page.locator('.viewer').getByRole('button', { name: 'Mark watched', exact: true }).click();
+}
 
 async function close(page: Page) {
   await page.getByRole('button', { name: 'Close video' }).click();
@@ -29,7 +33,7 @@ test('each video is reachable exactly once in small, themed groups', () => {
 
 test('the path shows one video and unlocks the next only after watching or marking it', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Minimise banner' }).click();
+  await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=password-safety');
   await enter(page).click();
   await expect(page.locator('.feature-picture')).toBeVisible();
   await expect(page.locator('main a[href^="?watch="]')).toHaveCount(1);
@@ -52,9 +56,9 @@ test('the path shows one video and unlocks the next only after watching or marki
   await next.click();
   await expect(page).toHaveURL('./?watch=mfa');
   await expect(page.locator('dialog .next-video')).toHaveText('Back to your path');
-  await mark(page).click();
+  await mark(page);
   await expect(next).toHaveAttribute('href', '?watch=browser-safety');
-  await mark(page).click();
+  await mark(page);
   await expect(next).toHaveCount(0);
   await close(page);
   await expect(watch(page)).toBeFocused();
@@ -64,37 +68,41 @@ test('the path shows one video and unlocks the next only after watching or marki
   await page.getByText('Watch again (1)').click();
   await page.locator('.path-replay').click();
   await expect(next).toHaveAttribute('href', '?watch=mfa');
-  await mark(page).click();
+  await mark(page);
   await close(page);
   await expect(watch(page)).toHaveAttribute('href', '?watch=password-safety');
   await expect(page.getByText(/Watch again/)).toHaveCount(0);
   await leave(page).click();
-  await expect(page.getByRole('button', { name: 'Expand banner' })).toBeVisible();
+  await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=password-safety');
   await page.reload();
-  await expect(page.locator('article')).toHaveCount(videos.length);
+  await expect(page.locator('section.rack')).toHaveCount(3);
+  await expect(page.locator('.rack-archive')).toHaveCount(0);
 });
 
 test('guided steps honour the checklist and watched videos without changing either', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(() => localStorage.setItem('cyber-basics.watched.browser-safety', 'true'));
   await page.reload();
+  await page.locator('[aria-controls="shelf-checklist"]').click();
   await page.getByRole('checkbox', { name: /each password unique/ }).check();
   await enter(page).click();
   await expect(watch(page)).toHaveAttribute('href', '?watch=mfa');
   await expect(page.locator('.eyebrow')).toHaveText('Step 1 of 3');
   await watch(page).click();
-  await mark(page).click();
+  await mark(page);
   await close(page);
   await expect(watch(page)).toHaveAttribute('href', '?watch=password-vaults');
   await expect(page.locator('.path-progress')).toContainText('unlock the next topic');
   await watch(page).click();
-  await mark(page).click();
+  await mark(page);
   await close(page);
   await expect(page.locator('#path-title')).toHaveText('Spot a scam and get help');
   await expect(watch(page)).toHaveAttribute('href', '?watch=phishing');
   await leave(page).click();
   await expect(page.getByRole('checkbox', { name: /each password unique/ })).toBeChecked();
-  await expect(page.locator('article .watched-tick')).toHaveCount(3);
+  await expect(page.locator('#videos .archive-count')).toHaveText('3 of 20');
+  await page.locator('#videos .archive-head').click();
+  await expect(page.locator('#videos-history .rack-tick[aria-pressed="true"]')).toHaveCount(3);
 });
 
 test('small screens keep help, replays and shared links available from the path', async ({ page }) => {
@@ -104,23 +112,24 @@ test('small screens keep help, replays and shared links available from the path'
   await page.getByRole('button', { name: 'Get help' }).click();
   await expect(page.getByRole('dialog')).toContainText('Call your bank');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByText('Trusted resources and setup guides').click();
-  await expect(page.locator('#resources')).toBeVisible();
-  await expect(page.locator('#password-managers')).toBeVisible();
-  await expect(page.locator('#mfa-apps')).toBeVisible();
+  for (const id of ['resources', 'password-managers', 'mfa-apps']) {
+    const panel = page.locator('#' + id);
+    await panel.locator('summary').click();
+    await expect(panel.locator('.guide-body')).toBeVisible();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.goto('./?watch=real-vote');
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expect(page.locator('dialog .next-video')).toHaveAttribute('href', '?watch=password-safety');
-  await mark(page).click();
+  await mark(page);
   await close(page);
   await expect(page.getByText('Watch again (1)')).toBeVisible();
   await expect(watch(page)).toHaveAttribute('href', '?watch=password-safety');
   await page.goto('./#learn-more');
-  await expect(page.locator('#learn-more-title')).toBeInViewport();
+  await expect(page.locator('#learn-more-heading')).toBeInViewport();
   await page.goto('about:blank');
   await page.goto('./#mfa-apps');
-  await expect(page.locator('#mfa-apps-title')).toBeInViewport();
+  await expect(page.locator('#mfa-apps summary')).toBeInViewport();
   await page.goto('about:blank');
   await page.goto('./');
   await expect(leave(page)).toBeVisible();
@@ -140,12 +149,14 @@ test('the last step signals completion and keeps the full library a click away',
   await expect(watch(page)).toHaveAttribute('href', '?watch=' + final.slug);
   await expect(page.locator('.path-progress')).toContainText('complete your path');
   await watch(page).click();
-  await mark(page).click();
+  await mark(page);
   await close(page);
   await expect(page.getByRole('heading', { name: /You’ve watched all/ })).toBeVisible();
   await page.getByRole('link', { name: 'Browse videos' }).click();
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
-  await expect(page.locator('#videos-title')).toBeInViewport();
+  await expect(page.locator('#videos-heading')).toBeInViewport();
+  await expect(page.locator('.rack-archive')).toHaveCount(3);
+  for (const toggle of await page.locator('.archive-head').all()) await toggle.click();
+  await expect(page.locator('[data-items="watched"] article')).toHaveCount(videos.length);
 });
 
 test('the viewing path works for this visit with browser storage blocked', async ({ page }) => {
@@ -155,7 +166,7 @@ test('the viewing path works for this visit with browser storage blocked', async
   await page.goto('./');
   await enter(page).click();
   await watch(page).click();
-  await mark(page).click();
+  await mark(page);
   await close(page);
   await expect(watch(page)).toHaveAttribute('href', '?watch=mfa');
   await page.reload();

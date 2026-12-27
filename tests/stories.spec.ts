@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { lessons, stories } from '../src/videos';
+import { showPlaybackSettings } from './playback-menu';
 
 const reports = [
   ['boat-invoice', 'ABC South East SA', 'www.abc.net.au', '102454318'],
@@ -33,10 +34,11 @@ test('every Real Story credits the same original report on its card and in its p
   await page.goto('./#real-stories');
   const section = page.getByRole('region', { name: 'Real Stories' });
   await expect(section.getByRole('heading', { name: 'Real Stories' })).toBeInViewport();
+  await section.getByRole('button', { name: 'See all' }).click();
   await expect(section.getByRole('article')).toHaveCount(reports.length);
   for (const [index, [slug, publisher, host, end]] of reports.entries()) {
     const card = section.getByRole('article').nth(index);
-    const watch = card.locator('a.tile');
+    const watch = card.locator('a.rack-link');
     await expect(watch).toHaveAttribute('href', '?watch=' + slug);
     const credit = card.getByRole('link', { name: /^Source/ });
     await expect(credit).toContainText(publisher);
@@ -52,7 +54,7 @@ test('every Real Story credits the same original report on its card and in its p
     await expect(source).toHaveAttribute('href', url.href);
     for (const link of [credit, source]) {
       await expect(link).toHaveAttribute('target', '_blank');
-      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
     }
     const next = player.locator('.next-video');
     await expect(next).toHaveAttribute('href', '?watch=' + (reports[index + 1]?.[0] ?? 'scam-help'));
@@ -61,22 +63,23 @@ test('every Real Story credits the same original report on its card and in its p
   }
 });
 
-test('story links are reachable after filtering and work on a small phone', async ({ page }) => {
+test('story links work when paging through the shelf or showing all stories on a small phone', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Passwords', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Real Stories' });
   await page.getByRole('navigation').getByRole('link', { name: 'Real Stories' }).click();
-  await expect(page.locator('#stories-title')).toBeInViewport();
+  await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+  await section.getByRole('button', { name: 'Next real stories' }).click();
+  const watch = section.locator('a[href="?watch=adelaide-atm"]');
+  await expect(watch).toBeVisible();
   await page.setViewportSize({ width: 320, height: 600 });
-  await page.goto('./#real-stories');
   await page.reload();
-  await expect(page.locator('#stories-title')).toBeInViewport();
-  await page.getByRole('button', { name: 'Real Stories', exact: true }).click();
-  await expect(page.getByRole('article')).toHaveCount(stories.length);
+  await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+  await expect(watch).toHaveCount(0);
+  await section.getByRole('button', { name: 'See all' }).click();
+  await expect(section.getByRole('article')).toHaveCount(stories.length);
   await expect(page.getByRole('button', { name: 'Safety checklist' })).toHaveAttribute('aria-expanded', 'false');
-  await page.getByRole('button', { name: 'Search videos' }).click();
-  await page.getByRole('searchbox').fill('South Australia Police');
-  await expect(page.getByRole('article')).toHaveCount(1);
-  await page.locator('article .tile').click();
+  await expect(section.getByRole('link', { name: /South Australia Police/ })).toHaveCount(1);
+  await watch.click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Show details' }).click();
   const source = dialog.getByRole('link', { name: /^Source/ });
@@ -96,12 +99,17 @@ test('returning viewers move from lessons into Real Stories in order', async ({ 
     for (const slug of slugs) localStorage.setItem('cyber-basics.watched.' + slug, 'true');
   }, lessons.map((lesson) => lesson.slug));
   await page.reload();
-  await expect(page.locator('.feature .watch')).toHaveAttribute('href', '?watch=boat-invoice');
+  await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=boat-invoice');
+  await page.getByRole('button', { name: 'Safety checklist' }).click();
   await page.getByRole('checkbox', { name: /check a payment request/i }).check();
-  await expect(page.locator('.feature .watch')).toHaveAttribute('href', '?watch=footy-tickets');
-  await page.locator('.feature .watch').click();
-  await page.getByRole('button', { name: 'Mark watched' }).click();
+  await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=footy-tickets');
+  await page.locator('.spotlight').click();
+  await showPlaybackSettings(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Mark watched' }).click();
   await page.getByRole('button', { name: 'Close video' }).click();
-  await expect(page.locator('.feature .watch')).toHaveAttribute('href', '?watch=sim-swap');
-  await expect(page.locator('article .watched-tick')).toHaveCount(lessons.length + 1);
+  await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=sim-swap');
+  await page.getByRole('button', { name: /Watched lessons/ }).click();
+  await page.getByRole('button', { name: /Watched stories/ }).click();
+  await expect(page.locator('[data-items="watched"] .rack-tick[aria-pressed="true"]')).toHaveCount(lessons.length + 1);
+  await expect(page.locator('#real-stories-history .rack-link')).toHaveAttribute('href', '?watch=footy-tickets');
 });

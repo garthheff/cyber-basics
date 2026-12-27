@@ -173,7 +173,10 @@ video::cue {
 .playback-controls,
 .playback-controls button,
 .playback-controls label,
-.share {
+.details-share,
+.details-share button,
+.share-actions,
+.share-actions > * {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -223,18 +226,23 @@ video::cue {
 .playback-controls button:hover {
   background: #302e3c;
 }
-.playback-controls button.narration {
+.player-actions {
   grid-column: 1 / -1;
   border-top: 1px solid #ffffff26;
-  border-radius: 0;
-  padding-inline: 7px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.playback-controls .player-actions button {
   font-size: 14px;
-  gap: 8px;
+  font-weight: 650;
+  gap: 6px;
 }
 .playback-controls .narration[aria-pressed='true'] { text-decoration: none; }
 .voice-state {
   font-size: 13px;
-  margin-left: auto;
+  margin-left: 3px;
   color: #dfdbe9;
 }
 .voice-switch {
@@ -305,14 +313,47 @@ video::cue {
     display: none;
   }
 }
-.share {
+@container (max-width: 452px) {
+  .voice-state { display: none; }
+  .playback-controls .player-actions button { gap: 5px; padding-inline: 4px; }
+}
+@container (max-width: 403px) {
+  .playback-controls .narration > svg { display: none; }
+}
+@container (max-width: 349px) {
+  .playback-controls .player-actions button { font-size: 13px; gap: 4px; padding-inline: 3px; }
+}
+.details-share {
+  margin-top: 8px;
+  gap: 21px;
+}
+.details-share button {
   color: var(--purple);
-  align-self: flex-start;
   font-size: 15px;
   min-height: 44px;
-  margin-top: 8px;
 }
-
+.share-panel {
+  width: min(440px, 92vw);
+}
+.share-panel > div { padding: 26px; }
+.share-panel h2 { font-size: 26px; margin-right: 42px; }
+.share-panel p { margin: 14px 0; line-height: 1.4; }
+.share-panel .close { width: 36px; height: 36px; }
+.share-panel .copy-hint { font-size: 15px; color: var(--purple); }
+.share-actions { gap: 10px; margin-top: 17px; flex-wrap: wrap; }
+.share-actions > * {
+  padding: 8px 15px;
+  min-height: 44px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: white;
+  font-weight: 730;
+}
+.share-actions a { background: #eae3ff; color: var(--ink); }
+@media (max-width: 400px) {
+  .share-panel > div { padding: 20px 16px; }
+  .share-actions > * { padding-inline: 10px; font-size: 15px; }
+}
 .manual-link {
   width: 100%;
   padding: 9px;
@@ -424,7 +465,7 @@ video::cue {
   .cue:hover {
     background: #f1ecfa;
   }
-  .share:hover {
+  .details-share button:hover, .share-actions > *:hover {
     text-decoration: underline;
   }
 }

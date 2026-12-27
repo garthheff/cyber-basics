@@ -65,7 +65,7 @@ const australianLinks = [
 ];
 
 const introductions = {
-  path: './#learn-more',
+  path: './#creator-links',
   label: 'Podcasts, videos and webinars',
   links: introductoryLinks,
   suggestion: <><strong>Watch with a friend.</strong> Take turns pointing out one warning sign. What would make you stop and check?</>,

@@ -29,16 +29,25 @@ const groups = [
   ['learn-more', 'australian-creators'],
 ];
 
+const checklistToggle = (page: Page) => page.locator('[aria-controls="shelf-checklist"]');
+
 async function expectVideos(page: Page, slugs: string[]) {
+  // Each changed answer resets the shelves to their first page.
+  await expect(page.locator('.shelf-intro')).toBeVisible();
+  for (const toggle of await page.locator('.rack-toggle').all()) {
+    if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+  }
   await expect
     .poll(() =>
-      page.locator('article a.tile').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      page.locator('article a.rack-link').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
     )
     .toEqual(slugs.map((slug) => '?watch=' + slug));
 }
 
 test('the checklist spans three columns above the videos on desktop', async ({ page }) => {
   await page.goto('./');
+  await expect(checklistToggle(page)).toHaveAttribute('aria-expanded', 'false');
+  await checklistToggle(page).click();
   const checklist = page.getByRole('complementary', { name: 'Safety checklist' });
   const boxes = checklist.getByRole('checkbox');
   await expect(boxes).toHaveCount(groups.length);
@@ -57,6 +66,7 @@ test('ticking and unticking only hides and restores the linked episodes in order
   test.setTimeout(60_000);
   expect(groups.flat().sort()).toEqual([...all].sort());
   await page.goto('./');
+  await checklistToggle(page).click();
   const boxes = page.getByRole('checkbox');
   await expectVideos(page, all);
   for (const [index, group] of groups.entries()) {
@@ -68,7 +78,8 @@ test('ticking and unticking only hides and restores the linked episodes in order
 
   for (const box of await boxes.all()) await box.check();
   await expectVideos(page, []);
-  await expect(page.getByRole('heading', { name: /All topics ticked/i })).toBeVisible();
+  await expect(page.locator('.shelf-all-done')).toContainText('up to date with your checklist');
+  await expect(page.locator('.checklist-actions')).toContainText('0 videos left');
   await boxes.nth(4).uncheck();
   await expectVideos(page, ['data-breach', 'breach-response']);
   await boxes.nth(5).uncheck();
@@ -78,30 +89,35 @@ test('ticking and unticking only hides and restores the linked episodes in order
   await expectVideos(page, all);
 });
 
-test('the checklist replaces a search and keeps answers while browsing topics', async ({ page }) => {
+test('a folded checklist keeps its filter when browsing shelves and can be cleared in place', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Scams', exact: true }).click();
-  await page.getByRole('button', { name: 'Search videos' }).click();
-  await page.getByRole('searchbox').fill('phishing');
-  await expectVideos(page, ['phishing', 'mygov-warning', 'real-rewards']);
+  await checklistToggle(page).click();
   const mfa = page.getByRole('checkbox').nth(1);
   await mfa.check();
+  await page.getByRole('button', { name: 'View 46 videos' }).click();
+  await expect(checklistToggle(page)).toBeFocused();
+  await expect(checklistToggle(page)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.shelf-filter')).toContainText('Showing 46 videos');
+  await page.locator('#shelf-jumps a[href="#real-stories"]').click();
+  await expect(page.locator('#real-stories-heading')).toBeInViewport();
   await expectVideos(page, all.filter((slug) => slug !== 'mfa'));
-  await page.getByRole('button', { name: 'Passwords', exact: true }).click();
-  await expectVideos(page, ['password-safety', 'mfa', 'password-vaults']);
+  await checklistToggle(page).click();
   await expect(mfa).toBeChecked();
-  await mfa.uncheck();
+  await checklistToggle(page).click();
+  await page.getByRole('button', { name: 'Clear ticks' }).click();
+  await expect(page.locator('.shelf-filter')).toHaveCount(0);
   await expectVideos(page, all);
 });
 
 test('the player follows the checklist and returns to the list after its last video', async ({ page }) => {
   await page.goto('./');
+  await checklistToggle(page).click();
   const boxes = page.getByRole('checkbox');
   for (const index of groups.keys()) {
     if (index !== 1 && index !== 3) await boxes.nth(index).check();
   }
   await expectVideos(page, ['mfa', 'password-vaults']);
-  await page.locator('article a.tile').first().click();
+  await page.locator('article a.rack-link').first().click();
   const next = page.getByRole('link', { name: /^Next on your list/ });
   await expect(next).toHaveAttribute('href', '?watch=password-vaults');
   await next.click();
@@ -110,6 +126,7 @@ test('the player follows the checklist and returns to the list after its last vi
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expectVideos(page, ['mfa', 'password-vaults']);
   await page.reload();
+  await checklistToggle(page).click();
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
   await expectVideos(page, all);
 });
@@ -117,7 +134,7 @@ test('the player follows the checklist and returns to the list after its last vi
 test('on a phone the checklist folds away and keeps the answers after watching', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 });
   await page.goto('./');
-  const toggle = page.getByRole('button', { name: 'Safety checklist' });
+  const toggle = checklistToggle(page);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
   const boxes = page.getByRole('checkbox');
@@ -128,7 +145,7 @@ test('on a phone the checklist folds away and keeps the answers after watching',
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   const remaining = all.filter((slug) => !groups[4].includes(slug));
   await expectVideos(page, remaining);
-  await page.locator('article a.tile').first().click();
+  await page.locator('article a.rack-link').first().click();
   await page.getByRole('button', { name: 'Close video' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expectVideos(page, remaining);

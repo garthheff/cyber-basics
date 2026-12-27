@@ -4,7 +4,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   BookMarked,
-  BookOpen,
   Check,
   ChevronDown,
   Clock3,
@@ -17,10 +16,8 @@ import {
   ListRestart,
   LockKeyhole,
   MailSearch,
-  Newspaper,
   Play,
   QrCode,
-  Search,
   ShieldCheck,
   Smartphone,
   TriangleAlert,
@@ -29,19 +26,19 @@ import {
 } from 'lucide-react';
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
-import { LearningRow } from './LearningLinks';
 import Player from './Player';
 import { StoryCredit } from './StoryCredit';
 import { Brand, SiteFooter } from './SiteInfo';
-import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
+import { checklistSuggestions } from './SafetyChecklist';
 import { usePlaybackPreferences, useWatchedEpisodes } from './playback';
 import { bannerPrefix, clearSavedProgress, listenForProgressReset } from './progress';
 import { currentStep, type Step } from './pathSteps';
 import { librarySections, PathProgress, useViewingPath, ViewSwitch } from './ViewingPath';
-import { clock, episodeLabel, featured, isLearnMore, linkedVideo, topics, videos, watchURL } from './videos';
-import type { Episode, Topic } from './videos';
+import { clock, episodeLabel, featured, linkedVideo, videos, watchURL } from './videos';
+import type { Episode } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
+import { Shelves, ShelfNav } from './Shelves';
 
 const resources = [
   {
@@ -77,14 +74,16 @@ const resources = [
   {
     title: 'Privacy regulator (OAIC)',
     url: 'https://www.oaic.gov.au/privacy/your-privacy-rights/data-breaches',
-    description: 'Find out when you must be told about a breach, what to do next and how to make a privacy complaint.',
+    description:
+      'Find out when you must be told about a breach, what to do next and how to make a privacy complaint.',
     icon: FileText,
     color: '#ffda76',
   },
   {
     title: 'Credential Protection Register',
     url: 'https://www.idmatch.gov.au/about-our-services/credential-protection-register',
-    description: 'Learn how the agency that issued your ID can block an exposed document from passing certain identity checks.',
+    description:
+      'Learn how the agency that issued your ID can block an exposed document from passing certain identity checks.',
     icon: IdCard,
     color: '#90e2e8',
   },
@@ -92,25 +91,22 @@ const resources = [
 
 function Resources() {
   return (
-    <section id="resources" aria-labelledby="resources-title">
-      <h2 id="resources-title">Trusted resources</h2>
-      <div className="resource-links">
-        {resources.map(({ title, url, description, icon: Icon, color }) => (
-          <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-            <span className="resource-icon" style={{ backgroundColor: color }}>
-              <Icon size={26} aria-hidden="true" />
-            </span>
-            <h3>{title}</h3>
-            <p>{description}</p>
-            <span className="resource-address">
-              {new URL(url).hostname.replace(/^www\./, '')}
-              <ArrowUpRight size={19} aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
+    <div className="resource-links">
+      {resources.map(({ title, url, description, icon: Icon, color }) => (
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+          <span className="resource-icon" style={{ backgroundColor: color }}>
+            <Icon size={26} aria-hidden="true" />
+          </span>
+          <h3>{title}</h3>
+          <p>{description}</p>
+          <span className="resource-address">
+            {new URL(url).hostname.replace(/^www\./, '')}
+            <ArrowUpRight size={19} aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -177,7 +173,8 @@ const mfaApps: AppGuide[] = [
       ['iPhone', 'https://apps.apple.com/au/app/microsoft-authenticator/id983156458'],
       ['Android', 'https://play.google.com/store/apps/details?id=com.azure.authenticator'],
     ],
-    guide: 'https://support.microsoft.com/en-au/authenticator/how-to-add-your-accounts-to-microsoft-authenticator',
+    guide:
+      'https://support.microsoft.com/en-au/authenticator/how-to-add-your-accounts-to-microsoft-authenticator',
     icon: ShieldCheck,
     color: '#a3d5ff',
   },
@@ -224,14 +221,23 @@ function ScamHelp() {
             <b>Hang up or stop replying.</b> If anyone is in immediate danger, call 000.
           </p>
           <p>
-            <b>Sent money or shared bank details?</b> Call your bank immediately
-            using the number on your card. Ask if they can stop the payment.
+            <b>Sent money or shared bank details?</b> Call your bank immediately using the number on your
+            card. Ask if they can stop the payment.
           </p>
         </div>
         <section className="contact-card" aria-label="Australian scam help card">
-          <a href={contactCard} target="_blank" rel="noopener noreferrer"
-            aria-label="View full-size Australian contact card (opens in a new tab)">
-            <img src={contactCard} width={1080} height={1920} alt="Australian scam help phone numbers and websites" />
+          <a
+            href={contactCard}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View full-size Australian contact card (opens in a new tab)"
+          >
+            <img
+              src={contactCard}
+              width={1080}
+              height={1920}
+              alt="Australian scam help phone numbers and websites"
+            />
           </a>
           <div>
             <h3>Australian contacts</h3>
@@ -246,29 +252,37 @@ function ScamHelp() {
           <span>Free help if you shared personal details.</span>
           <a href="tel:1300292371">Cyber Security Hotline · 1300 292 371</a>
           <span>Cyber security advice, 24 hours a day.</span>
-          <a href="https://www.cyber.gov.au/submit-a-report?report_type=individual"
-            target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://www.cyber.gov.au/submit-a-report?report_type=individual"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Report cybercrime to police via ReportCyber <ArrowUpRight aria-hidden="true" />
           </a>
           <a href="https://www.scamwatch.gov.au/report-a-scam" target="_blank" rel="noopener noreferrer">
             Report a scam to Scamwatch <ArrowUpRight aria-hidden="true" />
           </a>
-          <a href="https://www.scamwatch.gov.au/stop-check-protect/what-to-do-if-youve-been-scammed"
-            target="_blank" rel="noopener noreferrer">
+          <a
+            href="https://www.scamwatch.gov.au/stop-check-protect/what-to-do-if-youve-been-scammed"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Get recovery advice from Scamwatch <ArrowUpRight aria-hidden="true" />
           </a>
         </div>
       </div>
       <div className="help-more">
         <p>
-          <b>Gave someone control of your device?</b> Disconnect it from the internet. Use a
-          different, trusted device to get help and secure your accounts.
+          <b>Gave someone control of your device?</b> Disconnect it from the internet. Use a different,
+          trusted device to get help and secure your accounts.
         </p>
         <p>
-          <b>Shared a password?</b> Change it through the official website or app, including
-          anywhere else you used it. Sign out of other sessions.
+          <b>Shared a password?</b> Change it through the official website or app, including anywhere else you
+          used it. Sign out of other sessions.
         </p>
-        <a href="?watch=scam-help"><Play size={17} aria-hidden="true" /> Watch Margaret’s story (3 min)</a>
+        <a href="?watch=scam-help">
+          <Play size={17} aria-hidden="true" /> Watch Margaret’s story (3 min)
+        </a>
       </div>
     </>
   );
@@ -300,22 +314,21 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
             <img className="about-art" src="./art/sam.svg" alt="" width={110} height={110} />
             <h2 id="info-title">About Cyber Basics</h2>
             <p>
-              You’ve probably heard the advice to use a different password for every website. But how
-              could a leak at an online shop put your email at risk?
+              You’ve probably heard the advice to use a different password for every website. But how could a
+              leak at an online shop put your email at risk?
             </p>
             <p>
-              I created Cyber Basics to show <b>why</b> everyday advice matters and <b>how</b> to put
-              it into practice. Follow Sam and his mum, Margaret, as they deal with situations you
-              might recognise.
+              I created Cyber Basics to show <b>why</b> everyday advice matters and <b>how</b> to put it into
+              practice. Follow Sam and his mum, Margaret, as they deal with situations you might recognise.
             </p>
             <p>
-              Each short animation has narration, English captions and a transcript. You can pause,
-              replay or jump straight to the part you need.
+              Each short animation has narration, English captions and a transcript. You can pause, replay or
+              jump straight to the part you need.
             </p>
             <p className="fine">
-              Sam and Margaret are fictional. The Real Stories series retells events reported in
-              Australia. Each story links to its original source. The narration uses AI-generated voices.
-              All videos offer general guidance.
+              Sam and Margaret are fictional. The Real Stories series retells events reported in Australia.
+              Each story links to its original source. The narration uses AI-generated voices. All videos
+              offer general guidance.
             </p>
             <p className="fine">
               <a href="?info#about">About us and corrections</a>
@@ -353,8 +366,7 @@ function PlayLink({
   className: string;
 }) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0)
-      return;
+    if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
     open(video, event.currentTarget);
   }
@@ -367,39 +379,6 @@ function PlayLink({
     >
       {children}
     </a>
-  );
-}
-
-function VideoGrid({ items, watched, openVideo }: {
-  items: Episode[];
-  watched: ReadonlySet<Episode['slug']>;
-  openVideo: OpenVideo;
-}) {
-  return (
-    <div className="cards">
-      {items.map((video) => (
-        <article key={video.slug}>
-          <PlayLink className="tile" video={video} watched={watched.has(video.slug)} open={openVideo}>
-            <div className="thumbnail" style={{ backgroundColor: video.color }}>
-              <Cover slug={video.slug} />
-              {watched.has(video.slug) && (
-                <span className="watched-tick" title="Watched" aria-hidden="true">
-                  <Check size={19} strokeWidth={3.5} />
-                </span>
-              )}
-              <span className="play-icon">
-                <Play fill="currentColor" size={20} />
-              </span>
-              <span className="time">{clock(video.duration)}</span>
-            </div>
-            <span className="episode-number">{episodeLabel(video)}</span>
-            <h3>{video.title}</h3>
-            <p>{video.description}</p>
-          </PlayLink>
-          <StoryCredit video={video} />
-        </article>
-      ))}
-    </div>
   );
 }
 
@@ -440,8 +419,13 @@ function Feature({ video, open, step }: { video: Episode; open: OpenVideo; step?
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
           </svg>
-          {step ? `Step ${step.index + 1} of ${step.steps.length}` : (
-            <>{!compact && (intro ? 'Start here · ' : 'Watch next · ')}{episodeLabel(video)}</>
+          {step ? (
+            `Step ${step.index + 1} of ${step.steps.length}`
+          ) : (
+            <>
+              {!compact && (intro ? 'Start here · ' : 'Watch next · ')}
+              {episodeLabel(video)}
+            </>
           )}
         </div>
         <h1 id="featured-title" className={video.title.length > 45 ? 'long-title' : undefined}>
@@ -470,9 +454,7 @@ function Feature({ video, open, step }: { video: Episode; open: OpenVideo; step?
         </div>
       </div>
       {!compact && (
-        <div className="feature-picture">
-          {intro ? <FeatureArt /> : <Cover slug={video.slug} />}
-        </div>
+        <div className="feature-picture">{intro ? <FeatureArt /> : <Cover slug={video.slug} />}</div>
       )}
       {!step && (
         <button
@@ -492,7 +474,9 @@ function Feature({ video, open, step }: { video: Episode; open: OpenVideo; step?
 function RecommendationsComplete({ allWatched, onBrowse }: { allWatched: boolean; onBrowse: () => void }) {
   return (
     <section className="feature series-complete" aria-labelledby="featured-title">
-      <span className="series-check"><Check size={24} strokeWidth={3} aria-hidden="true" /></span>
+      <span className="series-check">
+        <Check size={24} strokeWidth={3} aria-hidden="true" />
+      </span>
       <h1 id="featured-title">
         {allWatched ? `You’ve watched all ${videos.length} videos` : 'You’re up to date with your checklist'}
       </h1>
@@ -513,26 +497,20 @@ export default function Library() {
     play: false,
   }));
   const [info, setInfo] = useState<'help' | 'about'>();
-  const [topic, setTopic] = useState<Topic | 'checklist'>('All videos');
   const [checked, setChecked] = useState<string[]>([]);
-  const [checklistOpen, setChecklistOpen] = useState(() => window.matchMedia('(min-width: 861px)').matches);
+  const [checklistOpen, setChecklistOpen] = useState(false);
   const suggested = checklistSuggestions(checked);
   const step = guided ? currentStep(suggested, watched) : undefined;
   const nextUnwatched = guided ? step?.video : suggested.find(({ slug }) => !watched.has(slug));
   const allWatched = watched.size === videos.length;
-  const fromChecklist = topic === 'checklist';
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState(false);
+  const fromChecklist = checked.length > 0;
   const { resetPlayback } = playback;
   const resetLibrary = useCallback(() => {
     resetPlayback();
     resetWatched();
     setGuided(false);
     setChecked([]);
-    setChecklistOpen(window.matchMedia('(min-width: 861px)').matches);
-    setTopic('All videos');
-    setQuery('');
-    setSearch(false);
+    setChecklistOpen(false);
     setBannerRevision((value) => value + 1);
   }, [resetPlayback, resetWatched, setGuided]);
   useEffect(() => listenForProgressReset(resetLibrary), [resetLibrary]);
@@ -543,37 +521,27 @@ export default function Library() {
     return cleared;
   }
 
-  const searchRef = useRef<HTMLInputElement>(null);
-  const searchButton = useRef<HTMLButtonElement>(null);
-  const opener = useRef<{ link: HTMLAnchorElement; top?: number } | null>(null);
-  const results = fromChecklist ? suggested : videos.filter((video) => {
-    const matchesTopic = topic === 'All videos' || video.topic === topic ||
-      (topic === 'Real Stories' && video.source);
-    if (!matchesTopic) return false;
-    const label = [
-      video.title, video.description, video.topic, video.keywords,
-      video.source && 'Real Stories', video.source?.publisher,
-    ]
-      .join(' ')
-      .replaceAll('’', "'")
-      .toLowerCase();
-    return query
-      .trim()
-      .replaceAll('’', "'")
-      .toLowerCase()
-      .split(/\s+/)
-      .every((word) => label.includes(word));
-  });
-
-  const lessonResults = results.filter((item) => !item.source && !isLearnMore(item));
-  const storyResults = results.filter((item) => item.source);
-  const learningResults = results.filter(isLearnMore);
-
+  const opener = useRef<{
+    link: HTMLAnchorElement;
+    shelf?: string;
+    grid?: Element | null;
+    index?: number;
+    top?: number;
+  } | null>(null);
   useEffect(() => {
-    // Shared links may arrive before React has rendered the target section.
-    if (librarySections.includes(location.hash) && !linkedVideo()) {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    // Direct links and player shortcuts reveal just the requested panel.
+    function followSection() {
+      if (!librarySections.includes(location.hash) || linkedVideo()) return;
+      const target = document.getElementById(location.hash.slice(1));
+      const panel = target?.closest('details');
+      if (panel) panel.open = true;
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
+    followSection();
+    window.addEventListener('hashchange', followSection);
+    return () => window.removeEventListener('hashchange', followSection);
+  }, [guided]);
+  useEffect(() => {
     function onPop() {
       setPage({ video: linkedVideo(), play: false });
       setInfo(undefined);
@@ -586,28 +554,42 @@ export default function Library() {
       ? page.video.title + ' · Cyber Basics'
       : 'Cyber Basics – Everyday online safety, explained';
     if (!page.video && opener.current) {
-      const { link, top } = opener.current;
+      const { link, top, shelf, grid, index } = opener.current;
       // The old banner link is replaced when its episode finishes.
-      const target = link.isConnected ? link : document.querySelector<HTMLElement>('.feature .watch');
+      const nearby = grid?.isConnected ? grid.querySelectorAll<HTMLElement>('.rack-link') : undefined;
+      const target = link.isConnected
+        ? link
+        : (nearby && nearby[Math.min(index ?? 0, nearby.length - 1)]) ||
+          (shelf && document.getElementById(shelf)?.querySelector<HTMLElement>('.rack-heading h2')) ||
+          document.querySelector<HTMLElement>('.spotlight, .feature .watch');
       // Wait for the browser to restore the section anchor before returning
       // focus. A changed recommendation can also move the card vertically.
       const frame = requestAnimationFrame(() => {
         target?.focus({ preventScroll: true });
-        if (!link.isConnected && guided) target?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        if (top !== undefined && link.isConnected) {
+        if (
+          !link.isConnected &&
+          (guided || (!nearby?.length && target && target.getBoundingClientRect().top < 0))
+        ) {
+          target?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+        if (top !== undefined && target && (link.isConnected || nearby?.length)) {
           if (opener.current?.link === link) opener.current.top = undefined;
-          window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: 'instant' });
+          window.scrollBy({ top: target.getBoundingClientRect().top - top, behavior: 'instant' });
         }
       });
       return () => cancelAnimationFrame(frame);
     }
   }, [page.video]);
-  useEffect(() => {
-    if (search) searchRef.current?.focus();
-  }, [search]);
-
   function openVideo(video: Episode, link: HTMLAnchorElement) {
-    opener.current = { link, top: link.closest('article') ? link.getBoundingClientRect().top : undefined };
+    const grid = link.closest('.rack-grid');
+    const index = grid ? Array.from(grid.querySelectorAll('a.rack-link')).indexOf(link) : undefined;
+    opener.current = {
+      link,
+      grid,
+      index,
+      shelf: link.closest('.rack')?.id,
+      top: link.closest('article') ? link.getBoundingClientRect().top : undefined,
+    };
     history.pushState({ fromLibrary: true }, '', watchURL(video));
     setPage({ video, play: true });
   }
@@ -623,32 +605,13 @@ export default function Library() {
       setPage({ video: undefined, play: false });
     }
   }
-  function toggleSearch() {
-    if (search) {
-      setQuery('');
-      searchButton.current?.focus();
-    }
-    if (fromChecklist) setTopic('All videos');
-    setSearch(!search);
-  }
-  function updateChecklist(answers: string[]) {
-    setChecked(answers);
-    setTopic(answers.length ? 'checklist' : 'All videos');
-    setSearch(false);
-    setQuery('');
-  }
   function browseAfterCompletion() {
     if (guided) changeView(false);
     if (!allWatched) {
       setChecklistOpen(true);
       return;
     }
-    showFullLibrary();
-  }
-  function showFullLibrary() {
-    setTopic('All videos');
-    setSearch(false);
-    setQuery('');
+    setChecked([]);
   }
   const { video } = page;
   return (
@@ -656,52 +619,65 @@ export default function Library() {
       <a className="skip" href={guided ? '#path' : '#videos'}>
         {guided ? 'Skip to your video' : 'Skip to video library'}
       </a>
-      <header id="top">
+      <header id="top" className={guided ? undefined : 'shelf-header'}>
         <nav className="wrap" aria-label="Main">
           <Brand />
-          {!guided && (
-            <>
-              <a className="nav-library" href="#videos">
-                Video library
-              </a>
-              <a className="nav-stories" href="#real-stories" onClick={showFullLibrary}>
-                Real Stories
-              </a>
-              <a className="nav-learn" href="#learn-more" onClick={showFullLibrary}>
-                Learn more
-              </a>
-            </>
+          {!guided && <ShelfNav onAbout={() => setInfo('about')} />}
+          {guided && (
+            <button className="about" onClick={() => setInfo('about')}>
+              About
+            </button>
           )}
-          <button className="about" onClick={() => setInfo('about')}>
-            About
-          </button>
           <button className="help" onClick={() => setInfo('help')}>
             <LifeBuoy size={20} />
             Get help
           </button>
         </nav>
       </header>
-      <main className={guided ? 'wrap guided' : 'wrap'}>
-        <ViewSwitch guided={guided} changeView={(enabled) => {
-          showFullLibrary();
-          changeView(enabled);
-        }} />
-        <div id="path" aria-live={guided ? 'polite' : undefined}>
-          {nextUnwatched ? (
-            <Feature key={nextUnwatched.slug + bannerRevision} video={nextUnwatched} open={openVideo} step={step} />
-          ) : (
-            <RecommendationsComplete allWatched={allWatched} onBrowse={browseAfterCompletion} />
-          )}
-        </div>
+      <main className={guided ? 'wrap guided' : 'wrap shelf-page'}>
+        {!guided && (
+          <Shelves
+            items={suggested}
+            recommended={nextUnwatched}
+            watched={watched}
+            mark={setEpisodeWatched}
+            play={openVideo}
+            enterPath={() => {
+              changeView(true);
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
+            checklistOpen={checklistOpen}
+            setChecklistOpen={setChecklistOpen}
+            checked={checked}
+            setChecked={setChecked}
+          >
+            <SupportGuides />
+          </Shelves>
+        )}
         {guided && (
           <>
+            <ViewSwitch guided={guided} changeView={changeView} />
+            <div id="path" aria-live={guided ? 'polite' : undefined}>
+              {nextUnwatched ? (
+                <Feature
+                  key={nextUnwatched.slug + bannerRevision}
+                  video={nextUnwatched}
+                  open={openVideo}
+                  step={step}
+                />
+              ) : (
+                <RecommendationsComplete allWatched={allWatched} onBrowse={browseAfterCompletion} />
+              )}
+            </div>
             {step && (
               <>
                 <PathProgress step={step} watched={watched} />
                 <StoryCredit video={step.video} />
               </>
             )}
-            {checked.length > 0 && <p className="path-skips">Your path skips topics you ticked on the checklist for this visit.</p>}
+            {checked.length > 0 && (
+              <p className="path-skips">Your path skips topics you ticked on the checklist for this visit.</p>
+            )}
             {watched.size > 0 && (
               <details className="path-disclosure">
                 <summary>
@@ -710,175 +686,32 @@ export default function Library() {
                   <ChevronDown aria-hidden="true" />
                 </summary>
                 <ul>
-                  {videos.filter((item) => watched.has(item.slug)).map((item) => (
-                    <li key={item.slug}>
-                      <PlayLink video={item} className="path-replay" watched open={openVideo}>
-                        <Play size={17} fill="currentColor" aria-hidden="true" />
-                        <span>{item.title}</span>
-                        <span>{clock(item.duration)}</span>
-                      </PlayLink>
-                    </li>
-                  ))}
+                  {videos
+                    .filter((item) => watched.has(item.slug))
+                    .map((item) => (
+                      <li key={item.slug}>
+                        <PlayLink video={item} className="path-replay" watched open={openVideo}>
+                          <Play size={17} fill="currentColor" aria-hidden="true" />
+                          <span>{item.title}</span>
+                          <span>{clock(item.duration)}</span>
+                        </PlayLink>
+                      </li>
+                    ))}
                 </ul>
               </details>
             )}
-            <details className="path-disclosure">
-              <summary>
-                <BookMarked aria-hidden="true" />
-                Trusted resources and setup guides
-                <ChevronDown aria-hidden="true" />
-              </summary>
+            <div className="shelf-guides" id="guides">
               <SupportGuides />
-            </details>
+            </div>
           </>
         )}
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
           <p>
-            <strong>These videos are a starting point.</strong>{' '}
-            Our <a href="?info#guidance">general guidance</a> can’t cover every situation.
+            <strong>These videos are a starting point.</strong> Our{' '}
+            <a href="?info#guidance">general guidance</a> can’t cover every situation.
           </p>
-          {!guided && <div className="guidance-links">
-            <a href="#resources">
-              Trusted resources <ArrowDown size={17} aria-hidden="true" />
-            </a>
-            <a href="#password-managers">
-              Password manager guides <ArrowDown size={17} aria-hidden="true" />
-            </a>
-            <a href="#mfa-apps">
-              MFA app guides <ArrowDown size={17} aria-hidden="true" />
-            </a>
-          </div>}
         </div>
-        {!guided && <section id="videos" aria-labelledby="videos-title">
-          <div className="library-head">
-            <h2 id="videos-title">Video library</h2>
-            <div className="filters" role="group" aria-label="Filter videos by topic">
-              {topics.map((label) => (
-                <button
-                  key={label}
-                  aria-label={label}
-                  aria-pressed={label === topic}
-                  onClick={() => {
-                    setTopic(label);
-                    if (label === 'Real Stories' || label === 'Learn more') setChecklistOpen(false);
-                  }}
-                >
-                  {label === 'All videos' ? (
-                    <>
-                      All<span> videos</span>
-                    </>
-                  ) : label === 'Privacy & security' ? (
-                    <>
-                      Privacy<span> &amp; security</span>
-                    </>
-                  ) : (
-                    label
-                  )}
-                </button>
-              ))}
-            </div>
-            <button
-              className="round search-toggle"
-              ref={searchButton}
-              onClick={toggleSearch}
-              aria-expanded={search}
-              aria-label={search ? 'Close search' : 'Search videos'}
-            >
-              {search ? <X /> : <Search />}
-            </button>
-          </div>
-          {search && (
-            <div className="search">
-              <Search aria-hidden="true" />
-              <input
-                aria-label="Search videos"
-                placeholder="Search videos"
-                type="search"
-                ref={searchRef}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    event.preventDefault();
-                    toggleSearch();
-                  }
-                }}
-              />
-            </div>
-          )}
-          <SafetyChecklist
-            expanded={checklistOpen}
-            setExpanded={setChecklistOpen}
-            checked={checked}
-            count={suggested.length}
-            active={fromChecklist}
-            onChange={updateChecklist}
-          />
-          <span className="sr-only" role="status">
-            {results.length} {results.length === 1 ? 'video' : 'videos'} found
-          </span>
-          {lessonResults.length > 0 && (
-            <VideoGrid items={lessonResults} watched={watched} openVideo={openVideo} />
-          )}
-          {storyResults.length > 0 && (
-            <section id="real-stories" aria-labelledby="stories-title">
-              <h2 id="stories-title">
-                <span className="story-icon"><Newspaper size={28} aria-hidden="true" /></span>
-                Real Stories
-              </h2>
-              <p>
-                These animations retell real experiences from across Australia.
-                Follow the source link under each video to read the original account.
-              </p>
-              <VideoGrid items={storyResults} watched={watched} openVideo={openVideo} />
-            </section>
-          )}
-          {learningResults.length > 0 && (
-            <section id="learn-more" aria-labelledby="learn-more-title">
-              <div className="learning-heading">
-                <h2 id="learn-more-title">
-                  <span className="story-icon"><BookOpen size={27} aria-hidden="true" /></span>
-                  Learn more and get more involved
-                </h2>
-                {learningResults.length > 1 && learningResults.some((item) => item.slug === 'australian-creators') && (
-                  <a href="#australian-creators">Australian shows <ArrowDown size={18} aria-hidden="true" /></a>
-                )}
-              </div>
-              {learningResults.map((item) => (
-                <LearningRow video={item} key={item.slug}>
-                  <VideoGrid items={[item]} watched={watched} openVideo={openVideo} />
-                </LearningRow>
-              ))}
-            </section>
-          )}
-          {!results.length && (
-            <div className="empty">
-              {fromChecklist ? (
-                <>
-                  <h3>All topics ticked!</h3>
-                  <p>Untick any question to bring its videos back.</p>
-                </>
-              ) : (
-                <>
-                  <h3>No videos found</h3>
-                  <p>Try a different word or choose another topic.</p>
-                </>
-              )}
-              <button
-                className="watch"
-                onClick={() => {
-                  setTopic('All videos');
-                  setQuery('');
-                  setChecked([]);
-                }}
-              >
-                Show all videos
-              </button>
-            </div>
-          )}
-        </section>}
-        {!guided && <SupportGuides />}
       </main>
       <SiteFooter onClearProgress={clearProgress} />
       {info && <Info name={info} close={() => setInfo(undefined)} />}
@@ -900,25 +733,51 @@ export default function Library() {
   );
 }
 
+function GuidePanel({
+  id,
+  title,
+  icon: Icon,
+  children,
+}: {
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
+  return (
+    <details id={id}>
+      <summary>
+        <h2>
+          <Icon aria-hidden="true" />
+          {title}
+          <ChevronDown aria-hidden="true" />
+        </h2>
+      </summary>
+      <div className="guide-body">{children}</div>
+    </details>
+  );
+}
+
 function SupportGuides() {
   return (
     <>
-      <Resources />
-      <section className="app-guides" id="password-managers" aria-labelledby="managers-title">
-        <h2 id="managers-title">Set up a password manager</h2>
+      <GuidePanel id="password-managers" title="Password managers" icon={KeyRound}>
         <p>
-          You may already have one on your phone. Each setup guide comes from the team that makes the app.
+          You may already have a password manager on your phone. Choose an app below for its official setup
+          guide.
         </p>
         <AppGuides apps={passwordManagers} />
-      </section>
-      <section className="app-guides" id="mfa-apps" aria-labelledby="mfa-apps-title">
-        <h2 id="mfa-apps-title">Set up an authenticator app</h2>
+      </GuidePanel>
+      <GuidePanel id="mfa-apps" title="Authenticator apps" icon={QrCode}>
         <p>
-          Install one of these apps on your phone. Then open the security settings for each account
-          you want to protect. Turn on multi-factor authentication (MFA) and follow the steps to link your app.
+          Install an authenticator app, then open the security settings for each account you want to protect.
+          Turn on multi-factor authentication (MFA) and follow the steps to link the app.
         </p>
         <AppGuides apps={mfaApps} />
-      </section>
+      </GuidePanel>
+      <GuidePanel id="resources" title="Trusted resources" icon={BookMarked}>
+        <Resources />
+      </GuidePanel>
     </>
   );
 }

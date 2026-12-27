@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { videos } from '../src/videos';
 
 const guides = [
   {
     slug: 'learn-more',
+    sectionId: 'creator-links',
     label: 'Podcasts, videos and webinars',
     next: 'australian-creators',
     resources: [
@@ -15,6 +15,7 @@ const guides = [
   },
   {
     slug: 'australian-creators',
+    sectionId: 'australian-creators',
     label: 'Australian podcasts and videos',
     next: 'footy-tickets',
     resources: [
@@ -25,61 +26,51 @@ const guides = [
   },
 ];
 
-test('Learn more restores the section after filtering and each creator is searchable', async ({ page }) => {
+test('Learn more restores both videos after a checklist filter hides their shelf', async ({ page }) => {
   await page.goto('./');
-  const section = page.getByRole('region', { name: 'Learn more and get more involved' });
-  await page.getByRole('button', { name: 'Passwords', exact: true }).click();
+  const section = page.getByRole('region', { name: 'Learn more' });
+  await page.getByRole('button', { name: 'Safety checklist' }).click();
+  const learning = page.getByRole('checkbox', { name: /more videos, podcasts or free online safety talks/ });
+  await learning.check();
   await expect(section).toHaveCount(0);
   await page.getByRole('navigation').getByRole('link', { name: 'Learn more' }).click();
   await expect(page).toHaveURL('./#learn-more');
   await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
-  await page.getByRole('button', { name: 'Search videos' }).click();
-  const search = page.getByRole('searchbox');
-  for (const { slug, resources } of guides) {
-    for (const [name] of resources) {
-      await search.fill(name);
-      await expect(page.locator('article a.tile')).toHaveAttribute('href', '?watch=' + slug);
-      await expect(section.getByRole('heading', { name, exact: true })).toBeVisible();
-      await expect(section.locator('.learning-links a')).toHaveCount(resources.length);
-    }
+  await expect(learning).not.toBeChecked();
+  await expect(section.getByRole('article')).toHaveCount(guides.length);
+  for (const { slug } of guides) {
+    await expect(section.locator('article a[href="?watch=' + slug + '"]')).toBeVisible();
   }
-  await search.fill("Troy Hunt's Weekly Update");
-  await expect(page.locator('article a.tile')).toHaveAttribute('href', '?watch=australian-creators');
-  await search.press('Escape');
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
-  await page.getByRole('button', { name: 'Learn more', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Safety checklist' })).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('article a.tile')).toHaveCount(guides.length);
 });
 
-test('the shared Learn more link reaches the video and official resources on phones and desktops', async ({ page }) => {
-  const section = page.getByRole('region', { name: 'Learn more and get more involved' });
+test('the shared Learn more link reaches the videos and official resources on phones and desktops', async ({ page }) => {
+  const section = page.getByRole('region', { name: 'Learn more' });
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 780 });
     await page.goto('about:blank');
     await page.goto('./#learn-more');
     await page.evaluate(() => document.fonts.ready);
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
-    for (const { slug, label, resources } of guides) {
-      const row = section.locator('.learning-content').filter({ has: page.getByRole('list', { name: label }) });
-      await expect(row.locator('article a.tile')).toHaveAttribute('href', '?watch=' + slug);
-      await expect(row.getByRole('list').getByRole('link')).toHaveCount(resources.length);
+    const panel = page.locator('details').filter({ has: page.locator('.guide-columns') });
+    await expect(panel).toHaveJSProperty('open', false);
+    await panel.getByText('Podcasts, talks and more videos').click();
+    for (const { slug, sectionId, label, resources } of guides) {
+      await expect(section.locator('article a[href="?watch=' + slug + '"]')).toBeVisible();
+      const row = panel.locator('#' + sectionId);
+      await expect(row.getByRole('heading', { name: label })).toBeVisible();
+      await expect(row.getByRole('link')).toHaveCount(resources.length);
       for (const [name, url] of resources) {
         const link = row.getByRole('link', { name: new RegExp('^' + name) });
         await expect(link).toHaveAttribute('href', url);
         await expect(link).toHaveAttribute('target', '_blank');
-        await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
       }
     }
-    await section.getByRole('link', { name: 'Australian shows', exact: true }).click();
-    await expect(page).toHaveURL('./#australian-creators');
-    await expect(page.locator('#australian-creators article a.tile')).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
 
-for (const { slug, label, next } of guides) {
+for (const { slug, sectionId, label, next } of guides) {
   test(slug + ' pauses while viewers explore the matching resources in a new tab', async ({ page }) => {
     await page.goto('./#learn-more');
     const selector = '#learn-more article a[href="?watch=' + slug + '"]';
@@ -93,8 +84,9 @@ for (const { slug, label, next } of guides) {
       page.context().waitForEvent('page'),
       dialog.getByRole('link', { name: new RegExp(label) }).click(),
     ]);
-    await expect(tab).toHaveURL('./#' + slug);
-    await expect(tab.locator(selector)).toBeInViewport();
+    await expect(tab).toHaveURL('./#' + sectionId);
+    await expect(tab.locator('#' + sectionId).getByRole('heading', { name: label })).toBeInViewport();
+    await expect(tab.locator('#guides details[open]')).toHaveCount(1);
     await tab.close();
     await expect(video).toHaveJSProperty('paused', true);
     await expect(dialog.locator('.next-video')).toHaveAttribute('href', '?watch=' + next);

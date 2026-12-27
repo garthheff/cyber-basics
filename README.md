@@ -4,23 +4,25 @@
 
 The original lessons follow Sam and Margaret, fictional characters who encounter everyday online safety problems. The separately numbered [Real Stories](https://garthheff.github.io/cyber-basics/#real-stories) series retells Australian incidents reported by the ABC, Scamwatch, police and consumer protection agencies. Each story links to its original source on the card and in the player. Both series follow release order and offer general guidance.
 
-[Learn more and get more involved](https://garthheff.github.io/cyber-basics/#learn-more) introduces Darknet Diaries, Scammer Payback, John Hammond and Be Connected. Choose a podcast, watch a video or find a free online presentation for older Australians. The links alongside the episode take you directly to the providers.
+[Learn more and get more involved](https://garthheff.github.io/cyber-basics/#learn-more) introduces Darknet Diaries, Scammer Payback, John Hammond and Be Connected. Choose a podcast, watch a video or find a free online presentation for older Australians. Find the providers under **Podcasts, talks and more videos**.
 
 The [Australian shows](https://garthheff.github.io/cyber-basics/#australian-creators) episode introduces Girls Talk Cyber, Anatomy of a Scam and Troy Hunt’s Weekly Update. Each Learn more episode has its own links in the library and a shortcut in the player.
 
-Choose **Feeling overwhelmed? Watch one video at a time** for a shorter view. Start with one video, finish it or choose **Mark watched** to unlock the next one, and replay any finished videos. Existing watched ticks count. Select **Show full library** to browse everything again. The browser remembers the viewing mode. Help and trusted sources remain available in both views.
+Browse **Lessons**, **Real Stories** and **Learn more**. Use the arrows or swipe to move through a shelf. **See all** expands the whole shelf in place, including its watched videos.
 
-Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. **Aussie narration** switches to the Australian recording at the same point in the story. Turn it off to hear the original, which is the default. The alternate version may take a moment to load. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
+Choose **One at a time** for a shorter view. Start with one video, finish it or choose **Mark watched** to unlock the next one, and replay any finished videos. Existing watched ticks count. Select **Show full library** to browse everything again. The browser remembers the viewing mode. Help and trusted sources remain available in both views.
+
+Each video opens centred with the details panel hidden. Move the pointer to the bottom of the video, tap the video, or use Tab to reveal the player menu. Adjust **Speed**, turn on **Captions**, or use **Copy link** or **Share** to send a link to this episode. **Aussie narration** switches to the Australian recording at the same point in the story. Turn it off to hear the original, which is the default. The alternate version may take a moment to load. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
 
 The **Safety checklist** above the [video library](https://garthheff.github.io/cyber-basics/#videos) lists the episode numbers for each question. Tick a topic you already know to hide its videos. Untick it to restore those episodes in their original order. The player follows the remaining list. Answers stay on the current page and clear on reload.
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
-Videos get a small green tick when playback reaches the end. You can also select **Mark watched** between **Captions** and **Speed** at any time. Select **Watched** to undo the tick. The browser remembers watched videos on later visits. Marking a video leaves the safety checklist unchanged.
+Videos get a small green tick when playback reaches the end. You can also select **Mark watched** between **Captions** and **Speed** at any time. Select **Watched** to undo the tick. Each shelf keeps watched videos in a separate section at the bottom. The browser remembers them on later visits. Marking a video leaves the safety checklist unchanged.
 
-The homepage features the first unwatched episode in release order, skipping topics you’ve ticked on the checklist. **Watch next** keeps using those answers while you search or browse by topic. The arrow minimises or expands just that episode’s banner. Once you’ve covered the remaining topics, you can review your checklist. If every video is marked as watched, the banner links back to the library for replays.
+The homepage features the first unwatched episode in release order, skipping topics you’ve ticked on the checklist. Untick a topic to bring its videos back into **Watch next**.
 
-Speed, captions and narration carry over between episodes. The browser saves these settings, watched ticks, viewing mode and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page. Choose **Clear my saved progress** in the footer or on the [Privacy page](https://garthheff.github.io/cyber-basics/?info#privacy) to remove just these settings and reset the current checklist, search and viewing path. The confirmation explains what will change. This leaves browsing history and other sites' data alone.
+Speed, captions and narration carry over between episodes. The browser saves these settings, watched ticks and viewing mode locally for later visits. If storage is blocked, they last until you reload or leave the page. Choose **Clear my saved progress** in the footer or on the [Privacy page](https://garthheff.github.io/cyber-basics/?info#privacy) to remove just these settings and reset the current checklist and viewing path. The confirmation explains what will change. This leaves browsing history and other sites' data alone.
 
 ## Using the videos
 
@@ -75,6 +77,6 @@ npm run test:pages
 
 Or run `docker compose run --rm --build browser-tests npm run test:pages`. To also test the MP4 path with locally installed Google Chrome, use `TEST_CHROME=1 npm run test:pages`.
 
-The Pages tests serve a production build at `/cyber-basics/`. They check playback, captions, chapter links, transcripts, search, filters, navigation, shared links and small screens. Pushing to the default branch starts the GitHub Pages workflow. It deploys the tested build only when these checks pass.
+The Pages tests serve a production build at `/cyber-basics/`. They check playback, captions, chapter links, transcripts, shelf navigation, watched sections, checklist filters, shared links and small screens. Pushing to the default branch starts the GitHub Pages workflow. It deploys the tested build only when these checks pass.
 
 Use links such as [Margaret's computer warning](https://garthheff.github.io/cyber-basics/?watch=help) to share one episode. The previous password, browser and phishing bookmarks open the matching videos. The old email bookmark opens the phishing episode, which includes an email example.

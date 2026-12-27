@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { getChapters, videos } from '../src/videos';
+import { getChapters, isLearnMore, videos } from '../src/videos';
+import { showPlaybackSettings } from './playback-menu';
 
 async function expectDetailsClosed(dialog: Locator) {
   const show = dialog.getByRole('button', { name: 'Show details', exact: true });
@@ -39,7 +40,7 @@ async function expectPanel(dialog: Locator, expanded?: 'Chapters' | 'Transcript'
   if (!expanded) await expect(dialog.locator('.cue')).toHaveCount(0);
 }
 
-test('home shows the full library and makes no media or off-site requests', async ({
+test('home shows a preview of each shelf and makes no media or off-site requests', async ({
   page,
   baseURL,
 }) => {
@@ -49,27 +50,30 @@ test('home shows the full library and makes no media or off-site requests', asyn
       unexpected.push(req.url());
   });
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('strong?');
-  await expect(page.locator('article')).toHaveCount(videos.length);
-  await expect(page.locator('.feature-picture image')).toHaveAttribute(
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Video library');
+  await expect(page.locator('.spotlight h2')).toHaveText(videos[0].title);
+  await expect(page.locator('#videos article')).toHaveCount(4);
+  await expect(page.locator('#real-stories article')).toHaveCount(4);
+  await expect(page.locator('#learn-more article')).toHaveCount(2);
+  await expect(page.locator('.spot-art image')).toHaveAttribute(
     'href',
     './art/sam-laptop.svg',
   );
-  await expect(page.locator('.feature .watch')).toHaveAttribute('href', '?watch=password-safety');
+  await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=password-safety');
   await expect(page.locator('video, form, iframe, input[type=password]')).toHaveCount(0);
   await expect(page.getByText(/start lesson|to be built|planned lessons/i)).toHaveCount(0);
   expect(unexpected).toEqual([]);
-  await page.getByRole('button', { name: 'About' }).click();
+  await page.getByRole('button', { name: 'About', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('Margaret');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Get help' }).click();
+  await page.getByRole('button', { name: 'Get help', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('your bank');
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Save contact card' })).toBeVisible();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('dialog')).toHaveCount(0);
 });
 
-test('videos stay in creation order across topic filters', async ({ page }) => {
+test('See all expands each shelf in place and keeps every video in creation order', async ({ page }) => {
   await page.goto('./');
   const lessonOrder = [
     'password-safety',
@@ -121,65 +125,44 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'real-canberra',
   ];
   const creationOrder = [...lessonOrder, ...storyOrder, 'learn-more', 'australian-creators'];
-  const passwords = ['password-safety', 'mfa', 'password-vaults'];
-  const privacy = [
-    'browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'social-safety',
-    'wallet-payments', 'sim-swap', 'louise-facebook', 'real-broome', 'real-footscray', 'real-vote',
-  ];
-  const scams = [...lessonOrder, ...storyOrder].filter(
-    (slug) => !passwords.includes(slug) && !privacy.includes(slug),
-  );
-  const order = () =>
-    page
-      .locator('article a.tile')
-      .evaluateAll((links) =>
-        links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('watch')),
-      );
-  await expect.poll(order).toEqual(creationOrder);
-  for (const [name, expected] of [
-    ['Passwords', passwords],
-    ['Scams', scams],
-    ['Privacy & security', privacy],
-    ['Real Stories', storyOrder],
-    ['Learn more', ['learn-more', 'australian-creators']],
-    ['All videos', creationOrder],
-  ] as const) {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect.poll(order).toEqual(expected);
-  }
+  const lessons = page.locator('#videos');
+  const stories = page.locator('#real-stories');
+  await lessons.getByRole('button', { name: 'See all' }).click();
+  await expect(lessons.locator('article')).toHaveCount(lessonOrder.length);
+  await expect(stories.locator('article')).toHaveCount(4);
+  await stories.getByRole('button', { name: 'See all' }).click();
+  await expect(stories.locator('article')).toHaveCount(storyOrder.length);
+  await expect(page.locator('article')).toHaveCount(videos.length);
+  expect(await page.locator('article a.rack-link').evaluateAll((links) =>
+    links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('watch')),
+  )).toEqual(creationOrder);
+  await lessons.locator('.rack-fold').click();
+  await expect(lessons.getByRole('heading', { level: 2 })).toBeFocused();
+  await expect(lessons.locator('article')).toHaveCount(4);
+  await expect(stories.locator('article')).toHaveCount(storyOrder.length);
+  await stories.locator('.rack-toggle').click();
+  await expect(stories.locator('article')).toHaveCount(4);
+  await expect(page).toHaveURL('./');
 });
 
-test('topic and search work together, including clearing a search with no results', async ({
-  page,
-}) => {
+test('shelf arrows page independently and stop at the first and last videos', async ({ page }) => {
   await page.goto('./');
-  for (const [name, n] of [
-    ['Scams', 31],
-    ['Privacy & security', 11],
-    ['Passwords', 3],
-  ] as const) {
-    await page.getByRole('button', { name, exact: true }).click();
-    await expect(page.getByRole('article')).toHaveCount(n);
-  }
-  await page.getByRole('button', { name: 'Search videos' }).click();
-  const field = page.getByRole('searchbox');
-  await expect(field).toBeFocused();
-  await field.fill('  MFA ');
-  await expect(page.locator('article')).toHaveCount(1);
-  await expect(page.locator('article a.tile')).toHaveAttribute('href', '?watch=mfa');
-  await field.fill('scam');
-  await page.getByRole('button', { name: 'Show all videos' }).click();
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
-  await field.fill('margaret');
-  const margaret = [
-    'help', 'scam-help', 'breach-response', 'scams-australia',
-    'bank-callback', 'family-message', 'unexpected-deposit',
-  ];
-  await expect.poll(() => page.locator('article a.tile').evaluateAll(
-    (links) => links.map((link) => link.getAttribute('href')),
-  )).toEqual(margaret.map((slug) => '?watch=' + slug));
-  await field.press('Escape');
-  await expect(page.getByRole('article')).toHaveCount(videos.length);
+  const lessons = page.locator('#videos');
+  const previous = lessons.getByRole('button', { name: 'Previous lessons' });
+  const next = lessons.getByRole('button', { name: 'Next lessons' });
+  const cards = lessons.locator('article a.rack-link');
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect(cards.first()).toHaveAttribute('href', '?watch=data-breach');
+  await expect(lessons.getByRole('status')).toContainText('Showing 5 to 8 of 21');
+  await expect(page.locator('#real-stories a.rack-link').first()).toHaveAttribute('href', '?watch=boat-invoice');
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(next).toBeDisabled();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveAttribute('href', '?watch=unexpected-deposit');
+  await previous.click();
+  await expect(cards.first()).toHaveAttribute('href', '?watch=bank-callback');
+  await expect(cards).toHaveCount(4);
 });
 
 for (const episode of videos) {
@@ -189,6 +172,10 @@ for (const episode of videos) {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto('./');
+      if (!isLearnMore(episode)) {
+        const shelf = page.locator(episode.source ? '#real-stories' : '#videos');
+        await shelf.getByRole('button', { name: 'See all' }).click();
+      }
       const card = page.locator('article a[href="?watch=' + episode.slug + '"]');
       await card.click();
       const dialog = page.getByRole('dialog');
@@ -212,6 +199,7 @@ for (const episode of videos) {
       await openDetails(dialog);
       await expect(dialog.getByRole('heading', { name: episode.title, exact: true })).toBeVisible();
       await expectPanel(dialog);
+      await showPlaybackSettings(page);
       await dialog.getByRole('button', { name: 'Captions' }).click();
       await expect
         .poll(() => player.evaluate((v: HTMLVideoElement) => v.textTracks[0].mode))
@@ -246,6 +234,7 @@ test('speed and captions work below the video without opening details', async ({
   const speed = settings.getByRole('combobox', { name: 'Playback speed' });
   const captions = settings.getByRole('button', { name: 'Captions' });
   await expectDetailsClosed(dialog);
+  await showPlaybackSettings(page);
   await expect(speed).toHaveValue('1');
   for (const rate of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]) {
     await speed.selectOption(String(rate));
@@ -261,52 +250,62 @@ test('speed and captions work below the video without opening details', async ({
 
 test('Mark watched updates only this episode and can be undone across tabs and visits', async ({ page, context }) => {
   await page.goto('./');
-  const banner = page.locator('.feature .watch');
+  const banner = page.locator('.spotlight');
   const card = page.locator('article a[href="?watch=password-safety"]');
   const other = await context.newPage();
   await other.goto('./?watch=password-safety');
-  const mark = other.getByRole('button', { name: 'Mark watched' });
+  const mark = other.locator('.playback-controls').getByRole('button', { name: 'Mark watched' });
+  await showPlaybackSettings(other);
   await expect(mark).toHaveAttribute('aria-pressed', 'false');
   await mark.focus();
   await other.keyboard.press('Space');
   await expect(mark).toHaveAttribute('aria-pressed', 'true');
   await expect(mark).toHaveText('Watched');
   await expect(other.locator('video')).toHaveJSProperty('paused', true);
-  await expect(card.locator('.watched-tick')).toBeVisible();
+  await expect(card).toHaveCount(0);
+  const history = page.getByRole('button', { name: /Watched lessons/ });
+  await expect(history).toContainText('1 of 21');
+  await history.click();
+  await expect(card).toHaveAccessibleName(/^Replay Episode 1,/);
   await expect(banner).toHaveAttribute('href', '?watch=mfa');
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
 
   await other.getByRole('link', { name: /^Recommended viewing/ }).click();
   await expect(mark).toHaveAttribute('aria-pressed', 'false');
   await other.goto('./?watch=password-safety');
+  await showPlaybackSettings(other);
   await expect(mark).toHaveAttribute('aria-pressed', 'true');
   await mark.click();
   await expect(mark).toHaveAttribute('aria-pressed', 'false');
-  await expect(card.locator('.watched-tick')).toHaveCount(0);
+  await expect(history).toHaveCount(0);
+  await expect(card).toHaveAccessibleName(/^Watch Episode 1,/);
   await expect(banner).toHaveAttribute('href', '?watch=password-safety');
   await other.close();
   await page.reload();
   await expect(banner).toHaveAttribute('href', '?watch=password-safety');
-  await expect(page.locator('article .watched-tick')).toHaveCount(0);
+  await expect(page.locator('.rack-archive')).toHaveCount(0);
 });
 
 test('manually marking a recommendation follows the checklist without interrupting playback', async ({ page }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: 'Safety checklist' }).click();
   const passwords = page.getByRole('checkbox', { name: /each password unique/ });
   await passwords.check();
-  const banner = page.locator('.feature .watch');
+  const banner = page.locator('.spotlight');
   await banner.click();
   await expect(page).toHaveURL('./?watch=mfa');
   const video = page.locator('video');
   await expect(video).toHaveJSProperty('paused', false);
-  await page.getByRole('button', { name: 'Mark watched' }).click();
+  await showPlaybackSettings(page);
+  await page.getByRole('button', { name: 'Mark watched', exact: true }).click();
   await expect(video).toHaveJSProperty('paused', false);
   await page.getByRole('button', { name: 'Close video' }).click();
   await expect(banner).toHaveAttribute('href', '?watch=browser-safety');
   await expect(banner).toBeFocused();
   await expect(passwords).toBeChecked();
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
-  await expect(page.locator('article a[href="?watch=mfa"] .watched-tick')).toBeVisible();
+  await page.getByRole('button', { name: /Watched lessons/ }).click();
+  await expect(page.locator('#videos-history a[href="?watch=mfa"]')).toBeVisible();
   await passwords.uncheck();
   await expect(banner).toHaveAttribute('href', '?watch=password-safety');
 });
@@ -330,7 +329,8 @@ test('speed and captions follow recommendations, library selections and reloads'
   }
 
   await page.goto('./');
-  await page.locator('.feature .watch').click();
+  await page.locator('.spotlight').click();
+  await showPlaybackSettings(page);
   await speed.selectOption('0.75');
   await captions.click();
   await next.click();
@@ -344,6 +344,7 @@ test('speed and captions follow recommendations, library selections and reloads'
   await expectSettings(0.75, true);
   await expect(video).toHaveJSProperty('paused', true);
 
+  await showPlaybackSettings(page);
   await speed.selectOption('1');
   await captions.click();
   await next.click();
@@ -382,7 +383,7 @@ test('showing and hiding details preserves playback, position, captions and spee
   page,
 }) => {
   await page.goto('./');
-  await page.locator('.feature .watch').click();
+  await page.locator('.spotlight').click();
   const dialog = page.getByRole('dialog');
   const video = dialog.locator('video');
   const time = () => video.evaluate((v: HTMLVideoElement) => v.currentTime);
@@ -390,6 +391,7 @@ test('showing and hiding details preserves playback, position, captions and spee
   await expectCentredVideo(dialog);
   await expect.poll(time).toBeGreaterThan(0);
   await openDetails(dialog);
+  await showPlaybackSettings(page);
   await dialog.getByRole('button', { name: 'Captions' }).click();
   await dialog.getByRole('combobox').selectOption('0.75');
   await video.evaluate((v: HTMLVideoElement) => {
@@ -519,9 +521,12 @@ test('a shared link starts paused and the bank-call transcript jumps to the corr
   await expect(player).toHaveJSProperty('paused', true);
   await openDetails(page.getByRole('dialog'));
   await expect(player).toHaveJSProperty('paused', true);
-  await page.getByRole('button', { name: 'Copy link' }).click();
-  await expect(page.getByText('Copied', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toEqual(page.url());
+  const details = page.locator('#video-details');
+  await details.getByRole('button', { name: 'Copy link' }).click();
+  await expect(details.getByText('Copied', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toEqual(
+    'https://garthheff.github.io/cyber-basics/?watch=help',
+  );
   await page.getByRole('button', { name: 'Transcript' }).click();
   await page.locator('.cue').filter({ hasText: 'explain what happened' }).click();
   await expect
@@ -550,17 +555,19 @@ test('legacy bookmarks open a relevant video without playing sound', async ({ pa
   }
   await page.goto('./?watch=unknown');
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(videos.length);
+  await expect(page.locator('.rack')).toHaveCount(3);
 });
 
-test('Back closes the player, Forward returns paused and preserves filters', async ({ page }) => {
+test('Back closes the player and Forward returns paused while preserving the current shelf page', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Scams' }).click();
-  await page.locator('article a.tile').first().click();
+  await page.getByRole('button', { name: 'Next lessons' }).click();
+  const first = page.locator('#videos a.rack-link').first();
+  await first.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(videos.filter(({ topic }) => topic === 'Scams').length);
+  await expect(first).toHaveAttribute('href', '?watch=data-breach');
+  await expect(first).toBeFocused();
   await page.goForward();
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expectDetailsClosed(page.getByRole('dialog'));
@@ -587,10 +594,15 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto('./');
-    await expect(page.locator('article')).toHaveCount(videos.length);
+    const previewCount = width >= 641 && width <= 935 ? 3 : 4;
+    await expect(page.locator('#videos article')).toHaveCount(previewCount);
+    await expect(page.locator('#real-stories article')).toHaveCount(previewCount);
+    await expect(page.locator('#learn-more article')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.locator('.feature .watch').click();
+    await page.locator('.spotlight').click();
     await expect(page.locator('.viewer')).toBeVisible();
+    await showPlaybackSettings(page);
+    await expect(page.locator('.player-actions')).toBeInViewport({ ratio: 1 });
     const bounds = await page.locator('video').boundingBox();
     expect(bounds!.height).toBeLessThanOrEqual(height);
     expect(
@@ -614,6 +626,7 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
     expect(gap).toBeLessThan(16);
     expect(box.x).toBeGreaterThan(bounds!.x + bounds!.width / 2);
     await openDetails(dialog);
+    await showPlaybackSettings(page);
     await expect(speed).toBeInViewport({ ratio: 1 });
     expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expectPanel(dialog);
@@ -637,7 +650,7 @@ test('shared resource links land on the resource cards on first load', async ({ 
   }
 });
 
-test('homepage guidance leads to trusted resources on desktop and mobile', async ({
+test('the disclaimer and resources menu work on desktop and mobile', async ({
   page,
 }) => {
   for (const width of [1280, 320]) {
@@ -646,8 +659,14 @@ test('homepage guidance leads to trusted resources on desktop and mobile', async
     const note = page.getByRole('note', { name: 'Disclaimer' });
     await expect(note).toContainText('general guidance');
     await expect(note).toContainText('can’t cover every situation');
-    await note.getByRole('link', { name: 'Trusted resources' }).click();
-    const section = page.getByRole('region', { name: 'Trusted resources' });
+    await expect(note.getByRole('link', { name: 'general guidance' })).toHaveAttribute('href', '?info#guidance');
+    if (width === 320) await page.getByRole('button', { name: 'Browse sections' }).click();
+    await page.getByRole('link', { name: 'Resources', exact: true }).click();
+    await expect(page).toHaveURL('./#guides');
+    const section = page.locator('#guides > details#resources');
+    await expect(section).toHaveJSProperty('open', false);
+    await section.locator('summary').click();
+    await expect(section).toHaveJSProperty('open', true);
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
     const links = section.getByRole('link');
     await expect(links).toHaveCount(6);
@@ -674,11 +693,14 @@ test('homepage guidance leads to trusted resources on desktop and mobile', async
 });
 
 test('password manager shortcuts lead to official product and setup pages', async ({ page }) => {
-  const section = page.getByRole('region', { name: 'Set up a password manager' });
+  const section = page.locator('#guides > details#password-managers');
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 780 });
     await page.goto('./');
-    await page.getByRole('link', { name: 'Password manager guides' }).click();
+    await expect(section).toHaveJSProperty('open', false);
+    await section.locator('summary').filter({ hasText: 'Password managers' }).click();
+    await expect(section).toHaveJSProperty('open', true);
+    await expect(page.locator('#resources')).toHaveJSProperty('open', false);
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
@@ -703,11 +725,14 @@ test('password manager shortcuts lead to official product and setup pages', asyn
 });
 
 test('MFA guides link to the correct official apps for each phone and provider', async ({ page }) => {
-  const section = page.getByRole('region', { name: 'Set up an authenticator app' });
+  const section = page.locator('#guides > details#mfa-apps');
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({ width, height: 780 });
     await page.goto('./');
-    await page.getByRole('link', { name: 'MFA app guides' }).click();
+    await expect(section).toHaveJSProperty('open', false);
+    await section.locator('summary').filter({ hasText: 'Authenticator apps' }).click();
+    await expect(section).toHaveJSProperty('open', true);
+    await expect(page.locator('#resources')).toHaveJSProperty('open', false);
     await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
@@ -769,7 +794,7 @@ test('Get help offers the Australian contact card and direct support on phones a
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 780 });
     await page.goto('./');
-    await page.getByRole('button', { name: 'Get help' }).click();
+    await page.getByRole('button', { name: 'Get help', exact: true }).click();
     const dialog = page.getByRole('dialog');
     const image = dialog.getByRole('img', { name: /scam help phone numbers and websites/i });
     await expect(image).toHaveJSProperty('naturalWidth', 1080);

@@ -1,9 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
+import { showPlaybackSettings } from './playback-menu';
 
 const narration = (page: Page) =>
   page.getByRole('dialog').getByRole('button', { name: 'Aussie narration', exact: true });
 
 async function expectNarration(page: Page, enabled: boolean) {
+  await showPlaybackSettings(page);
   await expect(narration(page)).toHaveAttribute('aria-pressed', String(enabled));
   await expect(narration(page)).toHaveAttribute('aria-busy', 'false');
   await expect.poll(() => page.locator('video').evaluate(
@@ -26,6 +28,7 @@ test('a voice change keeps the same moment, play state, speed and captions', asy
     el.currentTime = 36.25;
   });
   await expect(video).toHaveJSProperty('seeking', false);
+  await showPlaybackSettings(page);
   await page.getByRole('combobox', { name: 'Playback speed' }).selectOption('1.25');
   await page.getByRole('button', { name: 'Captions' }).click();
   await narration(page).press('Space');
@@ -38,13 +41,14 @@ test('a voice change keeps the same moment, play state, speed and captions', asy
   await video.evaluate((el: HTMLVideoElement) => el.play());
   await expect.poll(time).toBeGreaterThan(36.4);
   const beforeSwitch = await time();
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expectNarration(page, false);
   await expect(video).toHaveJSProperty('paused', false);
   await expect.poll(time).toBeGreaterThan(beforeSwitch + 0.1);
   await expect(video).toHaveJSProperty('playbackRate', 1.25);
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.textTracks[0]?.mode)).toBe('showing');
-  await expect(page.getByRole('button', { name: 'Mark watched' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Mark watched', exact: true })).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('the selected take supplies its own captions, timing and transcript', async ({ page }) => {
@@ -54,12 +58,14 @@ test('the selected take supplies its own captions, timing and transcript', async
   await page.getByRole('button', { name: 'Transcript' }).click();
   const transcript = page.getByRole('region', { name: 'Transcript' });
   await expect(transcript).toContainText('worth over $100,000.');
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expectNarration(page, true);
   await expect(transcript).toContainText('that cost over $100,000.');
   await transcript.getByText('that cost over $100,000.').click();
   const video = page.locator('video');
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(10.72);
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expectNarration(page, false);
   await expect(transcript).toContainText('worth over $100,000.');
@@ -71,12 +77,14 @@ test('a missing soundtrack keeps the original available and permits another choi
   await page.route(pattern, route => route.fulfill({ status: 404 }));
   await page.goto('./?watch=boat-invoice');
   await expectNarration(page, false);
+  await showPlaybackSettings(page);
   await narration(page).click();
-  await expect(narration(page)).toContainText('Unavailable');
+  await expect(narration(page)).toContainText('Aussie unavailable');
   await expectNarration(page, false);
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expect(page.locator('track')).toHaveAttribute('src', './videos/boat-invoice.vtt');
   await page.unroute(pattern);
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expectNarration(page, true);
 });
@@ -85,6 +93,7 @@ test('Aussie narration follows recommendations and visits, then resets with save
   await page.goto('./?watch=password-safety');
   const video = page.locator('video');
   await expectNarration(page, false);
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expectNarration(page, true);
   await expect(video).toHaveJSProperty('paused', true);
@@ -98,7 +107,7 @@ test('Aussie narration follows recommendations and visits, then resets with save
   await page.getByRole('button', { name: 'Close video' }).click();
   await page.getByRole('button', { name: 'Clear my saved progress' }).click();
   await page.getByRole('button', { name: 'Clear progress', exact: true }).click();
-  await page.locator('.feature .watch').click();
+  await page.locator('.spotlight').click();
   await expectNarration(page, false);
   await page.reload();
   await expectNarration(page, false);
@@ -114,6 +123,7 @@ test('the voice control fits a small phone and works for this visit with storage
   await page.goto('./?watch=boat-invoice');
   await expectNarration(page, false);
   await expect(narration(page)).toBeInViewport({ ratio: 1 });
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expectNarration(page, true);
   const dialog = page.getByRole('dialog');
@@ -161,8 +171,10 @@ test('cancelling while the new audio loads never restarts an old episode', async
   await expectNarration(page, false);
   await page.locator('video').evaluate((v: HTMLVideoElement) => { v.currentTime = 42; });
   await expect(page.locator('video')).toHaveJSProperty('seeking', false);
+  await showPlaybackSettings(page);
   await narration(page).click();
   await expect(narration(page)).toHaveAttribute('aria-busy', 'true');
+  await showPlaybackSettings(page);
   await narration(page).click();
   release();
   await expectNarration(page, false);

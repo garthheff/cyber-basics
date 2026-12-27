@@ -219,8 +219,11 @@ export default function SafetyChecklist({
           onClick={() => {
             onChange(checked);
             setExpanded(false);
-            toggle.current?.focus({ preventScroll: true });
-            toggle.current?.closest('aside')?.scrollIntoView();
+            requestAnimationFrame(()=>{
+              const trigger=document.querySelector<HTMLButtonElement>('[aria-controls="shelf-checklist"]');
+              trigger?.focus({preventScroll:true});
+              trigger?.closest('.shelf-intro')?.scrollIntoView({block:'start',behavior:'instant'});
+            });
           }}
         >
           {count ? `View ${videoCount}` : 'Close checklist'}

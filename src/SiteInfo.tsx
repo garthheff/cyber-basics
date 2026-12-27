@@ -74,7 +74,7 @@ function ClearProgress({ onClearProgress }: ResetProps) {
             <h2 id="reset-heading">Clear your saved progress?</h2>
             <div id="reset-description">
               <p>This removes your watched ticks and resets your viewing path, banner sizes, narration,
-                captions and playback speed. It also clears your current search and checklist.</p>
+                captions and playback speed. It also clears your current checklist.</p>
               <p>Only Cyber Basics in this browser will change. <strong>You can’t undo this.</strong></p>
             </div>
             <div className="reset-actions">
@@ -253,8 +253,8 @@ export function SiteInfo() {
             <h3>What stays in this browser</h3>
             <ul>
               <li><strong>Between visits</strong> we save which videos you’ve watched, your viewing mode,
-                banner sizes, narration choice, playback speed and caption setting.</li>
-              <li><strong>For this visit</strong> your search and checklist answers stay on the page.
+                narration choice, playback speed and caption setting.</li>
+              <li><strong>For this visit</strong> your checklist answers stay on the page.
                 Reloading the page clears them.</li>
             </ul>
             <div className="info-callout settings">
