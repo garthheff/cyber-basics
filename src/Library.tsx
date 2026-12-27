@@ -25,6 +25,7 @@ import {
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
 import Player from './Player';
+import { usePlaybackPreferences } from './playback';
 import { clock, episodeNumber, featured, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
@@ -397,6 +398,7 @@ function Feature({ open }: { open: (video: Episode) => void }) {
 }
 
 export default function Library() {
+  const playback = usePlaybackPreferences();
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
     play: false,
@@ -628,6 +630,7 @@ export default function Library() {
         <Player
           key={page.video.slug}
           video={page.video}
+          playback={playback}
           play={page.play}
           close={closeVideo}
           next={playNext}

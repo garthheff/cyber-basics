@@ -6,6 +6,8 @@ The library follows the order the videos were made, starting with password safet
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
+Speed and captions carry over between episodes. The browser saves these two preferences locally so they also apply on later visits. If storage is blocked, they last until you reload or leave the page.
+
 The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
 
 The [MFA app guides](https://garthheff.github.io/cyber-basics/#mfa-apps) link to the official iPhone and Android downloads and setup instructions for Google Authenticator and Microsoft Authenticator. Find them under **Show details** in episode 2.

@@ -210,6 +210,73 @@ test('speed and captions work below the video without opening details', async ({
   await expectDetailsClosed(dialog);
 });
 
+test('speed and captions follow recommendations, library selections and reloads', async ({ page }) => {
+  const dialog = page.getByRole('dialog');
+  const video = dialog.locator('video');
+  const speed = dialog.getByRole('combobox', { name: 'Playback speed' });
+  const captions = dialog.getByRole('button', { name: 'Captions' });
+  const next = dialog.getByRole('link', { name: /^Recommended viewing/ });
+  async function expectSettings(rate: number, enabled: boolean) {
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.readyState))
+      .toBeGreaterThan(0);
+    await expect(speed).toHaveValue(String(rate));
+    await expect(captions).toHaveAttribute('aria-pressed', String(enabled));
+    await expect(video).toHaveJSProperty('playbackRate', rate);
+    await expect
+      .poll(() => video.evaluate((el: HTMLVideoElement) => el.textTracks[0]?.mode))
+      .toBe(enabled ? 'showing' : 'hidden');
+  }
+
+  await page.goto('./');
+  await page.locator('.feature .watch').click();
+  await speed.selectOption('0.75');
+  await captions.click();
+  await next.click();
+  await expect(page).toHaveURL('./?watch=mfa');
+  await expectSettings(0.75, true);
+
+  await dialog.getByRole('button', { name: 'Close video' }).click();
+  await page.locator('article a[href="?watch=browser-safety"]').click();
+  await expectSettings(0.75, true);
+  await page.reload();
+  await expectSettings(0.75, true);
+  await expect(video).toHaveJSProperty('paused', true);
+
+  await speed.selectOption('1');
+  await captions.click();
+  await next.click();
+  await expect(page).toHaveURL('./?watch=password-vaults');
+  await expectSettings(1, false);
+  await page.reload();
+  await expectSettings(1, false);
+  await expect(video).toHaveJSProperty('paused', true);
+});
+
+test('native controls carry over even when browser storage is blocked', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Storage blocked', 'SecurityError'); },
+    });
+  });
+  await page.goto('./?watch=mfa');
+  const video = page.locator('video');
+  await page.waitForFunction(() => document.querySelector('video')!.readyState > 0);
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.playbackRate = 1.25;
+    el.textTracks[0].mode = 'showing';
+  });
+  const speed = page.getByRole('combobox', { name: 'Playback speed' });
+  const captions = page.getByRole('button', { name: 'Captions' });
+  await expect(speed).toHaveValue('1.25');
+  await expect(captions).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: /^Recommended viewing/ }).click();
+  await expect(page).toHaveURL('./?watch=browser-safety');
+  await expect(video).toHaveJSProperty('paused', false);
+  await expect(video).toHaveJSProperty('playbackRate', 1.25);
+  await expect(captions).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('showing and hiding details preserves playback, position, captions and speed', async ({
   page,
 }) => {

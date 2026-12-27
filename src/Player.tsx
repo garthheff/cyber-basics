@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { Cover } from './Covers';
+import type { usePlaybackPreferences } from './playback';
 import { clock, episodeNumber, getChapters, recommendedVideo, videos, watchURL } from './videos';
 import type { Episode } from './videos';
 import './player.css';
@@ -20,11 +21,13 @@ type Cue = { time: number; text: string };
 
 export default function Player({
   video,
+  playback,
   play,
   close,
   next,
 }: {
   video: Episode;
+  playback: ReturnType<typeof usePlaybackPreferences>;
   play: boolean;
   close: () => void;
   next: (video: Episode) => void;
@@ -47,8 +50,7 @@ export default function Player({
         : undefined;
   const [cues, setCues] = useState<Cue[]>([]);
   const [started, setStarted] = useState(false);
-  const [subtitles, setSubtitles] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const { speed, setSpeed, captions: subtitles, setCaptions } = playback;
   const [failed, setFailed] = useState(false);
   const [captionsFailed, setCaptionsFailed] = useState(false);
   const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready');
@@ -58,6 +60,19 @@ export default function Player({
     panel === 'Chapters'
       ? getChapters(video).map(({ start, title }) => ({ time: start, text: title }))
       : cues;
+
+  // Apply preferences before play(), including when a new source starts loading.
+  useLayoutEffect(() => {
+    const media = player.current!;
+    media.defaultPlaybackRate = speed;
+    media.playbackRate = speed;
+  }, [speed]);
+
+  useLayoutEffect(() => {
+    const text = track.current!.track;
+    const show = subtitles ?? text.mode === 'showing';
+    text.mode = show ? 'showing' : 'hidden';
+  }, [subtitles]);
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
@@ -72,9 +87,12 @@ export default function Player({
     const unavailable = () => setCaptionsFailed(true);
     captions.addEventListener('load', read);
     captions.addEventListener('error', unavailable);
-    if (captions.track.mode === 'disabled') captions.track.mode = 'hidden';
     if (captions.readyState === 2) read();
-    const syncCaptions = () => setSubtitles(captions.track.mode === 'showing');
+    const syncCaptions = () => {
+      const showing = captions.track.mode === 'showing';
+      // Loading a hidden transcript is not a choice to disable captions.
+      setCaptions((current) => (current === undefined && !showing ? undefined : showing));
+    };
     syncCaptions();
     media.textTracks.addEventListener('change', syncCaptions);
     function onVisibility() {
@@ -91,7 +109,7 @@ export default function Player({
       media.pause();
       modal.close();
     };
-  }, [play]);
+  }, [play, setCaptions]);
 
   useEffect(() => {
     if (copy !== 'done') return;
@@ -218,11 +236,9 @@ export default function Player({
           </div>
           <div className="playback-controls" role="group" aria-label="Playback settings">
             <button
-              aria-pressed={subtitles}
+              aria-pressed={subtitles ?? false}
               disabled={captionsFailed}
-              onClick={() => {
-                track.current!.track.mode = subtitles ? 'hidden' : 'showing';
-              }}
+              onClick={() => setCaptions(!subtitles)}
             >
               <Captions size={21} aria-hidden="true" />
               Captions
@@ -232,9 +248,7 @@ export default function Player({
               <select
                 aria-label="Playback speed"
                 value={speed}
-                onChange={(e) => {
-                  player.current!.playbackRate = Number(e.target.value);
-                }}
+                onChange={(e) => setSpeed(Number(e.target.value))}
               >
                 {Array.from(new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, speed])).map((rate) => (
                   <option key={rate} value={rate}>
