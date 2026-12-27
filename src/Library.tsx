@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
+  Check,
   ChevronDown,
   Clock3,
   Download,
@@ -27,7 +28,7 @@ import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
 import Player from './Player';
 import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
-import { usePlaybackPreferences } from './playback';
+import { usePlaybackPreferences, useWatchedEpisodes } from './playback';
 import { clock, episodeNumber, featured, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
@@ -322,11 +323,13 @@ type OpenVideo = (video: Episode, link: HTMLAnchorElement) => void;
 
 function PlayLink({
   video,
+  watched,
   open,
   children,
   className,
 }: {
   video: Episode;
+  watched: boolean;
   open: OpenVideo;
   children: ReactNode;
   className: string;
@@ -342,7 +345,7 @@ function PlayLink({
       href={watchURL(video)}
       className={className}
       onClick={handleClick}
-      aria-label={`Watch episode ${episodeNumber(video)}, ${video.title} (${clock(video.duration)})`}
+      aria-label={`Watch episode ${episodeNumber(video)}, ${video.title} (${clock(video.duration)})${watched ? ', Watched' : ''}`}
     >
       {children}
     </a>
@@ -371,20 +374,26 @@ function readBannerPreference() {
 function Feature({
   open,
   compact,
+  watched,
   toggle,
 }: {
   open: OpenVideo;
   compact: boolean;
+  watched: boolean;
   toggle: () => void;
 }) {
   const toggleLabel = compact ? 'Expand banner' : 'Minimise banner';
   return (
     <section className={compact ? 'feature compact' : 'feature'} aria-labelledby="featured-title">
       <div className="feature-copy">
-        <div className="eyebrow">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
-          </svg>
+        <div className={watched ? 'eyebrow watched' : 'eyebrow'} title={watched ? 'Watched' : undefined}>
+          {watched ? (
+            <Check strokeWidth={3.5} aria-hidden="true" />
+          ) : (
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
+            </svg>
+          )}
           {compact ? 'Episode 1' : 'Start here · Episode 1'}
         </div>
         <h1 id="featured-title">
@@ -405,7 +414,7 @@ function Feature({
         </h1>
         {!compact && <p>{featured.description}</p>}
         <div className="feature-actions">
-          <PlayLink className="watch" video={featured} open={open}>
+          <PlayLink className="watch" video={featured} watched={watched} open={open}>
             <Play fill="currentColor" size={21} /> <span>Watch video</span>
           </PlayLink>
           <span>
@@ -433,6 +442,7 @@ function Feature({
 
 export default function Library() {
   const playback = usePlaybackPreferences();
+  const { watched, markWatched } = useWatchedEpisodes();
   const [compact, setCompact] = useState(readBannerPreference);
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
@@ -503,6 +513,11 @@ export default function Library() {
     history.replaceState(history.state, '', watchURL(video));
     setPage({ video, play: true });
   }
+  function finishVideo() {
+    if (!page.video) return;
+    markWatched(page.video.slug);
+    if (page.video === featured) setBannerCompact(true);
+  }
   function closeVideo() {
     if (history.state?.fromLibrary) history.back();
     else {
@@ -557,7 +572,12 @@ export default function Library() {
         </nav>
       </header>
       <main className="wrap">
-        <Feature open={openVideo} compact={compact} toggle={() => setBannerCompact(!compact)} />
+        <Feature
+          open={openVideo}
+          compact={compact}
+          watched={watched.has(featured.slug)}
+          toggle={() => setBannerCompact(!compact)}
+        />
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
           <p>
@@ -642,9 +662,14 @@ export default function Library() {
           <div className="cards">
             {results.map((video) => (
               <article key={video.slug}>
-                <PlayLink className="tile" video={video} open={openVideo}>
+                <PlayLink className="tile" video={video} watched={watched.has(video.slug)} open={openVideo}>
                   <div className="thumbnail" style={{ backgroundColor: video.color }}>
                     <Cover slug={video.slug} />
+                    {watched.has(video.slug) && (
+                      <span className="watched-tick" title="Watched" aria-hidden="true">
+                        <Check size={19} strokeWidth={3.5} />
+                      </span>
+                    )}
                     <span className="play-icon">
                       <Play fill="currentColor" size={20} />
                     </span>
@@ -717,7 +742,7 @@ export default function Library() {
           checklist={fromChecklist ? suggested : undefined}
           playback={playback}
           play={page.play}
-          onEnded={page.video === featured ? () => setBannerCompact(true) : undefined}
+          onEnded={finishVideo}
           close={closeVideo}
           next={playNext}
         />

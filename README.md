@@ -8,6 +8,8 @@ The **Safety checklist** above the [video library](https://garthheff.github.io/c
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
+Videos get a small green tick when playback reaches the end. The browser saves a watched flag for each finished episode so the ticks appear on later visits in that browser. This leaves the safety checklist unchanged.
+
 Finishing episode 1 automatically minimises the **Start here** banner. Use the arrow on the banner to minimise or expand it yourself. The play button works in either view.
 
 Speed and captions carry over between episodes. The browser remembers these settings and the banner size locally for later visits. If storage is blocked, they last until you reload or leave the page.

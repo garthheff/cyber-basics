@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { videos, type Slug } from './videos';
 
 const key = 'cyber-basics.playback';
 
@@ -33,4 +34,43 @@ export function usePlaybackPreferences() {
   }, [speed, captions]);
 
   return { speed, setSpeed, captions, setCaptions };
+}
+
+// Separate entries let two tabs finish different videos without overwriting each other.
+const watchedPrefix = 'cyber-basics.watched.';
+
+function readWatched() {
+  const watched = new Set<Slug>();
+  try {
+    for (const { slug } of videos) {
+      if (localStorage.getItem(watchedPrefix + slug) === 'true') watched.add(slug);
+    }
+  } catch {
+    // No saved ticks are available if the browser blocks storage.
+  }
+  return watched;
+}
+
+export function useWatchedEpisodes() {
+  const [watched, setWatched] = useState(readWatched);
+
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === null || event.key.startsWith(watchedPrefix)) setWatched(readWatched());
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+
+  function markWatched(slug: Slug) {
+    if (watched.has(slug)) return;
+    setWatched((current) => new Set(current).add(slug));
+    try {
+      localStorage.setItem(watchedPrefix + slug, 'true');
+    } catch {
+      // Keep the tick on this page even if the browser won't save it.
+    }
+  }
+
+  return { watched, markWatched };
 }
