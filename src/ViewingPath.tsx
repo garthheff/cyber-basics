@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Check, LayoutGrid, LockKeyhole, Route } from 'lucide-react';
 import type { Slug } from './videos';
 import type { Step } from './pathSteps';
+import { pathKey } from './progress';
 import './viewingPath.css';
 
-const pathKey = 'cyber-basics.one-at-a-time';
 export const librarySections = ['#videos', '#real-stories', '#learn-more', '#australian-creators', '#resources', '#password-managers', '#mfa-apps'];
 
 export function useViewingPath() {
@@ -40,7 +40,7 @@ export function useViewingPath() {
     }
   }
 
-  return { guided, changeView };
+  return { guided, changeView, setGuided };
 }
 
 export function ViewSwitch({ guided, changeView }: { guided: boolean; changeView: (enabled: boolean) => void }) {

@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import {
   ArrowDown,
-  ArrowUp,
   ArrowUpRight,
   BookMarked,
   BookOpen,
@@ -33,8 +32,10 @@ import { FeatureArt } from './FeatureArt';
 import { LearningRow } from './LearningLinks';
 import Player from './Player';
 import { StoryCredit } from './StoryCredit';
+import { Brand, SiteFooter } from './SiteInfo';
 import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
 import { usePlaybackPreferences, useWatchedEpisodes } from './playback';
+import { bannerPrefix, clearSavedProgress, listenForProgressReset } from './progress';
 import { currentStep, type Step } from './pathSteps';
 import { librarySections, PathProgress, useViewingPath, ViewSwitch } from './ViewingPath';
 import { clock, episodeLabel, featured, isLearnMore, linkedVideo, topics, videos, watchURL } from './videos';
@@ -313,9 +314,13 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
             </p>
             <p className="fine">
               Sam and Margaret are fictional. The Real Stories series retells events reported in
-              Australia. Each story links to its original source. All videos offer general guidance.
+              Australia. Each story links to its original source. The narration uses AI-generated voices.
+              All videos offer general guidance.
             </p>
             <p className="fine">
+              <a href="?info#about">About us and corrections</a>
+              <a href="?info#privacy">Privacy and saved progress</a>
+              <a href="?info#terms">Terms of use and educational downloads</a>
               <a href="./third-party-notices.txt" target="_blank" rel="noopener noreferrer">
                 Software and font licences<span className="sr-only"> (opens in a new tab)</span>
               </a>
@@ -398,15 +403,6 @@ function VideoGrid({ items, watched, openVideo }: {
   );
 }
 
-function Brand() {
-  return (
-    <a href="./" className="brand">
-      <img src="./shield.svg" width={40} height={43} alt="" />
-      Cyber Basics
-    </a>
-  );
-}
-
 function readBannerPreference(key: string) {
   try {
     return localStorage.getItem(key) === 'true';
@@ -416,7 +412,7 @@ function readBannerPreference(key: string) {
 }
 
 function Feature({ video, open, step }: { video: Episode; open: OpenVideo; step?: Step }) {
-  const bannerKey = 'cyber-basics.compact-banner.' + video.slug;
+  const bannerKey = bannerPrefix + video.slug;
   const [minimised, setMinimised] = useState(() => readBannerPreference(bannerKey));
   const compact = !step && minimised;
   const toggleLabel = compact ? 'Expand banner' : 'Minimise banner';
@@ -509,8 +505,9 @@ function RecommendationsComplete({ allWatched, onBrowse }: { allWatched: boolean
 
 export default function Library() {
   const playback = usePlaybackPreferences();
-  const { watched, setEpisodeWatched } = useWatchedEpisodes();
-  const { guided, changeView } = useViewingPath();
+  const { watched, setEpisodeWatched, resetWatched } = useWatchedEpisodes();
+  const { guided, changeView, setGuided } = useViewingPath();
+  const [bannerRevision, setBannerRevision] = useState(0);
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
     play: false,
@@ -526,6 +523,26 @@ export default function Library() {
   const fromChecklist = topic === 'checklist';
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
+  const { resetPlayback } = playback;
+  const resetLibrary = useCallback(() => {
+    resetPlayback();
+    resetWatched();
+    setGuided(false);
+    setChecked([]);
+    setChecklistOpen(window.matchMedia('(min-width: 861px)').matches);
+    setTopic('All videos');
+    setQuery('');
+    setSearch(false);
+    setBannerRevision((value) => value + 1);
+  }, [resetPlayback, resetWatched, setGuided]);
+  useEffect(() => listenForProgressReset(resetLibrary), [resetLibrary]);
+
+  function clearProgress() {
+    const cleared = clearSavedProgress();
+    resetLibrary();
+    return cleared;
+  }
+
   const searchRef = useRef<HTMLInputElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<{ link: HTMLAnchorElement; top?: number } | null>(null);
@@ -671,7 +688,7 @@ export default function Library() {
         }} />
         <div id="path" aria-live={guided ? 'polite' : undefined}>
           {nextUnwatched ? (
-            <Feature key={nextUnwatched.slug} video={nextUnwatched} open={openVideo} step={step} />
+            <Feature key={nextUnwatched.slug + bannerRevision} video={nextUnwatched} open={openVideo} step={step} />
           ) : (
             <RecommendationsComplete allWatched={allWatched} onBrowse={browseAfterCompletion} />
           )}
@@ -718,8 +735,8 @@ export default function Library() {
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
           <p>
-            <strong>These videos are a starting point.</strong> They offer general guidance and can’t
-            cover every situation.
+            <strong>These videos are a starting point.</strong>{' '}
+            Our <a href="?info#guidance">general guidance</a> can’t cover every situation.
           </p>
           {!guided && <div className="guidance-links">
             <a href="#resources">
@@ -863,15 +880,7 @@ export default function Library() {
         </section>}
         {!guided && <SupportGuides />}
       </main>
-      <footer>
-        <div className="wrap">
-          <Brand />
-          <p>Everyday online safety, explained.</p>
-          <a href="#top">
-            Back to top <ArrowUp size={18} />
-          </a>
-        </div>
-      </footer>
+      <SiteFooter onClearProgress={clearProgress} />
       {info && <Info name={info} close={() => setInfo(undefined)} />}
       {video && (
         <Player

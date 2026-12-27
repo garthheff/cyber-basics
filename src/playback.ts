@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { playbackKey, watchedPrefix } from './progress';
 import { videos, type Slug } from './videos';
-
-const key = 'cyber-basics.playback';
 
 function readPreferences(): { speed: number; captions?: boolean } {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const saved = JSON.parse(localStorage.getItem(playbackKey) ?? 'null');
     return {
       speed:
         typeof saved?.speed === 'number' && saved.speed >= 0.25 && saved.speed <= 4 ? saved.speed : 1,
@@ -27,18 +26,22 @@ export function usePlaybackPreferences() {
     if (previous.current.speed === speed && previous.current.captions === captions) return;
     previous.current = { speed, captions };
     try {
-      localStorage.setItem(key, JSON.stringify(previous.current));
+      localStorage.setItem(playbackKey, JSON.stringify(previous.current));
     } catch {
       // Storage may be blocked. The current page still remembers both settings.
     }
   }, [speed, captions]);
 
-  return { speed, setSpeed, captions, setCaptions };
+  const resetPlayback = useCallback(() => {
+    // A reset must not immediately save the defaults back into storage.
+    previous.current = { speed: 1, captions: false };
+    setSpeed(1);
+    setCaptions(false);
+  }, []);
+  return { speed, setSpeed, captions, setCaptions, resetPlayback };
 }
 
 // Separate entries let two tabs finish different videos without overwriting each other.
-const watchedPrefix = 'cyber-basics.watched.';
-
 function readWatched() {
   const watched = new Set<Slug>();
   try {
@@ -78,5 +81,6 @@ export function useWatchedEpisodes() {
     }
   }
 
-  return { watched, setEpisodeWatched };
+  const resetWatched = useCallback(() => setWatched(new Set()), []);
+  return { watched, setEpisodeWatched, resetWatched };
 }

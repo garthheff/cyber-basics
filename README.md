@@ -20,7 +20,13 @@ Videos get a small green tick when playback reaches the end. You can also select
 
 The homepage features the first unwatched episode in release order, skipping topics you’ve ticked on the checklist. **Watch next** keeps using those answers while you search or browse by topic. The arrow minimises or expands just that episode’s banner. Once you’ve covered the remaining topics, you can review your checklist. If every video is marked as watched, the banner links back to the library for replays.
 
-Speed and captions carry over between episodes. The browser saves these settings, watched ticks, viewing mode and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page.
+Speed and captions carry over between episodes. The browser saves these settings, watched ticks, viewing mode and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page. Choose **Clear my saved progress** in the footer or on the [Privacy page](https://garthheff.github.io/cyber-basics/?info#privacy) to remove just these settings and reset the current checklist, search and viewing path. The confirmation explains what will change. This leaves browsing history and other sites' data alone.
+
+## Using the videos
+
+Cyber Basics videos are free to show, download and share for non-commercial educational purposes. Commercial use is not permitted. This permission covers material we own. See the [terms of use and educational downloads](https://garthheff.github.io/cyber-basics/?info#terms) for examples and links to each video and its English captions.
+
+The [About us page](https://garthheff.github.io/cyber-basics/?info#about) explains how we use AI-generated narration and adapt published reports. GitHub issues are public. Use them only for non-sensitive corrections and leave out personal information.
 
 The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
 

@@ -772,7 +772,7 @@ footer .brand img {
 footer p {
   color: #55545e;
 }
-footer a:last-child {
+footer .back-top {
   margin-left: auto;
   gap: 8px;
   font-weight: 700;
@@ -1166,7 +1166,7 @@ dialog::backdrop {
   footer .wrap {
     gap: 10px;
   }
-  footer a:last-child {
+  footer .back-top {
     font-size: 14px;
   }
 }
@@ -1287,6 +1287,12 @@ dialog::backdrop {
 .guidance a {
   min-height: 34px;
   justify-self: start;
+}
+.guidance p a {
+  display: inline;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 #resources,
 .app-guides {
