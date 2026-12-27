@@ -179,41 +179,71 @@ export default function Player({
         </button>
       </div>
       <div className="viewer-layout" ref={layout}>
-        <div className="stage">
-          <video
-            ref={player}
-            controls
-            playsInline
-            preload={play ? 'auto' : 'metadata'}
-            poster={base + '.jpg'}
-            aria-label={video.title}
-            onPlaying={() => setStarted(true)}
-            onRateChange={(event) => setSpeed(event.currentTarget.playbackRate)}
-            onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
-            onError={(event) => {
-              // React also reports a skipped MP4 source here, before WebM loads.
-              if (event.target === event.currentTarget) setFailed(true);
-            }}
-          >
-            <source src={base + '.mp4'} type='video/mp4; codecs="avc1.64001f, mp4a.40.2"' />
-            <source
-              src={base + '.webm'}
-              type='video/webm; codecs="vp9, opus"'
-              onError={() => setFailed(true)}
-            />
-            <track ref={track} kind="captions" label="English" srcLang="en" src={base + '.vtt'} />
-          </video>
-          {!started && !failed && (
-            <button className="start-video" onClick={() => jump(0)}>
-              <Play size={22} fill="currentColor" /> Play video
+        <div className="player-column">
+          <div className="stage">
+            <video
+              ref={player}
+              controls
+              playsInline
+              preload={play ? 'auto' : 'metadata'}
+              poster={base + '.jpg'}
+              aria-label={video.title}
+              onPlaying={() => setStarted(true)}
+              onRateChange={(event) => setSpeed(event.currentTarget.playbackRate)}
+              onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
+              onError={(event) => {
+                // React also reports a skipped MP4 source here, before WebM loads.
+                if (event.target === event.currentTarget) setFailed(true);
+              }}
+            >
+              <source src={base + '.mp4'} type='video/mp4; codecs="avc1.64001f, mp4a.40.2"' />
+              <source
+                src={base + '.webm'}
+                type='video/webm; codecs="vp9, opus"'
+                onError={() => setFailed(true)}
+              />
+              <track ref={track} kind="captions" label="English" srcLang="en" src={base + '.vtt'} />
+            </video>
+            {!started && !failed && (
+              <button className="start-video" onClick={() => jump(0)}>
+                <Play size={22} fill="currentColor" /> Play video
+              </button>
+            )}
+            {failed && (
+              <div className="failed">
+                This browser couldn’t play the video. <a href={base + '.mp4'}>Open the MP4</a> or read
+                the transcript.
+              </div>
+            )}
+          </div>
+          <div className="playback-controls" role="group" aria-label="Playback settings">
+            <button
+              aria-pressed={subtitles}
+              disabled={captionsFailed}
+              onClick={() => {
+                track.current!.track.mode = subtitles ? 'hidden' : 'showing';
+              }}
+            >
+              <Captions size={21} aria-hidden="true" />
+              Captions
             </button>
-          )}
-          {failed && (
-            <div className="failed">
-              This browser couldn’t play the video. <a href={base + '.mp4'}>Open the MP4</a> or read
-              the transcript.
-            </div>
-          )}
+            <label>
+              Speed
+              <select
+                aria-label="Playback speed"
+                value={speed}
+                onChange={(e) => {
+                  player.current!.playbackRate = Number(e.target.value);
+                }}
+              >
+                {Array.from(new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, speed])).map((rate) => (
+                  <option key={rate} value={rate}>
+                    {rate}×
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
         </div>
         <div id="video-details" className="viewer-details" hidden={!detailsOpen}>
           <div className="video-meta">
@@ -234,38 +264,10 @@ export default function Player({
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           )}
-          <div className="tools">
-            <button
-              aria-pressed={subtitles}
-              disabled={captionsFailed}
-              onClick={() => {
-                track.current!.track.mode = subtitles ? 'hidden' : 'showing';
-              }}
-            >
-              <Captions size={21} />
-              Captions
-            </button>
-            <label>
-              Speed
-              <select
-                aria-label="Playback speed"
-                value={speed}
-                onChange={(e) => {
-                  player.current!.playbackRate = Number(e.target.value);
-                }}
-              >
-                {Array.from(new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, speed])).map((rate) => (
-                  <option key={rate} value={rate}>
-                    {rate}×
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button className="share" onClick={copyLink}>
-              {copy === 'done' ? <Check size={18} /> : <Link2 size={18} />}
-              <span aria-live="polite">{copy === 'done' ? 'Copied' : 'Copy link'}</span>
-            </button>
-          </div>
+          <button className="share" onClick={copyLink}>
+            {copy === 'done' ? <Check size={18} /> : <Link2 size={18} />}
+            <span aria-live="polite">{copy === 'done' ? 'Copied' : 'Copy link'}</span>
+          </button>
           {copy === 'manual' && (
             <input
               aria-label="Video link"

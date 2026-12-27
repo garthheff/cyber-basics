@@ -1,6 +1,7 @@
 .viewer {
   --toolbar-height: 70px;
-  --video-height: min(calc(94dvh - var(--toolbar-height) - 4px), 850px, 95vw);
+  --settings-height: 52px;
+  --video-height: min(calc(94dvh - var(--toolbar-height) - var(--settings-height) - 4px), 850px, 95vw);
   --video-width: max(300px, calc(var(--video-height) * 9 / 16));
   width: calc(var(--video-width) + 4px);
   max-width: 94vw;
@@ -71,12 +72,18 @@
 .viewer-layout {
   display: grid;
   grid-template-columns: var(--video-width) minmax(0, 1fr);
-  height: var(--video-height);
+  height: calc(var(--video-height) + var(--settings-height));
+}
+.player-column {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--settings-height);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  background: #14131d;
 }
 .stage {
   position: relative;
-  background: #14131d;
-  height: 100%;
   min-height: 0;
 }
 .stage video {
@@ -131,7 +138,7 @@ video::cue {
 }
 .start-video {
   position: absolute;
-  bottom: 14%;
+  bottom: max(14%, 76px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -146,47 +153,54 @@ video::cue {
   font-size: 18px;
   box-shadow: 0 3px var(--ink);
 }
-.tools,
-.tools button,
-.tools label {
+.playback-controls,
+.playback-controls button,
+.playback-controls label,
+.share {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.tools {
-  gap: 6px 14px;
-  flex-wrap: wrap;
-  margin: 16px 0 12px;
+.playback-controls {
+  justify-content: space-between;
+  padding: 0 14px 2px 8px;
+  color: var(--paper);
+  color-scheme: dark;
   font-size: 15px;
+  font-weight: 650;
+  border-top: 1px solid #ffffff26;
 }
-.tools button,
-.tools label {
-  min-height: 40px;
+.playback-controls button {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 9px;
 }
-.tools button:not(.share),
-.tools select {
-  padding: 7px 10px;
-  border: 1px solid #b5aebc;
-  border-radius: 10px;
-  background: transparent;
+.playback-controls button[aria-pressed='true'] {
+  color: #ffdc60;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.tools button[aria-pressed='true'] {
-  background: var(--ink);
-  color: white;
-}
-.tools select {
-  color: var(--ink);
+.playback-controls select {
+  color: inherit;
+  background: #302e3c;
+  border: 1px solid #807c90;
+  border-radius: 9px;
   font: inherit;
-  font-weight: 700;
-  padding: 5px;
+  font-variant-numeric: tabular-nums;
+  padding-inline: 7px;
   min-height: 40px;
   cursor: pointer;
 }
-.tools label {
-  font-weight: 650;
+.playback-controls :focus-visible {
+  outline: 3px solid var(--lavender);
+  outline-offset: 1px;
 }
 .share {
   color: var(--purple);
+  align-self: flex-start;
+  font-size: 15px;
+  min-height: 44px;
+  margin-top: 8px;
 }
 
 .manual-link {
@@ -260,9 +274,6 @@ video::cue {
   .viewer-details {
     padding-top: clamp(48px, 30dvh - 175px, 120px);
   }
-  .viewer-details .tools {
-    margin: 20px 0;
-  }
   .modes + .next-video {
     padding-top: 28px;
   }
@@ -320,9 +331,6 @@ video::cue {
     margin: 20px 0 6px;
     font-size: 24px;
   }
-  .tools {
-    margin: 8px 0;
-  }
   .cue-list {
     overflow: visible;
   }
@@ -330,7 +338,7 @@ video::cue {
 @media (max-width: 730px) and (orientation: portrait), (max-width: 530px) {
   .viewer,
   .viewer.expanded {
-    --video-height: min(calc(100dvh - var(--toolbar-height)), 177.78vw);
+    --video-height: min(calc(100dvh - var(--toolbar-height) - var(--settings-height)), 177.78vw);
     border: 0;
     border-radius: 0;
     width: 100vw;
@@ -344,8 +352,8 @@ video::cue {
     height: calc(100dvh - var(--toolbar-height));
     overflow-y: auto;
   }
-  .expanded .stage {
-    height: min(48dvh, 177.78vw);
+  .expanded .player-column {
+    height: calc(min(48dvh, 177.78vw) + var(--settings-height));
   }
   .viewer-details {
     padding: 20px 20px 25px;
@@ -365,28 +373,9 @@ video::cue {
   .viewer-details h2 {
     margin: 19px 0 8px;
   }
-  .viewer-details .tools {
-    margin: 10px 0;
-  }
-}
-@media (max-width: 1100px) {
-  .tools {
-    font-size: 14px;
-    gap: 4px 9px;
-  }
 }
 @media (max-width: 400px) {
   .viewer-details {
     padding-inline: 15px;
-  }
-  .tools {
-    gap: 6px 10px;
-  }
-  .tools label {
-    font-size: 0;
-    gap: 0;
-  }
-  .tools select {
-    font-size: 15px;
   }
 }

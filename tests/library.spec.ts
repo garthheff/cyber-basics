@@ -189,6 +189,27 @@ for (const episode of videos) {
   );
 }
 
+test('speed and captions work below the video without opening details', async ({ page }) => {
+  await page.goto('./?watch=mfa');
+  const dialog = page.getByRole('dialog');
+  const video = dialog.locator('video');
+  const settings = dialog.getByRole('group', { name: 'Playback settings' });
+  const speed = settings.getByRole('combobox', { name: 'Playback speed' });
+  const captions = settings.getByRole('button', { name: 'Captions' });
+  await expectDetailsClosed(dialog);
+  await expect(speed).toHaveValue('1');
+  for (const rate of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]) {
+    await speed.selectOption(String(rate));
+    await expect(video).toHaveJSProperty('playbackRate', rate);
+  }
+  await video.evaluate((el: HTMLVideoElement) => { el.playbackRate = 0.75; });
+  await expect(speed).toHaveValue('0.75');
+  await captions.click();
+  await expect(captions).toHaveAttribute('aria-pressed', 'true');
+  await expect(video).toHaveJSProperty('paused', true);
+  await expectDetailsClosed(dialog);
+});
+
 test('showing and hiding details preserves playback, position, captions and speed', async ({
   page,
 }) => {
@@ -387,7 +408,15 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
     ).toBeLessThanOrEqual(1);
     const dialog = page.getByRole('dialog');
     await expectCentredVideo(dialog);
+    const speed = dialog.getByRole('combobox', { name: 'Playback speed' });
+    await expect(speed).toBeInViewport({ ratio: 1 });
+    const box = (await speed.boundingBox())!;
+    const gap = box.y - bounds!.y - bounds!.height;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(16);
+    expect(box.x).toBeGreaterThan(bounds!.x + bounds!.width / 2);
     await openDetails(dialog);
+    await expect(speed).toBeInViewport({ ratio: 1 });
     expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await expectPanel(dialog);
     await dialog.getByRole('button', { name: 'Chapters' }).click();
