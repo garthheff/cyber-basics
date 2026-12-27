@@ -22,6 +22,7 @@ async function finishEpisode(page: Page) {
     await media.play();
   });
   await expect(video).toHaveJSProperty('ended', true);
+  await expect(page.getByRole('button', { name: 'Mark watched' })).toHaveAttribute('aria-pressed', 'true');
 }
 
 async function closePlayer(page: Page) {
@@ -118,6 +119,52 @@ test('early exits keep episode one and recommendations skip episodes finished ou
   await expect(page.locator('article a[href="?watch=password-safety"] .watched-tick')).toBeVisible();
 });
 
+test('Watch next follows checklist ticks even while searching or browsing a topic', async ({ page }) => {
+  await page.goto('./');
+  const passwords = page.getByRole('checkbox', { name: /each password unique/ });
+  const mfa = page.getByRole('checkbox', { name: /MFA/ });
+  await passwords.check();
+  await expectFullBanner(page, 2);
+  await mfa.check();
+  await expectFullBanner(page, 3);
+  await page.getByRole('button', { name: 'Passwords', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Apply checklist' })).toBeVisible();
+  await expectFullBanner(page, 3);
+  await page.getByRole('button', { name: 'Search videos' }).click();
+  await page.getByRole('searchbox').fill('MFA');
+  await expectFullBanner(page, 3);
+  await mfa.uncheck();
+  await expectFullBanner(page, 2);
+  await passwords.uncheck();
+  await expectFullBanner(page, 1);
+  await expect(page.locator('article .watched-tick')).toHaveCount(0);
+});
+
+test('finishing the checklist is distinct from watching the whole series', async ({ page }) => {
+  await page.goto('./');
+  const boxes = page.getByRole('checkbox');
+  await expect(boxes.first()).toBeVisible();
+  for (const box of (await boxes.all()).slice(1)) await box.check();
+  await expectFullBanner(page, 1);
+  await page.locator('.feature .watch').click();
+  await finishEpisode(page);
+  await closePlayer(page);
+  const banner = page.locator('.feature');
+  const done = banner.getByRole('heading', { name: 'You’re up to date with your checklist' });
+  await expect(done).toBeVisible();
+  await expect(banner.getByRole('link', { name: 'Review checklist' })).toHaveAttribute('href', '#videos');
+  await boxes.first().check();
+  await expect(done).toBeVisible();
+  const toggle = page.getByRole('button', { name: 'Safety checklist' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await banner.getByRole('link', { name: 'Review checklist' }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: 'Clear ticks' }).click();
+  await expectFullBanner(page, 2);
+  await expect(page.locator('article .watched-tick')).toHaveCount(1);
+});
+
 test('the last unwatched episode leads to a completion message even after reload', async ({ page }) => {
   await page.goto('./');
   await page.evaluate((slugs) => {
@@ -134,6 +181,8 @@ test('the last unwatched episode leads to a completion message even after reload
   await expect(completion).toBeVisible();
   await expect(page.locator('.feature a[href="?watch=password-safety"]')).toHaveCount(0);
   await expect(page.locator('article .watched-tick')).toHaveCount(videos.length);
+  await page.getByRole('checkbox', { name: /MFA/ }).check();
+  await expect(completion).toBeVisible();
 });
 
 test('the recommendation advances for this visit when browser storage is blocked', async ({ page }) => {

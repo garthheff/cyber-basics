@@ -25,7 +25,8 @@ export default function Player({
   checklist,
   playback,
   play,
-  onEnded,
+  watched,
+  onWatchedChange,
   close,
   next,
 }: {
@@ -33,7 +34,8 @@ export default function Player({
   checklist?: Episode[];
   playback: ReturnType<typeof usePlaybackPreferences>;
   play: boolean;
-  onEnded?: () => void;
+  watched: boolean;
+  onWatchedChange: (watched: boolean) => void;
   close: () => void;
   next: (video: Episode) => void;
 }) {
@@ -218,7 +220,7 @@ export default function Player({
               poster={base + '.jpg'}
               aria-label={video.title}
               onPlaying={() => setStarted(true)}
-              onEnded={onEnded}
+              onEnded={() => onWatchedChange(true)}
               onRateChange={(event) => setSpeed(event.currentTarget.playbackRate)}
               onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
               onError={(event) => {
@@ -255,8 +257,20 @@ export default function Player({
               <Captions size={21} aria-hidden="true" />
               Captions
             </button>
+            <button
+              className="mark-watched"
+              aria-label="Mark watched"
+              aria-pressed={watched}
+              title={watched ? 'Mark as unwatched' : 'Mark as watched'}
+              onClick={() => onWatchedChange(!watched)}
+            >
+              <span className="watched-circle" aria-hidden="true">
+                {watched && <Check size={14} strokeWidth={3.5} />}
+              </span>
+              {watched ? 'Watched' : 'Mark watched'}
+            </button>
             <label>
-              Speed
+              <span>Speed</span>
               <select
                 aria-label="Playback speed"
                 value={speed}

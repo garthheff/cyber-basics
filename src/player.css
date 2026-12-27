@@ -75,6 +75,7 @@
   height: calc(var(--video-height) + var(--settings-height));
 }
 .player-column {
+  container-type: inline-size;
   display: grid;
   grid-template-rows: minmax(0, 1fr) var(--settings-height);
   min-width: 0;
@@ -163,7 +164,8 @@ video::cue {
 }
 .playback-controls {
   justify-content: space-between;
-  padding: 0 14px 2px 8px;
+  padding: 0 12px 2px 6px;
+  white-space: nowrap;
   color: var(--paper);
   color-scheme: dark;
   font-size: 15px;
@@ -172,13 +174,33 @@ video::cue {
 }
 .playback-controls button {
   min-height: 44px;
-  padding: 0 8px;
+  padding: 0 6px;
   border-radius: 9px;
 }
 .playback-controls button[aria-pressed='true'] {
   color: #ffdc60;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.watched-circle {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.playback-controls .mark-watched[aria-pressed='true'] {
+  color: #91ecc0;
+  text-decoration: none;
+}
+.mark-watched[aria-pressed='true'] .watched-circle {
+  color: var(--ink);
+  border-color: #91ecc0;
+  background: #91ecc0;
+}
+.playback-controls button:hover {
+  background: #302e3c;
 }
 .playback-controls select {
   color: inherit;
@@ -194,6 +216,30 @@ video::cue {
 .playback-controls :focus-visible {
   outline: 3px solid var(--lavender);
   outline-offset: 1px;
+}
+@container (max-width: 415px) {
+  .playback-controls {
+    font-size: 14px;
+    padding-inline: 4px 9px;
+    gap: 4px;
+  }
+  .playback-controls button {
+    padding-inline: 4px;
+    gap: 4px;
+  }
+  .playback-controls select {
+    padding-inline: 4px;
+  }
+}
+@container (max-width: 379px) {
+  .playback-controls button > svg {
+    display: none;
+  }
+}
+@container (max-width: 349px) {
+  .playback-controls label > span {
+    display: none;
+  }
 }
 .share {
   color: var(--purple);

@@ -62,15 +62,21 @@ export function useWatchedEpisodes() {
     return () => window.removeEventListener('storage', sync);
   }, []);
 
-  function markWatched(slug: Slug) {
-    if (watched.has(slug)) return;
-    setWatched((current) => new Set(current).add(slug));
+  function setEpisodeWatched(slug: Slug, value: boolean) {
+    if (watched.has(slug) === value) return;
+    setWatched((current) => {
+      const updated = new Set(current);
+      if (value) updated.add(slug);
+      else updated.delete(slug);
+      return updated;
+    });
     try {
-      localStorage.setItem(watchedPrefix + slug, 'true');
+      if (value) localStorage.setItem(watchedPrefix + slug, 'true');
+      else localStorage.removeItem(watchedPrefix + slug);
     } catch {
-      // Keep the tick on this page even if the browser won't save it.
+      // Keep the change on this page even if the browser won't save it.
     }
   }
 
-  return { watched, markWatched };
+  return { watched, setEpisodeWatched };
 }

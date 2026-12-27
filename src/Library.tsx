@@ -442,20 +442,23 @@ function Feature({ video, open }: { video: Episode; open: OpenVideo }) {
   );
 }
 
-function SeriesComplete() {
+function RecommendationsComplete({ allWatched, onBrowse }: { allWatched: boolean; onBrowse: () => void }) {
   return (
     <section className="feature series-complete" aria-labelledby="featured-title">
       <span className="series-check"><Check size={24} strokeWidth={3} aria-hidden="true" /></span>
-      <h1 id="featured-title">You’ve watched all {videos.length} videos</h1>
-      <a className="watch" href="#videos">Browse videos <ArrowDown size={18} /></a>
+      <h1 id="featured-title">
+        {allWatched ? `You’ve watched all ${videos.length} videos` : 'You’re up to date with your checklist'}
+      </h1>
+      <a className="watch" href="#videos" onClick={onBrowse}>
+        {allWatched ? 'Browse videos' : 'Review checklist'} <ArrowDown size={18} />
+      </a>
     </section>
   );
 }
 
 export default function Library() {
   const playback = usePlaybackPreferences();
-  const { watched, markWatched } = useWatchedEpisodes();
-  const nextUnwatched = videos.find(({ slug }) => !watched.has(slug));
+  const { watched, setEpisodeWatched } = useWatchedEpisodes();
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
     play: false,
@@ -463,7 +466,10 @@ export default function Library() {
   const [info, setInfo] = useState<'help' | 'about'>();
   const [topic, setTopic] = useState<Topic | 'checklist'>('All videos');
   const [checked, setChecked] = useState<string[]>([]);
+  const [checklistOpen, setChecklistOpen] = useState(() => window.matchMedia('(min-width: 861px)').matches);
   const suggested = checklistSuggestions(checked);
+  const nextUnwatched = suggested.find(({ slug }) => !watched.has(slug));
+  const allWatched = watched.size === videos.length;
   const fromChecklist = topic === 'checklist';
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
@@ -527,10 +533,6 @@ export default function Library() {
     history.replaceState(history.state, '', watchURL(video));
     setPage({ video, play: true });
   }
-  function finishVideo() {
-    if (!page.video) return;
-    markWatched(page.video.slug);
-  }
   function closeVideo() {
     if (history.state?.fromLibrary) history.back();
     else {
@@ -552,6 +554,16 @@ export default function Library() {
     setSearch(false);
     setQuery('');
   }
+  function browseAfterCompletion() {
+    if (!allWatched) {
+      setChecklistOpen(true);
+      return;
+    }
+    setTopic('All videos');
+    setSearch(false);
+    setQuery('');
+  }
+  const { video } = page;
   return (
     <>
       <a className="skip" href="#videos">
@@ -576,7 +588,7 @@ export default function Library() {
         {nextUnwatched ? (
           <Feature key={nextUnwatched.slug} video={nextUnwatched} open={openVideo} />
         ) : (
-          <SeriesComplete />
+          <RecommendationsComplete allWatched={allWatched} onBrowse={browseAfterCompletion} />
         )}
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
@@ -651,6 +663,8 @@ export default function Library() {
             </div>
           )}
           <SafetyChecklist
+            expanded={checklistOpen}
+            setExpanded={setChecklistOpen}
             checked={checked}
             count={suggested.length}
             active={fromChecklist}
@@ -735,14 +749,15 @@ export default function Library() {
         </div>
       </footer>
       {info && <Info name={info} close={() => setInfo(undefined)} />}
-      {page.video && (
+      {video && (
         <Player
-          key={page.video.slug}
-          video={page.video}
+          key={video.slug}
+          video={video}
           checklist={fromChecklist ? suggested : undefined}
           playback={playback}
           play={page.play}
-          onEnded={finishVideo}
+          watched={watched.has(video.slug)}
+          onWatchedChange={(value) => setEpisodeWatched(video.slug, value)}
           close={closeVideo}
           next={playNext}
         />

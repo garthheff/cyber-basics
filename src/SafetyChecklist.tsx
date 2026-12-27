@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { ArrowDown, ChevronDown, ClipboardCheck } from 'lucide-react';
 import { episodeNumber, videos } from './videos';
 import type { Slug } from './videos';
@@ -64,17 +64,20 @@ function episodeLabel(episodes: Slug[]) {
 }
 
 export default function SafetyChecklist({
+  expanded,
+  setExpanded,
   checked,
   count,
   active,
   onChange,
 }: {
+  expanded: boolean;
+  setExpanded: (expanded: boolean) => void;
   checked: string[];
   count: number;
   active: boolean;
   onChange: (checked: string[]) => void;
 }) {
-  const [expanded, setExpanded] = useState(() => window.matchMedia('(min-width: 861px)').matches);
   const toggle = useRef<HTMLButtonElement>(null);
   const paused = checked.length > 0 && !active;
   const videoCount = count === 1 ? '1 video' : `${count} videos`;
@@ -96,7 +99,7 @@ export default function SafetyChecklist({
             <ChevronDown className="checklist-chevron" size={20} aria-hidden="true" />
           </button>
         </h3>
-        <p id="checklist-hint">Tick a question to hide its videos. Untick to bring them back.</p>
+        <p id="checklist-hint">Tick to skip a topic in the library and Watch next. Untick to bring it back.</p>
         <div className="checklist-actions">
           {paused ? (
             <button onClick={() => onChange(checked)}>Apply checklist</button>

@@ -8,9 +8,9 @@ The **Safety checklist** above the [video library](https://garthheff.github.io/c
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
-Videos get a small green tick when playback reaches the end. The browser saves a watched flag for each finished episode so the ticks appear on later visits in that browser. This leaves the safety checklist unchanged.
+Videos get a small green tick when playback reaches the end. You can also select **Mark watched** between **Captions** and **Speed** at any time. Select **Watched** to undo the tick. The browser remembers watched videos on later visits. Marking a video leaves the safety checklist unchanged.
 
-The homepage features the first unwatched episode in release order. After the opening password video, **Watch next** shows a full-size banner with the suggested episode’s artwork. The arrow minimises or expands just that episode’s banner. Once you’ve watched every episode, the banner links back to the library for replays.
+The homepage features the first unwatched episode in release order, skipping topics you’ve ticked on the checklist. **Watch next** keeps using those answers while you search or browse by topic. The arrow minimises or expands just that episode’s banner. Once you’ve covered the remaining topics, you can review your checklist. If every video is marked as watched, the banner links back to the library for replays.
 
 Speed and captions carry over between episodes. The browser saves these settings, watched ticks and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page.
 

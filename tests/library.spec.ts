@@ -210,6 +210,58 @@ test('speed and captions work below the video without opening details', async ({
   await expectDetailsClosed(dialog);
 });
 
+test('Mark watched updates only this episode and can be undone across tabs and visits', async ({ page, context }) => {
+  await page.goto('./');
+  const banner = page.locator('.feature .watch');
+  const card = page.locator('article a[href="?watch=password-safety"]');
+  const other = await context.newPage();
+  await other.goto('./?watch=password-safety');
+  const mark = other.getByRole('button', { name: 'Mark watched' });
+  await expect(mark).toHaveAttribute('aria-pressed', 'false');
+  await mark.focus();
+  await other.keyboard.press('Space');
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await expect(mark).toHaveText('Watched');
+  await expect(other.locator('video')).toHaveJSProperty('paused', true);
+  await expect(card.locator('.watched-tick')).toBeVisible();
+  await expect(banner).toHaveAttribute('href', '?watch=mfa');
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(0);
+
+  await other.getByRole('link', { name: /^Recommended viewing/ }).click();
+  await expect(mark).toHaveAttribute('aria-pressed', 'false');
+  await other.goto('./?watch=password-safety');
+  await expect(mark).toHaveAttribute('aria-pressed', 'true');
+  await mark.click();
+  await expect(mark).toHaveAttribute('aria-pressed', 'false');
+  await expect(card.locator('.watched-tick')).toHaveCount(0);
+  await expect(banner).toHaveAttribute('href', '?watch=password-safety');
+  await other.close();
+  await page.reload();
+  await expect(banner).toHaveAttribute('href', '?watch=password-safety');
+  await expect(page.locator('article .watched-tick')).toHaveCount(0);
+});
+
+test('manually marking a recommendation follows the checklist without interrupting playback', async ({ page }) => {
+  await page.goto('./');
+  const passwords = page.getByRole('checkbox', { name: /each password unique/ });
+  await passwords.check();
+  const banner = page.locator('.feature .watch');
+  await banner.click();
+  await expect(page).toHaveURL('./?watch=mfa');
+  const video = page.locator('video');
+  await expect(video).toHaveJSProperty('paused', false);
+  await page.getByRole('button', { name: 'Mark watched' }).click();
+  await expect(video).toHaveJSProperty('paused', false);
+  await page.getByRole('button', { name: 'Close video' }).click();
+  await expect(banner).toHaveAttribute('href', '?watch=browser-safety');
+  await expect(banner).toBeFocused();
+  await expect(passwords).toBeChecked();
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
+  await expect(page.locator('article a[href="?watch=mfa"] .watched-tick')).toBeVisible();
+  await passwords.uncheck();
+  await expect(banner).toHaveAttribute('href', '?watch=password-safety');
+});
+
 test('speed and captions follow recommendations, library selections and reloads', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   const video = dialog.locator('video');
@@ -475,9 +527,17 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
     ).toBeLessThanOrEqual(1);
     const dialog = page.getByRole('dialog');
     await expectCentredVideo(dialog);
+    const captions = dialog.getByRole('button', { name: 'Captions' });
+    const watched = dialog.getByRole('button', { name: 'Mark watched' });
+    await expect(watched).toBeInViewport({ ratio: 1 });
     const speed = dialog.getByRole('combobox', { name: 'Playback speed' });
     await expect(speed).toBeInViewport({ ratio: 1 });
     const box = (await speed.boundingBox())!;
+    const left = (await captions.boundingBox())!;
+    const middle = (await watched.boundingBox())!;
+    expect(left.x + left.width).toBeLessThanOrEqual(middle.x);
+    expect(middle.x + middle.width).toBeLessThanOrEqual(box.x);
+    expect(middle.y).toBe(left.y);
     const gap = box.y - bounds!.y - bounds!.height;
     expect(gap).toBeGreaterThanOrEqual(0);
     expect(gap).toBeLessThan(16);
