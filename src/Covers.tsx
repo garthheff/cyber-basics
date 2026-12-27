@@ -1,4 +1,5 @@
 import { Star } from './FeatureArt';
+import { moreIllustrations } from './MoreCovers';
 import type { Slug } from './videos';
 
 const ink = '#181621',
@@ -556,6 +557,7 @@ function RomanceCall() {
 }
 
 const illustrations = {
+  ...moreIllustrations,
   'password-safety': <Lock />,
   phishing: <Mail />,
   caller: <Phone />,

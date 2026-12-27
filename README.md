@@ -2,7 +2,9 @@
 
 [Watch Cyber Basics](https://garthheff.github.io/cyber-basics/) for short, narrated stories that explain why everyday online safety advice matters and how to put it into practice.
 
-The original lessons follow Sam and Margaret, fictional characters who encounter everyday online safety problems. The separately numbered [Real Stories](https://garthheff.github.io/cyber-basics/#real-stories) series retells Australian incidents reported by the ABC, Scamwatch and South Australia Police. Each story links to its original source on the card and in the player. Both series follow release order and offer general guidance.
+The original lessons follow Sam and Margaret, fictional characters who encounter everyday online safety problems. The separately numbered [Real Stories](https://garthheff.github.io/cyber-basics/#real-stories) series retells Australian incidents reported by the ABC, Scamwatch, police and consumer protection agencies. Each story links to its original source on the card and in the player. Both series follow release order and offer general guidance.
+
+[Learn more and get more involved](https://garthheff.github.io/cyber-basics/#learn-more) introduces Darknet Diaries, Scammer Payback, John Hammond and Be Connected. Choose a podcast, watch a video or find a free online presentation for older Australians. The links alongside the episode take you directly to the providers.
 
 Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
 
@@ -32,6 +34,8 @@ npm run dev
 For a production build, run `npm run build`. The resulting `dist/` folder can be served at the domain root or under a repository name. Alternatively, use `docker compose up -d --build lessons` to build the site and serve it at [localhost](http://127.0.0.1:8081/).
 
 ## Add or update a video
+
+Mei, Lachie and Bonnie are the approved Australian narrators for Cyber Basics and Real Stories. They can take turns within a video at natural scene changes. Keep each passage in one voice. For a correction, rerecord the complete sentence or passage with that narrator and keep names intact. The local audition clips and Sound voice references are in `Sound Auditions/Australian Narrators/`.
 
 Use a short slug with lowercase letters, digits and hyphens. Keep the full-resolution master and the raw narration outside this repository. The following commands expect a narrated MP4 and its matching English SRT in the same source folder. They require Python 3, FFmpeg and ffprobe.
 

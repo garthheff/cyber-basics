@@ -71,7 +71,7 @@ test('home shows the full library and makes no media or off-site requests', asyn
 
 test('videos stay in creation order across topic filters', async ({ page }) => {
   await page.goto('./');
-  const creationOrder = [
+  const lessonOrder = [
     'password-safety',
     'mfa',
     'browser-safety',
@@ -85,6 +85,16 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'scam-help',
     'breach-response',
     'social-safety',
+    'wallet-payments',
+    'website-check',
+    'scams-australia',
+    'bank-callback',
+    'family-message',
+    'mygov-warning',
+    'payid-upgrade',
+    'unexpected-deposit',
+  ];
+  const storyOrder = [
     'boat-invoice',
     'footy-tickets',
     'sim-swap',
@@ -92,7 +102,33 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'louise-facebook',
     'adelaide-atm',
     'maggie-romance',
+    'real-booking',
+    'real-broome',
+    'real-footscray',
+    'real-concert',
+    'real-caravan',
+    'real-payday',
+    'real-vote',
+    'real-rental',
+    'real-recovery',
+    'real-julian',
+    'real-rewards',
+    'real-sylvie',
+    'real-tipsy',
+    'real-flood',
+    'real-family',
+    'real-appeal',
+    'real-canberra',
   ];
+  const creationOrder = [...lessonOrder, ...storyOrder, 'learn-more'];
+  const passwords = ['password-safety', 'mfa', 'password-vaults'];
+  const privacy = [
+    'browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'social-safety',
+    'wallet-payments', 'sim-swap', 'louise-facebook', 'real-broome', 'real-footscray', 'real-vote',
+  ];
+  const scams = [...lessonOrder, ...storyOrder].filter(
+    (slug) => !passwords.includes(slug) && !privacy.includes(slug),
+  );
   const order = () =>
     page
       .locator('article a.tile')
@@ -101,10 +137,11 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
       );
   await expect.poll(order).toEqual(creationOrder);
   for (const [name, expected] of [
-    ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
-    ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help', 'boat-invoice', 'footy-tickets', 'mattress-sale', 'adelaide-atm', 'maggie-romance']],
-    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'social-safety', 'sim-swap', 'louise-facebook']],
-    ['Real Stories', creationOrder.slice(13)],
+    ['Passwords', passwords],
+    ['Scams', scams],
+    ['Privacy & security', privacy],
+    ['Real Stories', storyOrder],
+    ['Learn more', ['learn-more']],
     ['All videos', creationOrder],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -117,8 +154,8 @@ test('topic and search work together, including clearing a search with no result
 }) => {
   await page.goto('./');
   for (const [name, n] of [
-    ['Scams', 10],
-    ['Privacy & security', 7],
+    ['Scams', 31],
+    ['Privacy & security', 11],
     ['Passwords', 3],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -134,10 +171,13 @@ test('topic and search work together, including clearing a search with no result
   await page.getByRole('button', { name: 'Show all videos' }).click();
   await expect(page.getByRole('article')).toHaveCount(videos.length);
   await field.fill('margaret');
-  await expect(page.locator('article a.tile')).toHaveCount(3);
-  await expect(page.locator('article a.tile').first()).toHaveAttribute('href', '?watch=help');
-  await expect(page.locator('article a.tile').nth(1)).toHaveAttribute('href', '?watch=scam-help');
-  await expect(page.locator('article a.tile').last()).toHaveAttribute('href', '?watch=breach-response');
+  const margaret = [
+    'help', 'scam-help', 'breach-response', 'scams-australia',
+    'bank-callback', 'family-message', 'unexpected-deposit',
+  ];
+  await expect.poll(() => page.locator('article a.tile').evaluateAll(
+    (links) => links.map((link) => link.getAttribute('href')),
+  )).toEqual(margaret.map((slug) => '?watch=' + slug));
   await field.press('Escape');
   await expect(page.getByRole('article')).toHaveCount(videos.length);
 });
@@ -406,6 +446,7 @@ test('chapters and transcript can each be closed and only one can be open', asyn
 test('A recommendation is available with details hidden and resets the menu on every episode', async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   await page.goto('./?watch=password-safety');
   const dialog = page.getByRole('dialog');
   const next = dialog.getByRole('link', { name: /^Recommended viewing/ });
@@ -442,6 +483,15 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['breach-response', 'scam-help'],
     ['social-safety', 'phishing'],
     ['how-ai-works', 'ai'],
+    ['wallet-payments', 'website-check'],
+    ['website-check', 'social-safety'],
+    ['scams-australia', 'scam-help'],
+    ['bank-callback', 'caller'],
+    ['family-message', 'bank-callback'],
+    ['mygov-warning', 'real-footscray'],
+    ['payid-upgrade', 'unexpected-deposit'],
+    ['unexpected-deposit', 'bank-callback'],
+    ['learn-more', 'scams-australia'],
   ];
   for (const [current, target] of recommendations) {
     await page.goto('./?watch=' + current);

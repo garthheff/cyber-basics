@@ -15,7 +15,7 @@ import {
 import { Cover } from './Covers';
 import type { usePlaybackPreferences } from './playback';
 import { StoryCredit } from './StoryCredit';
-import { clock, episodeLabel, getChapters, recommendedVideo, seriesFor, watchURL } from './videos';
+import { clock, episodeLabel, getChapters, isLearnMore, recommendedVideo, seriesFor, watchURL } from './videos';
 import type { Episode } from './videos';
 import './player.css';
 
@@ -52,8 +52,9 @@ export default function Player({
   const following = position < 0 ? recommendedVideo(video) : checklist?.[position + 1];
   const nextLabel = position >= 0 ? 'Next on your list'
     : video.source && following?.source ? 'Next story' : 'Recommended viewing';
-  const setupGuide =
-    video.slug === 'mfa'
+  const guide = isLearnMore(video)
+    ? { path: './#learn-more', label: 'Podcasts, videos and webinars' }
+    : video.slug === 'mfa'
       ? { path: './#mfa-apps', label: 'MFA app setup guides' }
       : video.slug === 'password-safety' || video.slug === 'password-vaults'
         ? { path: './#password-managers', label: 'Password manager setup guides' }
@@ -288,20 +289,20 @@ export default function Player({
         </div>
         <div id="video-details" className="viewer-details" hidden={!detailsOpen}>
           <div className="video-meta">
-            {episodeLabel(video)} of {seriesFor(video).length} <span>·</span> {clock(video.duration)}
+            {episodeLabel(video)}{!isLearnMore(video) && ` of ${seriesFor(video).length}`} <span>·</span> {clock(video.duration)}
           </div>
           <h2>{video.title}</h2>
           <p>{video.description}</p>
           <StoryCredit video={video} inPlayer onOpen={() => player.current?.pause()} />
-          {setupGuide && (
+          {guide && (
             <a
               className="manager-shortcut"
-              href={setupGuide.path}
+              href={guide.path}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => player.current?.pause()}
             >
-              {setupGuide.label}
+              {guide.label}
               <ArrowUpRight size={18} aria-hidden="true" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>

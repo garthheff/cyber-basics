@@ -13,10 +13,20 @@ const groups = [
   ['caller'],
   ['scam-help'],
   ['social-safety'],
-  ['boat-invoice', 'adelaide-atm'],
+  ['boat-invoice', 'adelaide-atm', 'real-julian'],
   ['footy-tickets', 'mattress-sale'],
-  ['sim-swap', 'louise-facebook'],
-  ['maggie-romance'],
+  ['sim-swap', 'louise-facebook', 'real-vote'],
+  ['maggie-romance', 'real-concert'],
+  ['wallet-payments'],
+  ['website-check', 'real-booking', 'real-caravan', 'real-rental'],
+  ['scams-australia'],
+  ['bank-callback', 'family-message'],
+  ['mygov-warning', 'real-footscray', 'real-rewards'],
+  ['payid-upgrade', 'unexpected-deposit'],
+  ['real-broome', 'real-sylvie'],
+  ['real-payday', 'real-recovery'],
+  ['real-tipsy', 'real-flood', 'real-family', 'real-appeal', 'real-canberra'],
+  ['learn-more'],
 ];
 
 async function expectVideos(page: Page, slugs: string[]) {
@@ -44,6 +54,8 @@ test('the checklist spans three columns above the videos on desktop', async ({ p
 });
 
 test('ticking and unticking only hides and restores the linked episodes in order', async ({ page }) => {
+  test.setTimeout(60_000);
+  expect(groups.flat().sort()).toEqual([...all].sort());
   await page.goto('./');
   const boxes = page.getByRole('checkbox');
   await expectVideos(page, all);
@@ -71,7 +83,7 @@ test('the checklist replaces a search and keeps answers while browsing topics', 
   await page.getByRole('button', { name: 'Scams', exact: true }).click();
   await page.getByRole('button', { name: 'Search videos' }).click();
   await page.getByRole('searchbox').fill('phishing');
-  await expectVideos(page, ['phishing']);
+  await expectVideos(page, ['phishing', 'mygov-warning', 'real-rewards']);
   const mfa = page.getByRole('checkbox').nth(1);
   await mfa.check();
   await expectVideos(page, all.filter((slug) => slug !== 'mfa'));

@@ -9,9 +9,27 @@ const reports = [
   ['louise-facebook', 'ABC News', 'www.abc.net.au', '104626278'],
   ['adelaide-atm', 'South Australia Police', 'www.police.sa.gov.au', 'police-officer-dave-saves-the-day-through-scam-intervention'],
   ['maggie-romance', 'ABC News', 'www.abc.net.au', '104279902'],
+  ['real-booking', 'ABC News', 'www.abc.net.au', '107428556'],
+  ['real-broome', 'ABC News', 'www.abc.net.au', '8722618'],
+  ['real-footscray', 'ABC Investigations', 'www.abc.net.au', '101781656'],
+  ['real-concert', 'Scamwatch', 'www.scamwatch.gov.au', 'scam-stories'],
+  ['real-caravan', 'WA ScamNet', 'www.scamnet.wa.gov.au', '2025-WA-Scamnet-Year-in-Review.pdf#page=10'],
+  ['real-payday', 'Scamwatch', 'www.scamwatch.gov.au', 'scam-stories'],
+  ['real-vote', 'ABC Central Victoria', 'www.abc.net.au', '102630236'],
+  ['real-rental', 'WA ScamNet', 'www.scamnet.wa.gov.au', '2023%2BWA%2BScamNet%2BYear%2Bin%2BReview_WEB.pdf#page=11'],
+  ['real-recovery', 'WA ScamNet', 'www.scamnet.wa.gov.au', '2025-WA-Scamnet-Year-in-Review.pdf#page=9'],
+  ['real-julian', 'Scamwatch', 'www.scamwatch.gov.au', 'scam-stories'],
+  ['real-rewards', 'ABC News', 'www.abc.net.au', '107473208'],
+  ['real-sylvie', 'Scamwatch', 'www.scamwatch.gov.au', 'scam-stories'],
+  ['real-tipsy', 'ABC News', 'www.abc.net.au', '12239660'],
+  ['real-flood', 'WA Consumer Protection', 'www.wa.gov.au', 'scammers-pose-real-charity-raising-funds-flood-victims'],
+  ['real-family', 'ABC News', 'www.abc.net.au', '104412986'],
+  ['real-appeal', 'ABC News', 'www.abc.net.au', '12523136'],
+  ['real-canberra', 'ABC News', 'www.abc.net.au', '105436962'],
 ];
 
 test('every Real Story credits the same original report on its card and in its player', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.goto('./#real-stories');
   const section = page.getByRole('region', { name: 'Real Stories' });
   await expect(section.getByRole('heading', { name: 'Real Stories' })).toBeInViewport();
@@ -25,7 +43,7 @@ test('every Real Story credits the same original report on its card and in its p
     const url = new URL((await credit.getAttribute('href'))!);
     expect(url.protocol).toBe('https:');
     expect(url.hostname).toBe(host);
-    expect(url.pathname.endsWith('/' + end)).toBe(true);
+    expect(url.pathname.split('/').at(-1) + url.hash).toBe(end);
     await watch.click();
     const player = page.getByRole('dialog');
     await player.getByRole('button', { name: 'Show details' }).click();

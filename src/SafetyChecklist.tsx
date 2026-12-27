@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { ArrowDown, ChevronDown, ClipboardCheck } from 'lucide-react';
-import { episodeNumber, videos } from './videos';
+import { episodeNumber, isLearnMore, videos } from './videos';
 import type { Slug } from './videos';
 import './checklist.css';
 
-const questions: { id: string; text: string; episodes: Slug[] }[] = [
+export const questions: { id: string; text: string; episodes: Slug[] }[] = [
   {
     id: 'passwords',
     text: 'Is each password unique, with 4+ random words or a long mix of random characters?',
@@ -58,7 +58,7 @@ const questions: { id: string; text: string; episodes: Slug[] }[] = [
   {
     id: 'payment',
     text: 'Would you check a payment request by calling a number you already trust?',
-    episodes: ['boat-invoice', 'adelaide-atm'],
+    episodes: ['boat-invoice', 'adelaide-atm', 'real-julian'],
   },
   {
     id: 'marketplace',
@@ -68,12 +68,62 @@ const questions: { id: string; text: string; episodes: Slug[] }[] = [
   {
     id: 'takeover',
     text: 'Would you recognise the signs that someone took over your phone number or account?',
-    episodes: ['sim-swap', 'louise-facebook'],
+    episodes: ['sim-swap', 'louise-facebook', 'real-vote'],
   },
   {
     id: 'romance',
     text: 'Would you know what to do if someone you met online asked for money?',
-    episodes: ['maggie-romance'],
+    episodes: ['maggie-romance', 'real-concert'],
+  },
+  {
+    id: 'wallet',
+    text: 'Do you know what card details a shop gets when you pay with your phone?',
+    episodes: ['wallet-payments'],
+  },
+  {
+    id: 'seller',
+    text: 'Can you check who’s behind a website or listing before you pay a deposit?',
+    episodes: ['website-check', 'real-booking', 'real-caravan', 'real-rental'],
+  },
+  {
+    id: 'report',
+    text: 'Do you know how reporting a scam can help other Australians?',
+    episodes: ['scams-australia'],
+  },
+  {
+    id: 'callback',
+    text: 'Would you use a saved number to check an urgent text from family or your bank?',
+    episodes: ['bank-callback', 'family-message'],
+  },
+  {
+    id: 'account-checks',
+    text: 'Do you check refunds, rewards and unexpected changes in your usual account?',
+    episodes: ['mygov-warning', 'real-footscray', 'real-rewards'],
+  },
+  {
+    id: 'refunds',
+    text: 'Do you know what to do if a stranger asks you to return a payment?',
+    episodes: ['payid-upgrade', 'unexpected-deposit'],
+  },
+  {
+    id: 'computer',
+    text: 'Could you protect your files from remote access and restore them from a backup?',
+    episodes: ['real-broome', 'real-sylvie'],
+  },
+  {
+    id: 'advance-fees',
+    text: 'Would you question a fee to release your wages or recover lost savings?',
+    episodes: ['real-payday', 'real-recovery'],
+  },
+  {
+    id: 'donations',
+    text: 'Can you check a charity or fundraiser and find out who gets the money?',
+    episodes: ['real-tipsy', 'real-flood', 'real-family', 'real-appeal', 'real-canberra'],
+  },
+  {
+    id: 'learning',
+    text: 'Do you know where to find more videos, podcasts or free online safety talks?',
+    episodes: ['learn-more'],
   },
 ];
 
@@ -85,10 +135,19 @@ export function checklistSuggestions(checked: string[]) {
 
 function episodeLabel(episodes: Slug[]) {
   const matches = videos.filter(({ slug }) => episodes.includes(slug));
-  const label = matches[0].source
-    ? matches.length === 1 ? 'Real Story' : 'Real Stories'
-    : matches.length === 1 ? 'Episode' : 'Episodes';
-  return label + ' ' + matches.map(episodeNumber).join(' & ');
+  if (matches.some(isLearnMore)) return 'Learn more';
+  const groups = [
+    { one: 'Episode', many: 'Episodes', items: matches.filter((video) => !video.source) },
+    { one: 'Real Story', many: 'Real Stories', items: matches.filter((video) => video.source) },
+  ];
+  return groups.filter(({ items }) => items.length > 0).map(({ one, many, items }) => {
+    const numbers = items.map(episodeNumber);
+    if (numbers.length === 1) return one + ' ' + numbers[0];
+    if (numbers.length > 2 && numbers.at(-1)! - numbers[0] === numbers.length - 1) {
+      return many + ' ' + numbers[0] + '–' + numbers.at(-1);
+    }
+    return many + ' ' + numbers.join(numbers.length === 2 ? ' & ' : ', ');
+  }).join(' · ');
 }
 
 export default function SafetyChecklist({

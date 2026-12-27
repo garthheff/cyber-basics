@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
+  BookOpen,
   Check,
   ChevronDown,
   Clock3,
@@ -15,6 +16,7 @@ import {
   LifeBuoy,
   LockKeyhole,
   MailSearch,
+  MessagesSquare,
   Newspaper,
   Play,
   QrCode,
@@ -27,11 +29,12 @@ import {
 } from 'lucide-react';
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
+import { LearningLinks } from './LearningLinks';
 import Player from './Player';
 import { StoryCredit } from './StoryCredit';
 import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
 import { usePlaybackPreferences, useWatchedEpisodes } from './playback';
-import { clock, episodeLabel, featured, linkedVideo, topics, videos, watchURL } from './videos';
+import { clock, episodeLabel, featured, isLearnMore, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
@@ -528,12 +531,13 @@ export default function Library() {
       .every((word) => label.includes(word));
   });
 
-  const lessonResults = results.filter((item) => !item.source);
+  const lessonResults = results.filter((item) => !item.source && !isLearnMore(item));
   const storyResults = results.filter((item) => item.source);
+  const learningResults = results.filter(isLearnMore);
 
   useEffect(() => {
     // Shared links may arrive before React has rendered the target section.
-    if (['#videos', '#real-stories', '#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
+    if (['#videos', '#real-stories', '#learn-more', '#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     function onPop() {
@@ -603,6 +607,9 @@ export default function Library() {
       setChecklistOpen(true);
       return;
     }
+    showFullLibrary();
+  }
+  function showFullLibrary() {
     setTopic('All videos');
     setSearch(false);
     setQuery('');
@@ -619,16 +626,11 @@ export default function Library() {
           <a className="nav-library" href="#videos">
             Video library
           </a>
-          <a
-            className="nav-stories"
-            href="#real-stories"
-            onClick={() => {
-              setTopic('All videos');
-              setSearch(false);
-              setQuery('');
-            }}
-          >
+          <a className="nav-stories" href="#real-stories" onClick={showFullLibrary}>
             Real Stories
+          </a>
+          <a className="nav-learn" href="#learn-more" onClick={showFullLibrary}>
+            Learn more
           </a>
           <button className="about" onClick={() => setInfo('about')}>
             About
@@ -674,7 +676,7 @@ export default function Library() {
                   aria-pressed={label === topic}
                   onClick={() => {
                     setTopic(label);
-                    if (label === 'Real Stories') setChecklistOpen(false);
+                    if (label === 'Real Stories' || label === 'Learn more') setChecklistOpen(false);
                   }}
                 >
                   {label === 'All videos' ? (
@@ -745,6 +747,27 @@ export default function Library() {
                 Follow the source link under each video to read the original account.
               </p>
               <VideoGrid items={storyResults} watched={watched} openVideo={openVideo} />
+            </section>
+          )}
+          {learningResults.length > 0 && (
+            <section id="learn-more" aria-labelledby="learn-more-title">
+              <h2 id="learn-more-title">
+                <span className="story-icon"><BookOpen size={27} aria-hidden="true" /></span>
+                Learn more and get more involved
+              </h2>
+              <div className="learning-content">
+                <div>
+                  <VideoGrid items={learningResults} watched={watched} openVideo={openVideo} />
+                  <div className="watch-together">
+                    <MessagesSquare size={24} aria-hidden="true" />
+                    <p>
+                      <strong>Watch with a friend.</strong> Take turns pointing out one warning sign.
+                      What would make you stop and check?
+                    </p>
+                  </div>
+                </div>
+                <LearningLinks />
+              </div>
             </section>
           )}
           {!results.length && (
