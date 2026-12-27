@@ -25,6 +25,7 @@ import {
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
 import Player from './Player';
+import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
 import { usePlaybackPreferences } from './playback';
 import { clock, episodeNumber, featured, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
@@ -404,13 +405,18 @@ export default function Library() {
     play: false,
   }));
   const [info, setInfo] = useState<'help' | 'about'>();
-  const [topic, setTopic] = useState<Topic>('All videos');
+  const [topic, setTopic] = useState<Topic | 'checklist'>('All videos');
+  const [checked, setChecked] = useState<string[]>([]);
+  const { complete, suggested } = checklistSuggestions(checked);
+  const fromChecklist = topic === 'checklist';
+  const libraryLayout = useRef<HTMLDivElement>(null);
+  const suggestionTitle = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const results = videos.filter((video) => {
+  const results = fromChecklist ? suggested : videos.filter((video) => {
     if (topic !== 'All videos' && video.topic !== topic) return false;
     const label = [video.title, video.description, video.topic, video.keywords]
       .join(' ')
@@ -424,7 +430,7 @@ export default function Library() {
 
   useEffect(() => {
     // Shared links may arrive before React has rendered the target section.
-    if (['#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
+    if (['#videos', '#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     function onPop() {
@@ -466,7 +472,13 @@ export default function Library() {
       setQuery('');
       searchButton.current?.focus();
     }
+    if (fromChecklist) setTopic('All videos');
     setSearch(!search);
+  }
+  function showSuggestions() {
+    setTopic('checklist');
+    setSearch(false);
+    setQuery('');
   }
   return (
     <>
@@ -562,42 +574,81 @@ export default function Library() {
               />
             </div>
           )}
-          <span className="sr-only" role="status">
-            {results.length} videos found
-          </span>
-          <div className="cards">
-            {results.map((video) => (
-              <article key={video.slug}>
-                <PlayLink className="tile" video={video} open={openVideo}>
-                  <div className="thumbnail" style={{ backgroundColor: video.color }}>
-                    <Cover slug={video.slug} />
-                    <span className="play-icon">
-                      <Play fill="currentColor" size={20} />
-                    </span>
-                    <span className="time">{clock(video.duration)}</span>
+          <div className="library-layout" ref={libraryLayout}>
+            <SafetyChecklist
+              checked={checked}
+              count={suggested.length}
+              onChange={(answers) => {
+                setChecked(answers);
+                showSuggestions();
+                // A shorter list can move the sticky checklist off screen.
+                const layout = libraryLayout.current!;
+                if (layout.getBoundingClientRect().top < 0 && window.matchMedia('(min-width: 861px)').matches) {
+                  layout.scrollIntoView({ behavior: 'instant' });
+                }
+              }}
+              onClear={() => {
+                setChecked([]);
+                if (fromChecklist) setTopic('All videos');
+              }}
+              onView={() => {
+                showSuggestions();
+                requestAnimationFrame(() => {
+                  suggestionTitle.current?.focus({ preventScroll: true });
+                  libraryLayout.current?.scrollIntoView();
+                });
+              }}
+            />
+            <div>
+              <div role="status" aria-atomic="true">
+                {fromChecklist ? (
+                  <div className="suggestion-summary">
+                    <h3 tabIndex={-1} ref={suggestionTitle}>
+                      {complete
+                        ? 'All six ticked! More to explore'
+                        : `${results.length} suggested ${results.length === 1 ? 'video' : 'videos'} for you`}
+                    </h3>
+                    <button onClick={() => setTopic('All videos')}>Show all videos</button>
                   </div>
-                  <span className="episode-number">Episode {episodeNumber(video)}</span>
-                  <h3>{video.title}</h3>
-                  <p>{video.description}</p>
-                </PlayLink>
-              </article>
-            ))}
-          </div>
-          {!results.length && (
-            <div className="empty">
-              <h3>No videos found</h3>
-              <p>Try a different word or choose another topic.</p>
-              <button
-                className="watch"
-                onClick={() => {
-                  setTopic('All videos');
-                  setQuery('');
-                }}
-              >
-                Show all videos
-              </button>
+                ) : (
+                  <span className="sr-only">{results.length} videos found</span>
+                )}
+              </div>
+              <div className="cards">
+                {results.map((video) => (
+                  <article key={video.slug}>
+                    <PlayLink className="tile" video={video} open={openVideo}>
+                      <div className="thumbnail" style={{ backgroundColor: video.color }}>
+                        <Cover slug={video.slug} />
+                        <span className="play-icon">
+                          <Play fill="currentColor" size={20} />
+                        </span>
+                        <span className="time">{clock(video.duration)}</span>
+                      </div>
+                      <span className="episode-number">Episode {episodeNumber(video)}</span>
+                      <h3>{video.title}</h3>
+                      <p>{video.description}</p>
+                    </PlayLink>
+                  </article>
+                ))}
+              </div>
+              {!results.length && (
+                <div className="empty">
+                  <h3>No videos found</h3>
+                  <p>Try a different word or choose another topic.</p>
+                  <button
+                    className="watch"
+                    onClick={() => {
+                      setTopic('All videos');
+                      setQuery('');
+                    }}
+                  >
+                    Show all videos
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </section>
         <Resources />
         <section className="app-guides" id="password-managers" aria-labelledby="managers-title">
@@ -630,6 +681,7 @@ export default function Library() {
         <Player
           key={page.video.slug}
           video={page.video}
+          checklist={fromChecklist ? suggested : undefined}
           playback={playback}
           play={page.play}
           close={closeVideo}

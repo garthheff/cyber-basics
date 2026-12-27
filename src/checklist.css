@@ -1,0 +1,203 @@
+.library-layout {
+  display: grid;
+  grid-template-columns: clamp(278px, 26%, 310px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(22px, 2.3vw, 32px);
+}
+.checklist {
+  --inset: 18px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 19px;
+  box-shadow: 0 3px var(--ink);
+}
+.checklist-head,
+.checklist-prompt,
+.suggestion-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.checklist-head {
+  position: relative;
+  border-radius: 17px 17px 0 0;
+  border-bottom: 2px solid;
+  background: #e8dfff;
+  padding: 14px var(--inset);
+}
+.checklist-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  background: #ffda59;
+  border: 2px solid;
+  border-radius: 10px;
+  transform: rotate(-6deg);
+}
+.checklist-head h3 {
+  font-size: 22px;
+}
+.checklist-toggle,
+.checklist-head p {
+  display: none;
+}
+#checklist-questions {
+  padding: 14px var(--inset) 18px;
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+}
+#checklist-hint {
+  color: #4b4955;
+}
+.checklist-prompt,
+.suggestion-summary {
+  justify-content: space-between;
+}
+.checklist-prompt {
+  margin-top: 6px;
+  min-height: 40px;
+  font-size: 19px;
+}
+.checklist-prompt button,
+.suggestion-summary button {
+  min-height: 40px;
+  color: var(--purple);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  font-weight: 560;
+  cursor: pointer;
+  padding: 10px 0;
+  min-height: 44px;
+  border-top: 1px solid #dedbe4;
+}
+.checklist input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+  accent-color: var(--purple);
+}
+@media (forced-colors: none) {
+  .checklist input {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    border: 2px solid #696574;
+    border-radius: 6px;
+    background: white;
+  }
+  .checklist input:checked {
+    background: var(--purple);
+    border-color: var(--purple);
+  }
+  .checklist input:checked::after {
+    content: '';
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+}
+@media (hover: hover) {
+  .checklist label:hover {
+    color: var(--purple);
+  }
+  .checklist label:hover input {
+    border-color: var(--purple);
+  }
+}
+.checklist label:has(:checked) {
+  color: #5636a0;
+}
+.checklist .checklist-view {
+  margin-top: 8px;
+  padding: 13px 8px;
+  width: 100%;
+  justify-content: center;
+  font-size: 16px;
+  gap: 8px;
+}
+.suggestion-summary {
+  flex-wrap: wrap;
+  row-gap: 0;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d9d5d0;
+}
+@media (min-width: 861px) and (min-height: 780px) {
+  .checklist {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (min-width: 861px) {
+  .library-layout .cards {
+    gap: 32px 22px;
+  }
+  .library-layout .tile h3 {
+    font-size: 22px;
+  }
+  .library-layout .tile p {
+    font-size: 16px;
+  }
+  .library-layout .play-icon {
+    width: 38px;
+    height: 38px;
+    left: 10px;
+    bottom: 10px;
+  }
+  .library-layout .time {
+    bottom: 10px;
+    right: 10px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 861px) and (max-width: 1190px) {
+  .library-layout .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .library-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .checklist-head:has([aria-expanded='false']) {
+    border-radius: 17px;
+    border-bottom: 0;
+  }
+  .checklist-toggle {
+    display: flex;
+    margin-left: auto;
+  }
+  .checklist-toggle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .checklist-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  .checklist-head:has([aria-expanded='false']) p {
+    display: block;
+    font-size: 15px;
+  }
+  .checklist-head {
+    padding-block: 11px;
+  }
+  #checklist-questions:not(.expanded) {
+    display: none;
+  }
+  .checklist-view svg {
+    transform: rotate(90deg);
+  }
+}

@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Link2,
+  ListChecks,
   PanelRightClose,
   PanelRightOpen,
   Play,
@@ -21,12 +22,14 @@ type Cue = { time: number; text: string };
 
 export default function Player({
   video,
+  checklist,
   playback,
   play,
   close,
   next,
 }: {
   video: Episode;
+  checklist?: Episode[];
   playback: ReturnType<typeof usePlaybackPreferences>;
   play: boolean;
   close: () => void;
@@ -41,7 +44,9 @@ export default function Player({
   const DetailsIcon = detailsOpen ? PanelRightClose : PanelRightOpen;
   const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
   const number = episodeNumber(video);
-  const following = recommendedVideo(video);
+  const position = checklist?.indexOf(video) ?? -1;
+  const following = position < 0 ? recommendedVideo(video) : checklist?.[position + 1];
+  const nextLabel = position < 0 ? 'Recommended viewing' : 'Next on your list';
   const setupGuide =
     video.slug === 'mfa'
       ? { path: './#mfa-apps', label: 'MFA app setup guides' }
@@ -139,11 +144,11 @@ export default function Player({
     player.current?.pause();
     close();
   };
-  const nextLink = (
+  const nextLink = following ? (
     <a
       className="next-video"
       href={watchURL(following)}
-      aria-label={'Recommended viewing, ' + following.title}
+      aria-label={nextLabel + ', ' + following.title}
       title={following.title}
       onClick={(event) => {
         if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0)
@@ -158,18 +163,22 @@ export default function Player({
             <Cover slug={following.slug} />
           </span>
           <span>
-            <span className="next-label">Recommended viewing · {clock(following.duration)}</span>
+            <span className="next-label">{nextLabel} · {clock(following.duration)}</span>
             {following.title}
           </span>
         </>
       ) : (
         <span className="recommendation">
-          <span>Recommended</span>
+          <span>{position < 0 ? 'Recommended' : nextLabel}</span>
           {following.title}
         </span>
       )}
       <ArrowRight size={18} aria-hidden="true" />
     </a>
+  ) : (
+    <button className="next-video" onClick={stop}>
+      <ListChecks size={19} aria-hidden="true" /> Back to your list
+    </button>
   );
   return (
     <dialog

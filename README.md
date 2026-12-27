@@ -4,6 +4,8 @@
 
 The library follows the order the videos were made, starting with password safety, multi-factor authentication, browser safety and password managers. The series continues with data breaches, phishing, AI scams, caller ID and fake computer warnings. Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. Choose **Show details** for chapters, the transcript and a link to share the episode. The stories use fictional examples and provide general guidance. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
 
+The **Safety checklist** in the [video library](https://garthheff.github.io/cyber-basics/#videos) suggests episodes for anything you leave unticked. The player follows your list in episode order. When all six items are ticked, you can explore the remaining topics. Answers stay on the current page and clear on reload.
+
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
 Speed and captions carry over between episodes. The browser saves these two preferences locally so they also apply on later visits. If storage is blocked, they last until you reload or leave the page.
