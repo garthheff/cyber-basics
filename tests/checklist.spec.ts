@@ -12,12 +12,15 @@ const groups = [
   ['ai', 'how-ai-works'],
   ['caller'],
   ['scam-help'],
+  ['boat-invoice', 'adelaide-atm'],
+  ['footy-tickets', 'mattress-sale'],
+  ['sim-swap', 'louise-facebook'],
 ];
 
 async function expectVideos(page: Page, slugs: string[]) {
   await expect
     .poll(() =>
-      page.locator('article a').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+      page.locator('article a.tile').evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
     )
     .toEqual(slugs.map((slug) => '?watch=' + slug));
 }
@@ -80,9 +83,9 @@ test('the checklist replaces a search and keeps answers while browsing topics', 
 test('the player follows the checklist and returns to the list after its last video', async ({ page }) => {
   await page.goto('./');
   const boxes = page.getByRole('checkbox');
-  for (const index of [0, 2, 4, 5, 6, 7, 8]) await boxes.nth(index).check();
+  for (const index of [0, 2, 4, 5, 6, 7, 8, 9, 10, 11]) await boxes.nth(index).check();
   await expectVideos(page, ['mfa', 'password-vaults']);
-  await page.locator('article a').first().click();
+  await page.locator('article a.tile').first().click();
   const next = page.getByRole('link', { name: /^Next on your list/ });
   await expect(next).toHaveAttribute('href', '?watch=password-vaults');
   await next.click();
@@ -109,7 +112,7 @@ test('on a phone the checklist folds away and keeps the answers after watching',
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   const remaining = all.filter((slug) => !groups[4].includes(slug));
   await expectVideos(page, remaining);
-  await page.locator('article a').first().click();
+  await page.locator('article a.tile').first().click();
   await page.getByRole('button', { name: 'Close video' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expectVideos(page, remaining);

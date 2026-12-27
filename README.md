@@ -2,7 +2,9 @@
 
 [Watch Cyber Basics](https://garthheff.github.io/cyber-basics/) for short, narrated stories that explain why everyday online safety advice matters and how to put it into practice.
 
-The library follows the order the videos were made, starting with password safety, multi-factor authentication, browser safety and password managers. The series continues with data breaches, phishing, AI scams, caller ID and fake computer warnings. Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. Choose **Show details** for chapters, the transcript and a link to share the episode. The stories use fictional examples and provide general guidance. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
+The original lessons follow Sam and Margaret, fictional characters who encounter everyday online safety problems. The separately numbered [Real Stories](https://garthheff.github.io/cyber-basics/#real-stories) series retells Australian incidents reported by the ABC, Scamwatch and South Australia Police. Each story links to its original source on the card and in the player. Both series follow release order and offer general guidance.
+
+Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
 
 The **Safety checklist** above the [video library](https://garthheff.github.io/cyber-basics/#videos) lists the episode numbers for each question. Tick a topic you already know to hide its videos. Untick it to restore those episodes in their original order. The player follows the remaining list. Answers stay on the current page and clear on reload.
 
@@ -42,7 +44,7 @@ python3 scripts/posters.py
 
 The library uses files named `example.mp4`, `example.webm`, `example.vtt` and `example.jpg` in `public/videos/`. MP4 is the preferred format and WebM supports browsers without H.264. Each viewer loads one version. The poster is a still from the opening scene.
 
-Append new videos to the end of the series so earlier episode numbers stay the same. Add the episode's chapter titles and start times in seconds to `src/chapters.json`. Add its description, duration, topic and search terms to `src/videos.ts` and its illustration to `src/Covers.tsx`. The player uses the same WebVTT cues for captions and the transcript. Check the start and end of each spoken section before publishing.
+Append new videos to the end of their series so earlier numbers stay the same. Add the chapter titles and start times in seconds to `src/chapters.json`. Add the description, duration, topic, search terms and recommendation to `src/videos.ts` and the illustration to `src/Covers.tsx`. Each Real Story also requires a publisher, original report URL and short source note. Distinguish the incident date from the report date. Link the new video to a relevant question in `src/SafetyChecklist.tsx`. The player uses the same WebVTT cues for captions and the transcript. Check the start and end of each spoken section before publishing.
 
 ## Test and publish
 

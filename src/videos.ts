@@ -1,21 +1,28 @@
 import chapters from './chapters.json' with { type: 'json' };
 
 export type Slug = keyof typeof chapters;
-export const topics = ['All videos', 'Passwords', 'Scams', 'Privacy & security'] as const;
+export const topics = ['All videos', 'Real Stories', 'Passwords', 'Scams', 'Privacy & security'] as const;
 export type Topic = (typeof topics)[number];
+
+export type StorySource = {
+  publisher: string;
+  url: string;
+  context: string;
+};
 
 export type Episode = {
   slug: Slug;
   title: string;
   description: string;
   duration: number;
-  topic: Exclude<Topic, 'All videos'>;
+  topic: Exclude<Topic, 'All videos' | 'Real Stories'>;
   color: string;
   keywords: string;
+  source?: StorySource;
 };
 
 // Keep the original release order, including when the library is filtered.
-export const videos: Episode[] = [
+export const lessons: Episode[] = [
   {
     slug: 'password-safety',
     title: 'What makes a password strong?',
@@ -134,6 +141,96 @@ export const videos: Episode[] = [
   },
 ];
 
+// This series has its own numbering, matching the title cards in the videos.
+export const stories: (Episode & { source: StorySource })[] = [
+  {
+    slug: 'boat-invoice',
+    title: 'The $100,000 boat invoice',
+    description: 'The boat was real. So was the order. One change to the invoice could have sent the money to a scammer.',
+    duration: 87,
+    topic: 'Scams',
+    color: '#9edff6',
+    keywords: 'South Australia Naracoorte Daniel James business email payment bank details fraud',
+    source: {
+      publisher: 'ABC South East SA',
+      url: 'https://www.abc.net.au/news/2023-06-08/small-business-owner-warns-others-to-look-after-passwords/102454318',
+      context: 'On 8 June 2023, the ABC reported how a boat buyer checked the invoice with the business owner before paying.',
+    },
+  },
+  {
+    slug: 'footy-tickets',
+    title: 'The footy ticket scam',
+    description: 'Ben tried to buy footy tickets in Melbourne. Why were strangers chasing him for concert tickets he’d never sold?',
+    duration: 101,
+    topic: 'Scams',
+    color: '#ffce68',
+    keywords: 'AFL football Anzac Day identity theft impersonation licence Facebook online resale Ben Riddle',
+    source: {
+      publisher: 'ABC News',
+      url: 'https://www.abc.net.au/news/2023-10-08/identity-theft-facebook-tickets-scammer-taylor-swift-concerts/102932774',
+      context: 'Ben Riddle told the ABC how scammers used his name and photos to sell fake tickets. His story appeared on 8 October 2023.',
+    },
+  },
+  {
+    slug: 'sim-swap',
+    title: 'The $10,000 SIM swap',
+    description: 'Andrew still had his phone. How did a security code from his bank end up on someone else’s screen?',
+    duration: 120,
+    topic: 'Privacy & security',
+    color: '#b9adff',
+    keywords: 'Townsville Andrew Ryder Optus mobile number porting SMS text message eSIM scam identity theft signal',
+    source: {
+      publisher: 'ABC North Queensland',
+      url: 'https://www.abc.net.au/news/2024-04-10/optus-customer-victim-phone-porting-sim-swap-scam/103676088',
+      context: 'On 10 April 2024, the ABC reported how Andrew Ryder lost control of his mobile number when someone switched his SIM and phone provider.',
+    },
+  },
+  {
+    slug: 'mattress-sale',
+    title: 'The mattress sale scam',
+    description: 'A buyer offered the full asking price for Aurnab’s spare mattress. How did he end up paying the buyer?',
+    duration: 119,
+    topic: 'Scams',
+    color: '#ffb7c5',
+    keywords: 'online marketplace buying selling fake payment email bank transfer receipt',
+    source: {
+      publisher: 'Scamwatch',
+      url: 'https://www.scamwatch.gov.au/research-and-resources/scams-awareness-week/scam-stories',
+      context: 'Aurnab tells his own story in the “Online marketplace scam” section of Scamwatch’s collection.',
+    },
+  },
+  {
+    slug: 'louise-facebook',
+    title: 'Was it really Louise?',
+    description: 'One word in a Facebook message made Louise’s friends suspicious. She was locked out of nearly 20 years of family photos.',
+    duration: 139,
+    topic: 'Privacy & security',
+    color: '#90e0c9',
+    keywords: 'Queensland Louise Manning hacked Messenger takeover social media scam backup photos recovery',
+    source: {
+      publisher: 'ABC News',
+      url: 'https://www.abc.net.au/news/2024-11-22/facebook-scam-whats-your-number-question-cybersecurity/104626278',
+      context: 'Louise Manning described losing access to her account in an ABC interview published on 22 November 2024. The ABC updated the story on 13 December.',
+    },
+  },
+  {
+    slug: 'adelaide-atm',
+    title: 'The crypto ATM scam',
+    description: 'Six hours after a warning popped up on her computer, an Adelaide woman was feeding $100 notes into a crypto ATM.',
+    duration: 136,
+    topic: 'Scams',
+    color: '#ffb784',
+    keywords: 'SAPOL South Australia cryptocurrency bitcoin cash tech support pop-up bank scam officer',
+    source: {
+      publisher: 'South Australia Police',
+      url: 'https://www.police.sa.gov.au/customise-content/homepage/rotating-stories/scams-week/police-officer-dave-saves-the-day-through-scam-intervention',
+      context: 'South Australia Police shared the woman’s account of what happened on 20 June 2024. She asked to remain anonymous.',
+    },
+  },
+];
+
+export const videos: Episode[] = [...lessons, ...stories];
+
 // Follow the closing lesson, independently of release order.
 const followUps: Record<Slug, Slug> = {
   'password-safety': 'mfa',
@@ -148,13 +245,22 @@ const followUps: Record<Slug, Slug> = {
   'how-ai-works': 'ai',
   'scam-help': 'caller',
   'breach-response': 'scam-help',
+  'boat-invoice': 'footy-tickets',
+  'footy-tickets': 'sim-swap',
+  'sim-swap': 'mattress-sale',
+  'mattress-sale': 'louise-facebook',
+  'louise-facebook': 'adelaide-atm',
+  'adelaide-atm': 'scam-help',
 };
 
 export const recommendedVideo = (episode: Episode) =>
   videos.find(({ slug }) => slug === followUps[episode.slug])!;
 
 export const featured = videos[0];
-export const episodeNumber = (episode: Episode) => videos.indexOf(episode) + 1;
+export const seriesFor = (episode: Episode): Episode[] => episode.source ? stories : lessons;
+export const episodeNumber = (episode: Episode) => seriesFor(episode).indexOf(episode) + 1;
+export const episodeLabel = (episode: Episode) =>
+  (episode.source ? 'Real Story ' : 'Episode ') + episodeNumber(episode);
 export const getChapters = (episode: Episode) => chapters[episode.slug];
 export const clock = (seconds: number) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');

@@ -161,7 +161,7 @@
     border-radius: 0;
     border-bottom: 1px solid #dedbe4;
   }
-  .checklist-grid label:last-child {
+  .checklist-grid label:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
   .checklist-head:has([aria-expanded='false']) #checklist-hint {

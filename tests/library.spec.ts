@@ -84,18 +84,25 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'how-ai-works',
     'scam-help',
     'breach-response',
+    'boat-invoice',
+    'footy-tickets',
+    'sim-swap',
+    'mattress-sale',
+    'louise-facebook',
+    'adelaide-atm',
   ];
   const order = () =>
     page
-      .locator('article a')
+      .locator('article a.tile')
       .evaluateAll((links) =>
         links.map((link) => new URL((link as HTMLAnchorElement).href).searchParams.get('watch')),
       );
   await expect.poll(order).toEqual(creationOrder);
   for (const [name, expected] of [
     ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
-    ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help']],
-    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works', 'breach-response']],
+    ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help', 'boat-invoice', 'footy-tickets', 'mattress-sale', 'adelaide-atm']],
+    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'sim-swap', 'louise-facebook']],
+    ['Real Stories', creationOrder.slice(12)],
     ['All videos', creationOrder],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -108,8 +115,8 @@ test('topic and search work together, including clearing a search with no result
 }) => {
   await page.goto('./');
   for (const [name, n] of [
-    ['Scams', 5],
-    ['Privacy & security', 4],
+    ['Scams', 9],
+    ['Privacy & security', 6],
     ['Passwords', 3],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -120,15 +127,15 @@ test('topic and search work together, including clearing a search with no result
   await expect(field).toBeFocused();
   await field.fill('  MFA ');
   await expect(page.locator('article')).toHaveCount(1);
-  await expect(page.locator('article a')).toHaveAttribute('href', '?watch=mfa');
+  await expect(page.locator('article a.tile')).toHaveAttribute('href', '?watch=mfa');
   await field.fill('scam');
   await page.getByRole('button', { name: 'Show all videos' }).click();
   await expect(page.getByRole('article')).toHaveCount(videos.length);
   await field.fill('margaret');
-  await expect(page.locator('article a')).toHaveCount(3);
-  await expect(page.locator('article a').first()).toHaveAttribute('href', '?watch=help');
-  await expect(page.locator('article a').nth(1)).toHaveAttribute('href', '?watch=scam-help');
-  await expect(page.locator('article a').last()).toHaveAttribute('href', '?watch=breach-response');
+  await expect(page.locator('article a.tile')).toHaveCount(3);
+  await expect(page.locator('article a.tile').first()).toHaveAttribute('href', '?watch=help');
+  await expect(page.locator('article a.tile').nth(1)).toHaveAttribute('href', '?watch=scam-help');
+  await expect(page.locator('article a.tile').last()).toHaveAttribute('href', '?watch=breach-response');
   await field.press('Escape');
   await expect(page.getByRole('article')).toHaveCount(videos.length);
 });
@@ -495,11 +502,11 @@ test('legacy bookmarks open a relevant video without playing sound', async ({ pa
 test('Back closes the player, Forward returns paused and preserves filters', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: 'Scams' }).click();
-  await page.locator('article a').first().click();
+  await page.locator('article a.tile').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(5);
+  await expect(page.locator('article')).toHaveCount(9);
   await page.goForward();
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expectDetailsClosed(page.getByRole('dialog'));

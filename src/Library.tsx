@@ -15,6 +15,7 @@ import {
   LifeBuoy,
   LockKeyhole,
   MailSearch,
+  Newspaper,
   Play,
   QrCode,
   Search,
@@ -27,9 +28,10 @@ import {
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
 import Player from './Player';
+import { StoryCredit } from './StoryCredit';
 import SafetyChecklist, { checklistSuggestions } from './SafetyChecklist';
 import { usePlaybackPreferences, useWatchedEpisodes } from './playback';
-import { clock, episodeNumber, featured, linkedVideo, topics, videos, watchURL } from './videos';
+import { clock, episodeLabel, featured, linkedVideo, topics, videos, watchURL } from './videos';
 import type { Episode, Topic } from './videos';
 import '@fontsource-variable/dm-sans/index.css';
 import './library.css';
@@ -304,8 +306,8 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
               replay or jump straight to the part you need.
             </p>
             <p className="fine">
-              The stories are fictional and offer general guidance. You won’t need to sign in or enter
-              any personal information.
+              Sam and Margaret are fictional. The Real Stories series retells events reported in
+              Australia. Each story links to its original source. All videos offer general guidance.
             </p>
           </>
         ) : (
@@ -345,10 +347,43 @@ function PlayLink({
       href={watchURL(video)}
       className={className}
       onClick={handleClick}
-      aria-label={`Watch episode ${episodeNumber(video)}, ${video.title} (${clock(video.duration)})${watched ? ', Watched' : ''}`}
+      aria-label={`Watch ${episodeLabel(video).toLowerCase()}, ${video.title} (${clock(video.duration)})${watched ? ', Watched' : ''}`}
     >
       {children}
     </a>
+  );
+}
+
+function VideoGrid({ items, watched, openVideo }: {
+  items: Episode[];
+  watched: ReadonlySet<Episode['slug']>;
+  openVideo: OpenVideo;
+}) {
+  return (
+    <div className="cards">
+      {items.map((video) => (
+        <article key={video.slug}>
+          <PlayLink className="tile" video={video} watched={watched.has(video.slug)} open={openVideo}>
+            <div className="thumbnail" style={{ backgroundColor: video.color }}>
+              <Cover slug={video.slug} />
+              {watched.has(video.slug) && (
+                <span className="watched-tick" title="Watched" aria-hidden="true">
+                  <Check size={19} strokeWidth={3.5} />
+                </span>
+              )}
+              <span className="play-icon">
+                <Play fill="currentColor" size={20} />
+              </span>
+              <span className="time">{clock(video.duration)}</span>
+            </div>
+            <span className="episode-number">{episodeLabel(video)}</span>
+            <h3>{video.title}</h3>
+            <p>{video.description}</p>
+          </PlayLink>
+          <StoryCredit video={video} />
+        </article>
+      ))}
+    </div>
   );
 }
 
@@ -397,7 +432,7 @@ function Feature({ video, open }: { video: Episode; open: OpenVideo }) {
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
           </svg>
-          {!compact && (intro ? 'Start here · ' : 'Watch next · ')}Episode {episodeNumber(video)}
+          {!compact && (intro ? 'Start here · ' : 'Watch next · ')}{episodeLabel(video)}
         </div>
         <h1 id="featured-title" className={video.title.length > 45 ? 'long-title' : undefined}>
           {video.title.slice(0, lastWord)}
@@ -477,8 +512,13 @@ export default function Library() {
   const searchButton = useRef<HTMLButtonElement>(null);
   const opener = useRef<{ link: HTMLAnchorElement; top?: number } | null>(null);
   const results = fromChecklist ? suggested : videos.filter((video) => {
-    if (topic !== 'All videos' && video.topic !== topic) return false;
-    const label = [video.title, video.description, video.topic, video.keywords]
+    const matchesTopic = topic === 'All videos' || video.topic === topic ||
+      (topic === 'Real Stories' && video.source);
+    if (!matchesTopic) return false;
+    const label = [
+      video.title, video.description, video.topic, video.keywords,
+      video.source && 'Real Stories', video.source?.publisher,
+    ]
       .join(' ')
       .toLowerCase();
     return query
@@ -488,9 +528,12 @@ export default function Library() {
       .every((word) => label.includes(word));
   });
 
+  const lessonResults = results.filter((item) => !item.source);
+  const storyResults = results.filter((item) => item.source);
+
   useEffect(() => {
     // Shared links may arrive before React has rendered the target section.
-    if (['#videos', '#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
+    if (['#videos', '#real-stories', '#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     function onPop() {
@@ -508,15 +551,16 @@ export default function Library() {
       const { link, top } = opener.current;
       // The old banner link is replaced when its episode finishes.
       const target = link.isConnected ? link : document.querySelector<HTMLElement>('.feature .watch');
-      target?.focus({ preventScroll: true });
-      // A new recommendation can change the library's vertical position.
-      if (top !== undefined && link.isConnected) {
-        opener.current.top = undefined;
-        const frame = requestAnimationFrame(() => {
+      // Wait for the browser to restore the section anchor before returning
+      // focus. A changed recommendation can also move the card vertically.
+      const frame = requestAnimationFrame(() => {
+        target?.focus({ preventScroll: true });
+        if (top !== undefined && link.isConnected) {
+          if (opener.current?.link === link) opener.current.top = undefined;
           window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: 'instant' });
-        });
-        return () => cancelAnimationFrame(frame);
-      }
+        }
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [page.video]);
   useEffect(() => {
@@ -575,6 +619,17 @@ export default function Library() {
           <a className="nav-library" href="#videos">
             Video library
           </a>
+          <a
+            className="nav-stories"
+            href="#real-stories"
+            onClick={() => {
+              setTopic('All videos');
+              setSearch(false);
+              setQuery('');
+            }}
+          >
+            Real Stories
+          </a>
           <button className="about" onClick={() => setInfo('about')}>
             About
           </button>
@@ -617,7 +672,10 @@ export default function Library() {
                   key={label}
                   aria-label={label}
                   aria-pressed={label === topic}
-                  onClick={() => setTopic(label)}
+                  onClick={() => {
+                    setTopic(label);
+                    if (label === 'Real Stories') setChecklistOpen(false);
+                  }}
                 >
                   {label === 'All videos' ? (
                     <>
@@ -673,29 +731,22 @@ export default function Library() {
           <span className="sr-only" role="status">
             {results.length} {results.length === 1 ? 'video' : 'videos'} found
           </span>
-          <div className="cards">
-            {results.map((video) => (
-              <article key={video.slug}>
-                <PlayLink className="tile" video={video} watched={watched.has(video.slug)} open={openVideo}>
-                  <div className="thumbnail" style={{ backgroundColor: video.color }}>
-                    <Cover slug={video.slug} />
-                    {watched.has(video.slug) && (
-                      <span className="watched-tick" title="Watched" aria-hidden="true">
-                        <Check size={19} strokeWidth={3.5} />
-                      </span>
-                    )}
-                    <span className="play-icon">
-                      <Play fill="currentColor" size={20} />
-                    </span>
-                    <span className="time">{clock(video.duration)}</span>
-                  </div>
-                  <span className="episode-number">Episode {episodeNumber(video)}</span>
-                  <h3>{video.title}</h3>
-                  <p>{video.description}</p>
-                </PlayLink>
-              </article>
-            ))}
-          </div>
+          {lessonResults.length > 0 && (
+            <VideoGrid items={lessonResults} watched={watched} openVideo={openVideo} />
+          )}
+          {storyResults.length > 0 && (
+            <section id="real-stories" aria-labelledby="stories-title">
+              <h2 id="stories-title">
+                <span className="story-icon"><Newspaper size={28} aria-hidden="true" /></span>
+                Real Stories
+              </h2>
+              <p>
+                These animations retell real experiences from across Australia.
+                Follow the source link under each video to read the original account.
+              </p>
+              <VideoGrid items={storyResults} watched={watched} openVideo={openVideo} />
+            </section>
+          )}
           {!results.length && (
             <div className="empty">
               {fromChecklist ? (

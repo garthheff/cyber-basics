@@ -50,6 +50,21 @@ const questions: { id: string; text: string; episodes: Slug[] }[] = [
     text: 'Do you know who to contact if you’ve been scammed?',
     episodes: ['scam-help'],
   },
+  {
+    id: 'payment',
+    text: 'Would you check a payment request by calling a number you already trust?',
+    episodes: ['boat-invoice', 'adelaide-atm'],
+  },
+  {
+    id: 'marketplace',
+    text: 'Can you spot a scam when buying or selling online?',
+    episodes: ['footy-tickets', 'mattress-sale'],
+  },
+  {
+    id: 'takeover',
+    text: 'Would you recognise the signs that someone took over your phone number or account?',
+    episodes: ['sim-swap', 'louise-facebook'],
+  },
 ];
 
 // Subtract only the ticked topics so the remaining videos keep their release order.
@@ -59,8 +74,9 @@ export function checklistSuggestions(checked: string[]) {
 }
 
 function episodeLabel(episodes: Slug[]) {
-  const numbers = videos.filter(({ slug }) => episodes.includes(slug)).map(episodeNumber);
-  return (numbers.length === 1 ? 'Episode ' : 'Episodes ') + numbers.join(' & ');
+  const matches = videos.filter(({ slug }) => episodes.includes(slug));
+  const label = matches[0].source ? 'Real Stories' : matches.length === 1 ? 'Episode' : 'Episodes';
+  return label + ' ' + matches.map(episodeNumber).join(' & ');
 }
 
 export default function SafetyChecklist({

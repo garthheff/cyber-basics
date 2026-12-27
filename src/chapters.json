@@ -874,5 +874,345 @@
       "start": 170.1,
       "title": "What Margaret does next"
     }
+  ],
+  "boat-invoice": [
+    {
+      "start": 0,
+      "title": "Who was about to get paid?"
+    },
+    {
+      "start": 7,
+      "title": "The boat order"
+    },
+    {
+      "start": 14.25,
+      "title": "An invoice arrives"
+    },
+    {
+      "start": 23,
+      "title": "Pressure to pay"
+    },
+    {
+      "start": 28.5,
+      "title": "Inside the dealer’s inbox"
+    },
+    {
+      "start": 38.25,
+      "title": "One change to the bank details"
+    },
+    {
+      "start": 45,
+      "title": "Where would the money go?"
+    },
+    {
+      "start": 50.6,
+      "title": "The buyer checks with the owner"
+    },
+    {
+      "start": 62.8,
+      "title": "What if your invoice looks different?"
+    },
+    {
+      "start": 74.5,
+      "title": "Call a number you trust"
+    }
+  ],
+  "footy-tickets": [
+    {
+      "start": 0,
+      "title": "The tickets Ben never sold"
+    },
+    {
+      "start": 9.1,
+      "title": "The Anzac Day match"
+    },
+    {
+      "start": 19,
+      "title": "The licence photo"
+    },
+    {
+      "start": 25.75,
+      "title": "The missing tickets"
+    },
+    {
+      "start": 29.1,
+      "title": "Messages from strangers"
+    },
+    {
+      "start": 40.58,
+      "title": "Who was selling tickets?"
+    },
+    {
+      "start": 50.3,
+      "title": "Six months later"
+    },
+    {
+      "start": 56.7,
+      "title": "Can a photo prove someone’s identity?"
+    },
+    {
+      "start": 69,
+      "title": "Keep ID out of the chat"
+    },
+    {
+      "start": 73.8,
+      "title": "Where to buy tickets"
+    },
+    {
+      "start": 86.1,
+      "title": "What to do right away"
+    }
+  ],
+  "sim-swap": [
+    {
+      "start": 0,
+      "title": "Who got the bank code?"
+    },
+    {
+      "start": 9.02,
+      "title": "An unexpected SIM replacement"
+    },
+    {
+      "start": 20.22,
+      "title": "Andrew’s phone loses service"
+    },
+    {
+      "start": 23.87,
+      "title": "What does a SIM do?"
+    },
+    {
+      "start": 33.86,
+      "title": "Where a text normally goes"
+    },
+    {
+      "start": 39.6,
+      "title": "The same number on another SIM"
+    },
+    {
+      "start": 48.6,
+      "title": "Moving to another provider"
+    },
+    {
+      "start": 53.1,
+      "title": "Where the bank’s text went"
+    },
+    {
+      "start": 59.1,
+      "title": "Who called the bank?"
+    },
+    {
+      "start": 67.24,
+      "title": "What Andrew lost"
+    },
+    {
+      "start": 77.21,
+      "title": "What he got back"
+    },
+    {
+      "start": 85.94,
+      "title": "Recognise the warning"
+    },
+    {
+      "start": 95.93,
+      "title": "Who to call and when"
+    },
+    {
+      "start": 105.43,
+      "title": "Where to find trusted numbers"
+    },
+    {
+      "start": 111.08,
+      "title": "What to say on the call"
+    }
+  ],
+  "mattress-sale": [
+    {
+      "start": 0,
+      "title": "Why was the seller paying?"
+    },
+    {
+      "start": 8.16,
+      "title": "A message for Aurnab"
+    },
+    {
+      "start": 19.85,
+      "title": "From the marketplace to email"
+    },
+    {
+      "start": 29.91,
+      "title": "A familiar banner and chat box"
+    },
+    {
+      "start": 37.87,
+      "title": "The copied site"
+    },
+    {
+      "start": 45.36,
+      "title": "Approve this transfer?"
+    },
+    {
+      "start": 51.95,
+      "title": "What Aurnab expected"
+    },
+    {
+      "start": 59.05,
+      "title": "Which way did the money go?"
+    },
+    {
+      "start": 62.04,
+      "title": "Almost a month’s rent"
+    },
+    {
+      "start": 67.32,
+      "title": "Warning friends and family"
+    },
+    {
+      "start": 72.19,
+      "title": "What to ask before you tap"
+    },
+    {
+      "start": 82.08,
+      "title": "Receiving a bank transfer"
+    },
+    {
+      "start": 88.28,
+      "title": "Opening your own banking app"
+    },
+    {
+      "start": 94.35,
+      "title": "Checking the payment"
+    },
+    {
+      "start": 104.1,
+      "title": "How to contact your bank"
+    }
+  ],
+  "louise-facebook": [
+    {
+      "start": 0,
+      "title": "Was it really Louise?"
+    },
+    {
+      "start": 7.14,
+      "title": "The word her friends noticed"
+    },
+    {
+      "start": 17.55,
+      "title": "Earlier, in Louise’s inbox"
+    },
+    {
+      "start": 29.41,
+      "title": "Locked out of Facebook"
+    },
+    {
+      "start": 39.02,
+      "title": "What we know about the takeover"
+    },
+    {
+      "start": 42.62,
+      "title": "A stranger behind a familiar profile"
+    },
+    {
+      "start": 50.13,
+      "title": "Friends reported the account"
+    },
+    {
+      "start": 59.01,
+      "title": "Nearly twenty years of photos"
+    },
+    {
+      "start": 65.35,
+      "title": "Photos with her sister"
+    },
+    {
+      "start": 75.3,
+      "title": "Who gets your reply?"
+    },
+    {
+      "start": 87.81,
+      "title": "Checking with a separate call"
+    },
+    {
+      "start": 95.62,
+      "title": "Keeping login codes private"
+    },
+    {
+      "start": 105.33,
+      "title": "Where to start if you’re locked out"
+    },
+    {
+      "start": 115.03,
+      "title": "A photo you’d hate to lose"
+    },
+    {
+      "start": 125.57,
+      "title": "Saving and checking a backup"
+    }
+  ],
+  "adelaide-atm": [
+    {
+      "start": 0,
+      "title": "The crypto ATM scam"
+    },
+    {
+      "start": 13,
+      "title": "Six hours earlier"
+    },
+    {
+      "start": 16.9,
+      "title": "A warning on her computer"
+    },
+    {
+      "start": 24.1,
+      "title": "The support number"
+    },
+    {
+      "start": 32.56,
+      "title": "It sounded like her bank"
+    },
+    {
+      "start": 38.99,
+      "title": "The invented $17,000 transfer"
+    },
+    {
+      "start": 50.45,
+      "title": "The false promise"
+    },
+    {
+      "start": 57.48,
+      "title": "The pressure to act"
+    },
+    {
+      "start": 64.25,
+      "title": "A $5,000 withdrawal"
+    },
+    {
+      "start": 69.84,
+      "title": "What the officer spotted"
+    },
+    {
+      "start": 78.78,
+      "title": "A police officer steps in"
+    },
+    {
+      "start": 83.42,
+      "title": "What happened to the $5,000"
+    },
+    {
+      "start": 95.6,
+      "title": "What a crypto ATM does"
+    },
+    {
+      "start": 109.93,
+      "title": "A warning on your screen"
+    },
+    {
+      "start": 114.89,
+      "title": "Hang up and talk to someone"
+    },
+    {
+      "start": 123.24,
+      "title": "Calling your bank"
+    }
   ]
 }

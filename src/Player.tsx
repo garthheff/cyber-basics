@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 import { Cover } from './Covers';
 import type { usePlaybackPreferences } from './playback';
-import { clock, episodeNumber, getChapters, recommendedVideo, videos, watchURL } from './videos';
+import { StoryCredit } from './StoryCredit';
+import { clock, episodeLabel, getChapters, recommendedVideo, seriesFor, watchURL } from './videos';
 import type { Episode } from './videos';
 import './player.css';
 
@@ -47,10 +48,10 @@ export default function Player({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const DetailsIcon = detailsOpen ? PanelRightClose : PanelRightOpen;
   const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
-  const number = episodeNumber(video);
   const position = checklist?.indexOf(video) ?? -1;
   const following = position < 0 ? recommendedVideo(video) : checklist?.[position + 1];
-  const nextLabel = position < 0 ? 'Recommended viewing' : 'Next on your list';
+  const nextLabel = position >= 0 ? 'Next on your list'
+    : video.source && following?.source ? 'Next story' : 'Recommended viewing';
   const setupGuide =
     video.slug === 'mfa'
       ? { path: './#mfa-apps', label: 'MFA app setup guides' }
@@ -173,7 +174,7 @@ export default function Player({
         </>
       ) : (
         <span className="recommendation">
-          <span>{position < 0 ? 'Recommended' : nextLabel}</span>
+          <span>{nextLabel === 'Recommended viewing' ? 'Recommended' : nextLabel}</span>
           {following.title}
         </span>
       )}
@@ -287,10 +288,11 @@ export default function Player({
         </div>
         <div id="video-details" className="viewer-details" hidden={!detailsOpen}>
           <div className="video-meta">
-            Episode {number} of {videos.length} <span>·</span> {clock(video.duration)}
+            {episodeLabel(video)} of {seriesFor(video).length} <span>·</span> {clock(video.duration)}
           </div>
           <h2>{video.title}</h2>
           <p>{video.description}</p>
+          <StoryCredit video={video} inPlayer onOpen={() => player.current?.pause()} />
           {setupGuide && (
             <a
               className="manager-shortcut"
