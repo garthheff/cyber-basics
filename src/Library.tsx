@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpRight,
+  ChevronDown,
   Clock3,
   Download,
   FileText,
@@ -317,6 +318,8 @@ function Info({ name, close }: { name: 'help' | 'about'; close: () => void }) {
   );
 }
 
+type OpenVideo = (video: Episode, link: HTMLAnchorElement) => void;
+
 function PlayLink({
   video,
   open,
@@ -324,7 +327,7 @@ function PlayLink({
   className,
 }: {
   video: Episode;
-  open: (video: Episode) => void;
+  open: OpenVideo;
   children: ReactNode;
   className: string;
 }) {
@@ -332,7 +335,7 @@ function PlayLink({
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.button !== 0)
       return;
     event.preventDefault();
-    open(video);
+    open(video, event.currentTarget);
   }
   return (
     <a
@@ -355,18 +358,37 @@ function Brand() {
   );
 }
 
-function Feature({ open }: { open: (video: Episode) => void }) {
+const bannerKey = 'cyber-basics.compact-banner.' + featured.slug;
+
+function readBannerPreference() {
+  try {
+    return localStorage.getItem(bannerKey) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function Feature({
+  open,
+  compact,
+  toggle,
+}: {
+  open: OpenVideo;
+  compact: boolean;
+  toggle: () => void;
+}) {
+  const toggleLabel = compact ? 'Expand banner' : 'Minimise banner';
   return (
-    <section className="feature" aria-labelledby="featured-title">
+    <section className={compact ? 'feature compact' : 'feature'} aria-labelledby="featured-title">
       <div className="feature-copy">
         <div className="eyebrow">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="m12 0 3.5 7.8L24 9l-6.3 6 1.8 8.5L12 19l-7.5 4.5L6.3 15 0 9l8.5-1.2Z" />
           </svg>
-          Start here · Episode 1
+          {compact ? 'Episode 1' : 'Start here · Episode 1'}
         </div>
         <h1 id="featured-title">
-          What makes a<br />
+          What makes a{compact ? ' ' : <br />}
           password{' '}
           <span>
             strong?
@@ -381,25 +403,37 @@ function Feature({ open }: { open: (video: Episode) => void }) {
             </svg>
           </span>
         </h1>
-        <p>{featured.description}</p>
+        {!compact && <p>{featured.description}</p>}
         <div className="feature-actions">
           <PlayLink className="watch" video={featured} open={open}>
-            <Play fill="currentColor" size={21} /> Watch video
+            <Play fill="currentColor" size={21} /> <span>Watch video</span>
           </PlayLink>
           <span>
             <Clock3 size={19} /> {clock(featured.duration)}
           </span>
         </div>
       </div>
-      <div className="feature-picture">
-        <FeatureArt />
-      </div>
+      {!compact && (
+        <div className="feature-picture">
+          <FeatureArt />
+        </div>
+      )}
+      <button
+        className="round feature-toggle"
+        aria-label={toggleLabel}
+        title={toggleLabel}
+        aria-expanded={!compact}
+        onClick={toggle}
+      >
+        <ChevronDown aria-hidden="true" />
+      </button>
     </section>
   );
 }
 
 export default function Library() {
   const playback = usePlaybackPreferences();
+  const [compact, setCompact] = useState(readBannerPreference);
   const [page, setPage] = useState<{ video: Episode | undefined; play: boolean }>(() => ({
     video: linkedVideo(),
     play: false,
@@ -413,7 +447,7 @@ export default function Library() {
   const [search, setSearch] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const opener = useRef<{ link: HTMLAnchorElement; top?: number } | null>(null);
   const results = fromChecklist ? suggested : videos.filter((video) => {
     if (topic !== 'All videos' && video.topic !== topic) return false;
     const label = [video.title, video.description, video.topic, video.keywords]
@@ -442,14 +476,25 @@ export default function Library() {
     document.title = page.video
       ? page.video.title + ' · Cyber Basics'
       : 'Cyber Basics – Everyday online safety, explained';
-    if (!page.video) opener.current?.focus({ preventScroll: true });
+    if (!page.video && opener.current) {
+      const { link, top } = opener.current;
+      link.focus({ preventScroll: true });
+      // History restores a pixel offset, but the banner above the library may now be shorter.
+      if (top !== undefined) {
+        opener.current.top = undefined;
+        const frame = requestAnimationFrame(() => {
+          window.scrollBy({ top: link.getBoundingClientRect().top - top, behavior: 'instant' });
+        });
+        return () => cancelAnimationFrame(frame);
+      }
+    }
   }, [page.video]);
   useEffect(() => {
     if (search) searchRef.current?.focus();
   }, [search]);
 
-  function openVideo(video: Episode) {
-    opener.current = document.activeElement as HTMLElement;
+  function openVideo(video: Episode, link: HTMLAnchorElement) {
+    opener.current = { link };
     history.pushState({ fromLibrary: true }, '', watchURL(video));
     setPage({ video, play: true });
   }
@@ -479,6 +524,18 @@ export default function Library() {
     setSearch(false);
     setQuery('');
   }
+  function setBannerCompact(value: boolean) {
+    if (page.video && !compact && opener.current) {
+      opener.current.top = opener.current.link.getBoundingClientRect().top;
+    }
+    setCompact(value);
+    try {
+      if (value) localStorage.setItem(bannerKey, 'true');
+      else localStorage.removeItem(bannerKey);
+    } catch {
+      // The banner still works for this visit when browser storage is blocked.
+    }
+  }
   return (
     <>
       <a className="skip" href="#videos">
@@ -500,7 +557,7 @@ export default function Library() {
         </nav>
       </header>
       <main className="wrap">
-        <Feature open={openVideo} />
+        <Feature open={openVideo} compact={compact} toggle={() => setBannerCompact(!compact)} />
         <div className="guidance" role="note" aria-label="Disclaimer">
           <InfoIcon size={21} aria-hidden="true" />
           <p>
@@ -660,6 +717,7 @@ export default function Library() {
           checklist={fromChecklist ? suggested : undefined}
           playback={playback}
           play={page.play}
+          onEnded={page.video === featured ? () => setBannerCompact(true) : undefined}
           close={closeVideo}
           next={playNext}
         />

@@ -25,6 +25,7 @@ export default function Player({
   checklist,
   playback,
   play,
+  onEnded,
   close,
   next,
 }: {
@@ -32,6 +33,7 @@ export default function Player({
   checklist?: Episode[];
   playback: ReturnType<typeof usePlaybackPreferences>;
   play: boolean;
+  onEnded?: () => void;
   close: () => void;
   next: (video: Episode) => void;
 }) {
@@ -216,6 +218,7 @@ export default function Player({
               poster={base + '.jpg'}
               aria-label={video.title}
               onPlaying={() => setStarted(true)}
+              onEnded={onEnded}
               onRateChange={(event) => setSpeed(event.currentTarget.playbackRate)}
               onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
               onError={(event) => {

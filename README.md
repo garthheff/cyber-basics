@@ -8,7 +8,9 @@ The **Safety checklist** above the [video library](https://garthheff.github.io/c
 
 The site serves its own videos, artwork and font. It has no accounts, forms, analytics or third-party players. Browsing the home page loads no video files. A shared episode link opens paused. Closing the player or hiding the tab stops playback.
 
-Speed and captions carry over between episodes. The browser saves these two preferences locally so they also apply on later visits. If storage is blocked, they last until you reload or leave the page.
+Finishing episode 1 automatically minimises the **Start here** banner. Use the arrow on the banner to minimise or expand it yourself. The play button works in either view.
+
+Speed and captions carry over between episodes. The browser remembers these settings and the banner size locally for later visits. If storage is blocked, they last until you reload or leave the page.
 
 The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
 
