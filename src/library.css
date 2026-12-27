@@ -117,6 +117,8 @@ nav {
   font-size: 29px;
   letter-spacing: -0.055em;
   font-weight: 880;
+  /* Let the name wrap if a wider fallback font would push Get help off screen. */
+  white-space: normal;
 }
 .brand img {
   display: block;

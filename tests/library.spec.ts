@@ -566,6 +566,16 @@ test('Back closes the player, Forward returns paused and preserves filters', asy
   await expectDetailsClosed(page.getByRole('dialog'));
 });
 
+test('a wider fallback font keeps the header actions on screen on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.route('**/*.woff2', route => route.abort());
+  await page.goto('./');
+  // Keep the label wide even on test machines with narrower system fonts.
+  await page.addStyleTag({ content: 'header .brand { font-family: sans-serif; letter-spacing: .12em; }' });
+  await expect(page.getByRole('button', { name: 'Get help', exact: true })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test('small screens, rotated phones and tablets fit the library and chapter navigation', async ({
   page,
 }) => {
