@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -24,6 +24,33 @@ import './player.css';
 
 type Cue = { time: number; text: string };
 
+function usePlaybackBar(player: RefObject<HTMLVideoElement | null>) {
+  const bar = useRef<HTMLDivElement>(null);
+  const timer = useRef<number>(undefined);
+  const hovering = useRef(false);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function reveal() {
+    window.clearTimeout(timer.current);
+    setHidden(false);
+    if (player.current?.paused || hovering.current) return;
+    timer.current = window.setTimeout(() => {
+      // A mouse click can leave a button focused long after the pointer moves
+      // away. Only keyboard focus or an open selector should pin the bar.
+      const media = player.current;
+      const active = document.activeElement;
+      if (!media || media.paused || media.ended || media.seeking) return;
+      if (active && bar.current?.contains(active) && (
+        active.matches(':focus-visible') || (CSS.supports('selector(:open)') && active.matches(':open'))
+      )) return;
+      setHidden(true);
+    }, 2500);
+  }
+
+  return { bar, hovering, hidden, reveal };
+}
+
 export default function Player({
   video,
   checklist,
@@ -48,6 +75,7 @@ export default function Player({
   const dialog = useRef<HTMLDialogElement>(null);
   const layout = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLVideoElement>(null);
+  const settings = usePlaybackBar(player);
   const track = useRef<HTMLTrackElement>(null);
   const [time, setTime] = useState(0);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -201,6 +229,7 @@ export default function Player({
       ref={dialog}
       className={detailsOpen ? 'viewer expanded' : 'viewer'}
       aria-label={video.title}
+      onKeyDownCapture={settings.reveal}
       onCancel={stop}
       onClick={(e) => {
         if (e.target === dialog.current) stop();
@@ -222,7 +251,14 @@ export default function Player({
         </button>
       </div>
       <div className="viewer-layout" ref={layout}>
-        <div className="player-column">
+        <div
+          className="player-column"
+          data-settings={settings.hidden && !voice.loading && !failed ? 'hidden' : 'visible'}
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'touch' && !event.buttons) settings.reveal();
+          }}
+          onPointerUp={settings.reveal}
+        >
           <div className="stage">
             <video
               ref={player}
@@ -231,8 +267,16 @@ export default function Player({
               preload={play ? 'auto' : 'metadata'}
               poster={base + '.jpg'}
               aria-label={video.title}
-              onPlaying={() => setStarted(true)}
-              onEnded={() => onWatchedChange(true)}
+              onPlaying={() => {
+                setStarted(true);
+                settings.reveal();
+              }}
+              onPause={settings.reveal}
+              onSeeked={settings.reveal}
+              onEnded={() => {
+                settings.reveal();
+                onWatchedChange(true);
+              }}
               onRateChange={(event) => setSpeed(event.currentTarget.playbackRate)}
               onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
               onError={(event) => {
@@ -261,7 +305,22 @@ export default function Player({
               </div>
             )}
           </div>
-          <div className="playback-controls" role="group" aria-label="Playback settings">
+          <div
+            className="playback-controls"
+            ref={settings.bar}
+            role="group"
+            aria-label="Playback settings"
+            onPointerEnter={(event) => {
+              settings.hovering.current = event.pointerType !== 'touch';
+              settings.reveal();
+            }}
+            onPointerLeave={() => {
+              settings.hovering.current = false;
+              settings.reveal();
+            }}
+            onFocus={settings.reveal}
+            onBlur={settings.reveal}
+          >
             <button
               aria-pressed={subtitles ?? false}
               disabled={captionsFailed}
@@ -287,7 +346,10 @@ export default function Player({
               <select
                 aria-label="Playback speed"
                 value={speed}
-                onChange={(e) => setSpeed(Number(e.target.value))}
+                onChange={(e) => {
+                  setSpeed(Number(e.target.value));
+                  settings.reveal();
+                }}
               >
                 {Array.from(new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, speed])).map((rate) => (
                   <option key={rate} value={rate}>
