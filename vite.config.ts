@@ -16,7 +16,7 @@ export default defineConfig({
           injectTo: 'head-prepend',
           attrs: {
             'http-equiv': 'Content-Security-Policy',
-            content: "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:",
+            content: "default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:",
           },
         }];
       },

@@ -2,16 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { playbackKey, watchedPrefix } from './progress';
 import { videos, type Slug } from './videos';
 
-function readPreferences(): { speed: number; captions?: boolean } {
+function readPreferences(): { speed: number; captions?: boolean; aussie: boolean } {
   try {
     const saved = JSON.parse(localStorage.getItem(playbackKey) ?? 'null');
     return {
       speed:
         typeof saved?.speed === 'number' && saved.speed >= 0.25 && saved.speed <= 4 ? saved.speed : 1,
       captions: typeof saved?.captions === 'boolean' ? saved.captions : undefined,
+      aussie: saved?.aussie === true,
     };
   } catch {
-    return { speed: 1 };
+    return { speed: 1, aussie: false };
   }
 }
 
@@ -21,24 +22,27 @@ export function usePlaybackPreferences() {
   const previous = useRef(initial);
   const [speed, setSpeed] = useState(initial.speed);
   const [captions, setCaptions] = useState(initial.captions);
+  const [aussie, setAussie] = useState(initial.aussie);
 
   useEffect(() => {
-    if (previous.current.speed === speed && previous.current.captions === captions) return;
-    previous.current = { speed, captions };
+    if (previous.current.speed === speed && previous.current.captions === captions
+      && previous.current.aussie === aussie) return;
+    previous.current = { speed, captions, aussie };
     try {
       localStorage.setItem(playbackKey, JSON.stringify(previous.current));
     } catch {
-      // Storage may be blocked. The current page still remembers both settings.
+      // Storage may be blocked. The current page still remembers these settings.
     }
-  }, [speed, captions]);
+  }, [speed, captions, aussie]);
 
   const resetPlayback = useCallback(() => {
     // A reset must not immediately save the defaults back into storage.
-    previous.current = { speed: 1, captions: false };
+    previous.current = { speed: 1, captions: false, aussie: false };
     setSpeed(1);
     setCaptions(false);
+    setAussie(false);
   }, []);
-  return { speed, setSpeed, captions, setCaptions, resetPlayback };
+  return { speed, setSpeed, captions, setCaptions, aussie, setAussie, resetPlayback };
 }
 
 // Separate entries let two tabs finish different videos without overwriting each other.

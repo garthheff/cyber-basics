@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Link2,
   ListChecks,
+  Mic,
   PanelRightClose,
   PanelRightOpen,
   Play,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Cover } from './Covers';
 import { learningGuide } from './LearningLinks';
+import { captionFile, mp4Type, useNarration, webmType } from './narration';
 import type { usePlaybackPreferences } from './playback';
 import { StoryCredit } from './StoryCredit';
 import { clock, episodeLabel, getChapters, isLearnMore, recommendedVideo, seriesFor, watchURL } from './videos';
@@ -66,7 +68,9 @@ export default function Player({
         : undefined;
   const [cues, setCues] = useState<Cue[]>([]);
   const [started, setStarted] = useState(false);
-  const { speed, setSpeed, captions: subtitles, setCaptions } = playback;
+  const { speed, setSpeed, captions: subtitles, setCaptions, aussie, setAussie } = playback;
+  const voice = useNarration(player, video.slug, play, aussie);
+  const captionsFile = captionFile(video.slug, voice.enabled);
   const [failed, setFailed] = useState(false);
   const [captionsFailed, setCaptionsFailed] = useState(false);
   const [copy, setCopy] = useState<'ready' | 'done' | 'manual'>('ready');
@@ -88,7 +92,7 @@ export default function Player({
     const text = track.current!.track;
     const show = subtitles ?? text.mode === 'showing';
     text.mode = show ? 'showing' : 'hidden';
-  }, [subtitles]);
+  }, [subtitles, captionsFile, voice.loading]);
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
@@ -111,21 +115,19 @@ export default function Player({
     };
     syncCaptions();
     media.textTracks.addEventListener('change', syncCaptions);
-    function onVisibility() {
-      if (document.hidden) media.pause();
-    }
-    document.addEventListener('visibilitychange', onVisibility);
-    // A shared link or a history navigation never starts sound by itself.
-    if (play && !document.hidden) void media.play().catch(() => {});
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
       media.textTracks.removeEventListener('change', syncCaptions);
       captions.removeEventListener('load', read);
       captions.removeEventListener('error', unavailable);
       media.pause();
       modal.close();
     };
-  }, [play, setCaptions]);
+  }, [setCaptions]);
+
+  useLayoutEffect(() => {
+    setCaptionsFailed(false);
+    setCues([]);
+  }, [captionsFile]);
 
   useEffect(() => {
     if (copy !== 'done') return;
@@ -143,13 +145,16 @@ export default function Player({
   }
   const jump = (seconds: number) => {
     const el = player.current!;
-    el.currentTime = seconds;
     setTime(seconds);
     if (layout.current?.scrollTop) {
       el.focus({ preventScroll: true });
       layout.current.scrollTop = 0;
     }
-    void el.play().catch(() => {});
+    if (voice.loading) voice.changeDuringLoad(seconds);
+    else {
+      el.currentTime = seconds;
+      void el.play().catch(() => {});
+    }
   };
   const stop = () => {
     player.current?.pause();
@@ -221,7 +226,7 @@ export default function Player({
           <div className="stage">
             <video
               ref={player}
-              controls
+              controls={!voice.loading}
               playsInline
               preload={play ? 'auto' : 'metadata'}
               poster={base + '.jpg'}
@@ -232,19 +237,20 @@ export default function Player({
               onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
               onError={(event) => {
                 // React also reports a skipped MP4 source here, before WebM loads.
-                if (event.target === event.currentTarget) setFailed(true);
+                if (event.target !== event.currentTarget) return;
+                if (voice.enabled) voice.setUnavailable(true);
+                else setFailed(true);
               }}
             >
-              <source src={base + '.mp4'} type='video/mp4; codecs="avc1.64001f, mp4a.40.2"' />
-              <source
-                src={base + '.webm'}
-                type='video/webm; codecs="vp9, opus"'
-                onError={() => setFailed(true)}
-              />
-              <track ref={track} kind="captions" label="English" srcLang="en" src={base + '.vtt'} />
+              {!voice.enabled && <>
+                <source src={base + '.mp4'} type={mp4Type} />
+                <source src={base + '.webm'} type={webmType} onError={() => setFailed(true)} />
+              </>}
+              <track ref={track} kind="captions" label="English" srcLang="en" src={captionsFile} />
             </video>
-            {!started && !failed && (
-              <button className="start-video" onClick={() => jump(0)}>
+            {voice.loading && <div className="preparing-voice" role="status">Loading Aussie narration…</div>}
+            {!started && !failed && !voice.loading && (
+              <button className="start-video" onClick={() => jump(player.current?.currentTime ?? 0)}>
                 <Play size={22} fill="currentColor" /> Play video
               </button>
             )}
@@ -290,6 +296,24 @@ export default function Player({
                 ))}
               </select>
             </label>
+            <button
+              className="narration"
+              aria-label="Aussie narration"
+              aria-pressed={voice.enabled}
+              aria-busy={voice.loading}
+              onClick={() => {
+                setFailed(false);
+                voice.setUnavailable(false);
+                setAussie(!voice.enabled);
+              }}
+            >
+              <Mic size={17} aria-hidden="true" />
+              Aussie narration
+              <span className="voice-state" role="status">
+                {voice.unavailable ? 'Unavailable' : voice.enabled ? 'On' : 'Off'}
+              </span>
+              <span className="voice-switch" aria-hidden="true" />
+            </button>
           </div>
         </div>
         <div id="video-details" className="viewer-details" hidden={!detailsOpen}>

@@ -248,12 +248,28 @@
   margin-top: 8px;
   text-overflow: ellipsis;
 }
-.download-files, .download-files a {
+.download-voice {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 14px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.download-voice input { margin: 0; accent-color: var(--purple); flex: none; width: 20px; height: 20px; }
+.download-files, .download-files a, .download-files button {
   display: flex;
   align-items: center;
 }
 .download-files { flex-wrap: wrap; gap: 0 24px; margin-top: 8px; }
-.download-files a { min-height: 44px; gap: 7px; }
+.download-files a, .download-files button { min-height: 44px; gap: 7px; }
+.download-files button {
+  color: #5936a6;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 670;
+}
+.download-files button:disabled { cursor: progress; text-decoration: none; }
 @media (max-width: 760px) {
   .site-info {
     display: block;

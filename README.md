@@ -10,7 +10,7 @@ The [Australian shows](https://garthheff.github.io/cyber-basics/#australian-crea
 
 Choose **Feeling overwhelmed? Watch one video at a time** for a shorter view. Start with one video, finish it or choose **Mark watched** to unlock the next one, and replay any finished videos. Existing watched ticks count. Select **Show full library** to browse everything again. The browser remembers the viewing mode. Help and trusted sources remain available in both views.
 
-Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
+Each video opens centred with the details panel hidden. Adjust **Speed** or turn on **Captions** just below the video. **Aussie narration** switches to the Australian recording at the same point in the story. Turn it off to hear the original, which is the default. The alternate version may take a moment to load. Choose **Show details** for chapters, the transcript and a link to share the episode. The homepage links to Scamwatch, the Australian Cyber Security Centre and Have I Been Pwned for further help.
 
 The **Safety checklist** above the [video library](https://garthheff.github.io/cyber-basics/#videos) lists the episode numbers for each question. Tick a topic you already know to hide its videos. Untick it to restore those episodes in their original order. The player follows the remaining list. Answers stay on the current page and clear on reload.
 
@@ -20,11 +20,11 @@ Videos get a small green tick when playback reaches the end. You can also select
 
 The homepage features the first unwatched episode in release order, skipping topics you’ve ticked on the checklist. **Watch next** keeps using those answers while you search or browse by topic. The arrow minimises or expands just that episode’s banner. Once you’ve covered the remaining topics, you can review your checklist. If every video is marked as watched, the banner links back to the library for replays.
 
-Speed and captions carry over between episodes. The browser saves these settings, watched ticks, viewing mode and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page. Choose **Clear my saved progress** in the footer or on the [Privacy page](https://garthheff.github.io/cyber-basics/?info#privacy) to remove just these settings and reset the current checklist, search and viewing path. The confirmation explains what will change. This leaves browsing history and other sites' data alone.
+Speed, captions and narration carry over between episodes. The browser saves these settings, watched ticks, viewing mode and individual banner sizes locally for later visits. If storage is blocked, they last until you reload or leave the page. Choose **Clear my saved progress** in the footer or on the [Privacy page](https://garthheff.github.io/cyber-basics/?info#privacy) to remove just these settings and reset the current checklist, search and viewing path. The confirmation explains what will change. This leaves browsing history and other sites' data alone.
 
 ## Using the videos
 
-Cyber Basics videos are free to show, download and share for non-commercial educational purposes. Commercial use is not permitted. This permission covers material we own. See the [terms of use and educational downloads](https://garthheff.github.io/cyber-basics/?info#terms) for examples and links to each video and its English captions.
+Cyber Basics videos are free to show, download and share for non-commercial educational purposes. Commercial use is not permitted. This permission covers material we own. See the [terms of use and educational downloads](https://garthheff.github.io/cyber-basics/?info#terms) to select a video, choose the original or Aussie narration and download the matching English captions.
 
 The [About us page](https://garthheff.github.io/cyber-basics/?info#about) explains how we use AI-generated narration and adapt published reports. GitHub issues are public. Use them only for non-sensitive corrections and leave out personal information.
 
@@ -59,6 +59,12 @@ python3 scripts/posters.py
 The library uses files named `example.mp4`, `example.webm`, `example.vtt` and `example.jpg` in `public/videos/`. MP4 is the preferred format and WebM supports browsers without H.264. Each viewer loads one version. The poster is a still from the opening scene.
 
 Append new videos to the end of their series so earlier numbers stay the same. Add the chapter titles and start times in seconds to `src/chapters.json`. Add the description, duration, topic, search terms and recommendation to `src/videos.ts` and the illustration to `src/Covers.tsx`. Each Real Story also requires a publisher, original report URL and short source note. Distinguish the incident date from the report date. Link the new video to a relevant question in `src/SafetyChecklist.tsx`. The player uses the same WebVTT cues for captions and the transcript. Check the start and end of each spoken section before publishing.
+
+### Australian soundtracks
+
+After encoding both original files, run `python3 scripts/aussie.py example --review /path/to/review` with Python 3.12+, FFmpeg and ffprobe. Supply the final stereo mix at `mixes/example.wav` in the review directory. If the words or timing differ, supply `videos/example.vtt` there too and include the slug in `ownCaptions` in `src/narration.ts`. The default review directory is `outputs/narration-review`. Use `--all` to rebuild the entire published catalogue.
+
+The small files in `public/aussie/` contain the alternate audio, container information and offsets into the original picture. Rebuild them whenever you change either original video file. The script checks picture bytes, timestamps and decoded audio before saving. The browser prepares one native video on demand, so volume, speed and seeking stay together. If the alternate file is unavailable, the player falls back to the original.
 
 ## Test and publish
 

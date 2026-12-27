@@ -4,7 +4,8 @@ import {
   FileText, LifeBuoy, RotateCcw, ShieldCheck, X,
 } from 'lucide-react';
 import { clearSavedProgress } from './progress';
-import { episodeLabel, videos } from './videos';
+import { australianVideo, captionFile } from './narration';
+import { episodeLabel, videos, type Slug } from './videos';
 
 const sections = [
   { id: 'about', label: 'About us', icon: BookOpen },
@@ -72,8 +73,8 @@ function ClearProgress({ onClearProgress }: ResetProps) {
             <span className="reset-symbol"><RotateCcw aria-hidden="true" size={25} /></span>
             <h2 id="reset-heading">Clear your saved progress?</h2>
             <div id="reset-description">
-              <p>This removes your watched ticks and resets your viewing path, banner sizes, captions
-                and playback speed. It also clears your current search and checklist.</p>
+              <p>This removes your watched ticks and resets your viewing path, banner sizes, narration,
+                captions and playback speed. It also clears your current search and checklist.</p>
               <p>Only Cyber Basics in this browser will change. <strong>You can’t undo this.</strong></p>
             </div>
             <div className="reset-actions">
@@ -105,6 +106,61 @@ export function SiteFooter({ onClearProgress }: Partial<ResetProps>) {
   );
 }
 
+function DownloadFiles({ slug }: { slug: Slug }) {
+  const [aussie, setAussie] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const pending = useRef<AbortController | null>(null);
+  const filename = 'Cyber-Basics-' + slug + (aussie ? '-aussie' : '');
+  useEffect(() => () => pending.current?.abort(), [slug, aussie]);
+
+  async function download() {
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus('loading');
+    try {
+      const blob = await australianVideo(slug, 'mp4', controller.signal);
+      if (controller.signal.aborted) return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename + '.mp4';
+      link.click();
+      // Allow the browser time to start saving the file.
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      setStatus('idle');
+    } catch {
+      if (!controller.signal.aborted) setStatus('failed');
+    }
+  }
+
+  return (
+    <>
+      <label className="download-voice">
+        <input type="checkbox" checked={aussie} onChange={(e) => {
+          setAussie(e.target.checked);
+          setStatus('idle');
+        }} />
+        Use Aussie narration for this download
+      </label>
+      <div className="download-files">
+        {aussie ? (
+          <button type="button" disabled={status === 'loading'} onClick={download}>
+            <Download size={18} aria-hidden="true" />
+            {status === 'loading' ? 'Preparing video…' : 'Aussie video (MP4)'}
+          </button>
+        ) : (
+          <a href={'./videos/' + slug + '.mp4'} download={filename + '.mp4'}>
+            <Download size={18} aria-hidden="true" /> Video (MP4)
+          </a>
+        )}
+        <a href={captionFile(slug, aussie)} download={filename + '.vtt'}>
+          <Download size={18} aria-hidden="true" /> English captions (VTT)
+        </a>
+      </div>
+      {status === 'failed' && <p role="alert">We couldn’t load the Aussie recording. Try again or untick the box for the original.</p>}
+    </>
+  );
+}
+
 function EducationalDownloads() {
   const [selection, setSelection] = useState('');
   const episode = videos.find((item) => item.slug === selection);
@@ -118,16 +174,7 @@ function EducationalDownloads() {
           <option key={item.slug} value={item.slug}>{episodeLabel(item)} · {item.title}</option>
         ))}
       </select>
-      {episode && (
-        <div className="download-files">
-          <a href={'./videos/' + episode.slug + '.mp4'} download={'Cyber-Basics-' + episode.slug + '.mp4'}>
-            <Download size={18} aria-hidden="true" /> Video (MP4)
-          </a>
-          <a href={'./videos/' + episode.slug + '.vtt'} download={'Cyber-Basics-' + episode.slug + '.vtt'}>
-            <Download size={18} aria-hidden="true" /> English captions (VTT)
-          </a>
-        </div>
-      )}
+      {episode && <DownloadFiles key={episode.slug} slug={episode.slug} />}
     </details>
   );
 }
@@ -206,7 +253,7 @@ export function SiteInfo() {
             <h3>What stays in this browser</h3>
             <ul>
               <li><strong>Between visits</strong> we save which videos you’ve watched, your viewing mode,
-                banner sizes, playback speed and caption setting.</li>
+                banner sizes, narration choice, playback speed and caption setting.</li>
               <li><strong>For this visit</strong> your search and checklist answers stay on the page.
                 Reloading the page clears them.</li>
             </ul>
