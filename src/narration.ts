@@ -1,8 +1,12 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { Slug } from './videos';
+import builtInAussie from './builtInAussie.json' with { type: 'json' };
 
 export const mp4Type = 'video/mp4; codecs="avc1.64001f, mp4a.40.2"';
 export const webmType = 'video/webm; codecs="vp9, opus"';
+
+// These episodes already have Australian narration in the video itself.
+export const aussieOnly = (slug: Slug) => builtInAussie.includes(slug);
 
 // These alternate recordings have small timing or wording changes.
 const ownCaptions = new Set<Slug>([
@@ -65,11 +69,12 @@ export async function australianVideo(slug: Slug, format: 'mp4' | 'webm', signal
 export function useNarration(
   player: RefObject<HTMLVideoElement | null>, slug: Slug, play: boolean, requested: boolean,
 ) {
+  const fixed = aussieOnly(slug);
   const [unavailable, setUnavailable] = useState(false);
-  const [loading, setLoading] = useState(requested);
+  const [loading, setLoading] = useState(requested && !fixed);
   const prepared = useRef('');
   const pending = useRef<{ time: number; playing: boolean } | null>({ time: 0, playing: play });
-  const enabled = requested && !unavailable;
+  const enabled = requested && !fixed && !unavailable;
 
   useLayoutEffect(() => {
     const onVisibility = () => {
@@ -136,5 +141,5 @@ export function useNarration(
     }
   }
 
-  return { enabled, loading, unavailable, setUnavailable, changeDuringLoad };
+  return { fixed, enabled, loading, unavailable, setUnavailable, changeDuringLoad };
 }

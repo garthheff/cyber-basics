@@ -699,7 +699,7 @@
     padding-inline: 12px;
   }
 }
-@media (max-width: 875px) {
+@media (max-width: 975px) {
   .shelf-header nav {
     height: 66px;
     gap: 14px;
@@ -1188,13 +1188,13 @@
     flex-wrap: wrap;
   }
 }
-.shelf-page #real-stories + #learn-more {
+.shelf-page .rack + #learn-more {
   padding-top: 26px;
   margin-top: 31px;
   border-top: 1px solid #d8d4ca;
 }
 @media (max-width: 640px) {
-  .shelf-page #real-stories + #learn-more {
+  .shelf-page .rack + #learn-more {
     padding-top: 17px;
     margin-top: 23px;
   }

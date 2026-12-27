@@ -1,7 +1,7 @@
 import chapters from './chapters.json' with { type: 'json' };
 
 export type Slug = keyof typeof chapters;
-export const topics = ['All videos', 'Real Stories', 'Passwords', 'Scams', 'Privacy & security', 'Learn more'] as const;
+export const topics = ['All videos', 'Real Stories', 'Passwords', 'Scams', 'Privacy & security', 'Kids & teens', 'Learn more'] as const;
 export type Topic = (typeof topics)[number];
 
 export type StorySource = {
@@ -562,6 +562,36 @@ export const stories: (Episode & { source: StorySource })[] = [
   },
 ];
 
+export const youth: Episode[] = [
+  {
+    slug: 'youth-robux',
+    title: 'Free Robux? Check before you sign in',
+    description: 'Kai has one minute to claim free Robux. Can he spot the fake sign-in page before he gives away his Roblox password?',
+    duration: 60,
+    topic: 'Kids & teens',
+    color: '#88dfde',
+    keywords: 'Roblox free Robux generator scam fake login gaming account support',
+  },
+  {
+    slug: 'youth-gaming',
+    title: 'Keep it a secret? A gaming warning sign',
+    description: 'A new teammate sends Riley a gift and asks to chat privately. See how Riley gets help from Dad.',
+    duration: 45,
+    topic: 'Kids & teens',
+    color: '#ffc8a5',
+    keywords: 'games online gaming private chat unsafe contact gifts secrets report block trusted adult',
+  },
+  {
+    slug: 'youth-group-chat',
+    title: 'What if the group chat turns on a friend?',
+    description: 'Someone shares a recording to make fun of Mia. Zac finds a way to help his friend without spreading it further.',
+    duration: 60,
+    topic: 'Kids & teens',
+    color: '#a3d5ff',
+    keywords: 'group chat cyberbullying school support friend reporting eSafety',
+  },
+];
+
 export const learnMore: Episode[] = [
   {
     slug: 'learn-more',
@@ -584,7 +614,8 @@ export const learnMore: Episode[] = [
 ];
 
 export const isLearnMore = (episode: Episode) => episode.topic === 'Learn more';
-export const videos: Episode[] = [...lessons, ...stories, ...learnMore];
+export const isYouth = (episode: Episode) => episode.topic === 'Kids & teens';
+export const videos: Episode[] = [...lessons, ...stories, ...youth, ...learnMore];
 
 // Follow the closing lesson, independently of release order.
 const followUps: Record<Slug, Slug> = {
@@ -633,6 +664,9 @@ const followUps: Record<Slug, Slug> = {
   'real-family': 'real-appeal',
   'real-appeal': 'real-canberra',
   'real-canberra': 'scam-help',
+  'youth-robux': 'youth-gaming',
+  'youth-gaming': 'youth-group-chat',
+  'youth-group-chat': 'social-safety',
   'learn-more': 'australian-creators',
   'australian-creators': 'footy-tickets',
 };
@@ -642,10 +676,11 @@ export const recommendedVideo = (episode: Episode) =>
 
 export const featured = videos[0];
 export const seriesFor = (episode: Episode): Episode[] =>
-  isLearnMore(episode) ? learnMore : episode.source ? stories : lessons;
+  isLearnMore(episode) ? learnMore : isYouth(episode) ? youth : episode.source ? stories : lessons;
 export const episodeNumber = (episode: Episode) => seriesFor(episode).indexOf(episode) + 1;
 export const episodeLabel = (episode: Episode) =>
-  isLearnMore(episode) ? 'Learn more' : (episode.source ? 'Real Story ' : 'Episode ') + episodeNumber(episode);
+  isLearnMore(episode) ? 'Learn more'
+    : (isYouth(episode) ? 'Youth ' : episode.source ? 'Real Story ' : 'Episode ') + episodeNumber(episode);
 export const getChapters = (episode: Episode) => chapters[episode.slug];
 export const clock = (seconds: number) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');

@@ -181,3 +181,51 @@ test('cancelling while the new audio loads never restarts an old episode', async
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(42, 1);
 });
+
+const builtInEpisodes = ['youth-robux', 'youth-gaming', 'youth-group-chat'];
+
+test('built-in Australian voices play directly and keep the saved voice choice for other videos', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  await page.goto('./?watch=boat-invoice');
+  await expectNarration(page, false);
+  await narration(page).click();
+  await expectNarration(page, true);
+
+  const alternateRequests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/aussie/')) alternateRequests.push(request.url());
+  });
+  for (const slug of builtInEpisodes) {
+    await page.goto('./?watch=' + slug);
+    await showPlaybackSettings(page);
+    await expect(narration(page)).toHaveCount(0);
+    await expect(page.getByText('Aussie narration only')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.playback-controls .share-episode')).toBeInViewport({ ratio: 1 });
+    const film = page.locator('video');
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentSrc)).toContain('/videos/' + slug + '.');
+    await expect(film).toHaveJSProperty('paused', true);
+    await expect(page.locator('track')).toHaveAttribute('src', './videos/' + slug + '.vtt');
+  }
+  expect(alternateRequests).toEqual([]);
+  await page.goto('./?watch=boat-invoice');
+  await expectNarration(page, true);
+});
+
+test('teaching downloads use the existing Australian track for the three youth videos', async ({ page }) => {
+  await page.goto('./?info#terms');
+  await page.getByText('Download a video for teaching').click();
+  const picker = page.getByLabel('Choose a video');
+  const checkbox = page.getByLabel('Use Aussie narration for this download');
+  await picker.selectOption('boat-invoice');
+  await checkbox.check();
+  for (const slug of builtInEpisodes) {
+    await picker.selectOption(slug);
+    await expect(checkbox).toHaveCount(0);
+    await expect(page.getByText('This video is available with Australian narration only.')).toBeVisible();
+    for (const ext of ['mp4', 'vtt']) {
+      await expect(page.locator('[download$=".' + ext + '"]')).toHaveAttribute('href', './videos/' + slug + '.' + ext);
+    }
+  }
+  await picker.selectOption('boat-invoice');
+  await expect(checkbox).not.toBeChecked();
+});

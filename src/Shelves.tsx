@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   Compass,
   GraduationCap,
+  Gamepad2,
   Menu,
   Newspaper,
   Play,
@@ -28,6 +29,7 @@ import SafetyChecklist from './SafetyChecklist';
 import {
   lessons,
   stories,
+  youth,
   learnMore,
   episodeLabel,
   clock,
@@ -58,6 +60,7 @@ const groups: ShelfInfo[] = [
     episodes: stories,
     icon: Newspaper,
   },
+  { id: 'kids-teens', title: 'Kids & teens', history: 'Watched youth videos', episodes: youth, icon: Gamepad2 },
   { id: 'learn-more', title: 'Learn more', history: 'Watched videos', episodes: learnMore, icon: Compass },
 ];
 const jump = () => location.hash.slice(1);

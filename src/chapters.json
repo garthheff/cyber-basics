@@ -2444,5 +2444,83 @@
       "start": 70,
       "title": "Share one thing you learnt"
     }
+  ],
+  "youth-robux": [
+    {
+      "start": 0,
+      "title": "A timer starts"
+    },
+    {
+      "start": 10,
+      "title": "The lookalike page"
+    },
+    {
+      "start": 20,
+      "title": "What could you lose?"
+    },
+    {
+      "start": 30,
+      "title": "Report the offer"
+    },
+    {
+      "start": 40,
+      "title": "If you already signed in"
+    },
+    {
+      "start": 50,
+      "title": "Get your account back"
+    }
+  ],
+  "youth-gaming": [
+    {
+      "start": 0,
+      "title": "The warning sign"
+    },
+    {
+      "start": 5.6,
+      "title": "How they met"
+    },
+    {
+      "start": 9.9,
+      "title": "A gift and a request"
+    },
+    {
+      "start": 15,
+      "title": "Riley tells Dad"
+    },
+    {
+      "start": 25,
+      "title": "Report and block"
+    },
+    {
+      "start": 35,
+      "title": "How to ask for help"
+    }
+  ],
+  "youth-group-chat": [
+    {
+      "start": 0,
+      "title": "The class chat"
+    },
+    {
+      "start": 10,
+      "title": "Before you react"
+    },
+    {
+      "start": 20,
+      "title": "Check in privately"
+    },
+    {
+      "start": 30,
+      "title": "Ask a teacher for help"
+    },
+    {
+      "start": 40,
+      "title": "Report the messages"
+    },
+    {
+      "start": 50,
+      "title": "When to contact eSafety"
+    }
   ]
 }

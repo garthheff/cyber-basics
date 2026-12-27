@@ -4,7 +4,7 @@ import {
   FileText, LifeBuoy, RotateCcw, ShieldCheck, X,
 } from 'lucide-react';
 import { clearSavedProgress } from './progress';
-import { australianVideo, captionFile } from './narration';
+import { aussieOnly, australianVideo, captionFile } from './narration';
 import { episodeLabel, videos, type Slug } from './videos';
 
 const sections = [
@@ -134,13 +134,17 @@ function DownloadFiles({ slug }: { slug: Slug }) {
 
   return (
     <>
-      <label className="download-voice">
-        <input type="checkbox" checked={aussie} onChange={(e) => {
-          setAussie(e.target.checked);
-          setStatus('idle');
-        }} />
-        Use Aussie narration for this download
-      </label>
+      {aussieOnly(slug) ? (
+        <p>This video is available with Australian narration only.</p>
+      ) : (
+        <label className="download-voice">
+          <input type="checkbox" checked={aussie} onChange={(e) => {
+            setAussie(e.target.checked);
+            setStatus('idle');
+          }} />
+          Use Aussie narration for this download
+        </label>
+      )}
       <div className="download-files">
         {aussie ? (
           <button type="button" disabled={status === 'loading'} onClick={download}>

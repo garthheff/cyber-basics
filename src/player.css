@@ -240,6 +240,14 @@ video::cue {
   gap: 6px;
 }
 .playback-controls .narration[aria-pressed='true'] { text-decoration: none; }
+.player-actions span.narration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 4px;
+  color: #dfdbe9;
+  font-size: 13px;
+}
 .voice-state {
   font-size: 13px;
   margin-left: 3px;

@@ -4,11 +4,13 @@
 
 The original lessons follow Sam and Margaret, fictional characters who encounter everyday online safety problems. The separately numbered [Real Stories](https://garthheff.github.io/cyber-basics/#real-stories) series retells Australian incidents reported by the ABC, Scamwatch, police and consumer protection agencies. Each story links to its original source on the card and in the player. Both series follow release order and offer general guidance.
 
+[Kids & teens](https://garthheff.github.io/cyber-basics/#kids-teens) covers free Robux scams, unsafe requests in games and helping a friend in a group chat. These three videos have built-in Australian narration.
+
 [Learn more and get more involved](https://garthheff.github.io/cyber-basics/#learn-more) introduces Darknet Diaries, Scammer Payback, John Hammond and Be Connected. Choose a podcast, watch a video or find a free online presentation for older Australians. Find the providers under **Podcasts, talks and more videos**.
 
 The [Australian shows](https://garthheff.github.io/cyber-basics/#australian-creators) episode introduces Girls Talk Cyber, Anatomy of a Scam and Troy Hunt’s Weekly Update. Each Learn more episode has its own links in the library and a shortcut in the player.
 
-Browse **Lessons**, **Real Stories** and **Learn more**. Use the arrows or swipe to move through a shelf. **See all** expands the whole shelf in place, including its watched videos.
+Browse **Lessons**, **Real Stories**, **Kids & teens** and **Learn more**. Use the arrows or swipe to move through a shelf. **See all** expands the whole shelf in place, including its watched videos.
 
 Choose **One at a time** for a shorter view. Start with one video, finish it or choose **Mark watched** to unlock the next one, and replay any finished videos. Existing watched ticks count. Select **Show full library** to browse everything again. The browser remembers the viewing mode. Help and trusted sources remain available in both views.
 
@@ -64,7 +66,7 @@ Append new videos to the end of their series so earlier numbers stay the same. A
 
 ### Australian soundtracks
 
-After encoding both original files, run `python3 scripts/aussie.py example --review /path/to/review` with Python 3.12+, FFmpeg and ffprobe. Supply the final stereo mix at `mixes/example.wav` in the review directory. If the words or timing differ, supply `videos/example.vtt` there too and include the slug in `ownCaptions` in `src/narration.ts`. The default review directory is `outputs/narration-review`. Use `--all` to rebuild the entire published catalogue.
+After encoding both original files, run `python3 scripts/aussie.py example --review /path/to/review` with Python 3.12+, FFmpeg and ffprobe. Supply the final stereo mix at `mixes/example.wav` in the review directory. If the words or timing differ, supply `videos/example.vtt` there too and include the slug in `ownCaptions` in `src/narration.ts`. The default review directory is `outputs/narration-review`. Use `--all` to rebuild every alternate soundtrack. For videos released with Australian narration only, add the slug to `src/builtInAussie.json` instead. The player, downloads and build script will use the existing audio.
 
 The small files in `public/aussie/` contain the alternate audio, container information and offsets into the original picture. Rebuild them whenever you change either original video file. The script checks picture bytes, timestamps and decoded audio before saving. The browser prepares one native video on demand, so volume, speed and seeking stay together. If the alternate file is unavailable, the player falls back to the original.
 

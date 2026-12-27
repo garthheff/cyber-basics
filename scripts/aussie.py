@@ -168,15 +168,18 @@ def build(slug, review):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slugs", nargs="*", help="Public episode slugs")
-    parser.add_argument("--all", action="store_true", help="Build all published episodes")
+    parser.add_argument("--all", action="store_true", help="Build all published alternate soundtracks")
     parser.add_argument("--review", type=Path, default=ROOT / "outputs/narration-review")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
     if args.all == bool(args.slugs) or args.jobs < 1:
         parser.error("Choose --all or episode slugs, and use a positive job count")
     published = json.loads((ROOT / "src/chapters.json").read_text())
-    slugs = list(published) if args.all else list(dict.fromkeys(args.slugs))
+    built_in = set(json.loads((ROOT / "src/builtInAussie.json").read_text()))
+    slugs = [s for s in published if s not in built_in] if args.all else list(dict.fromkeys(args.slugs))
     for slug in slugs:
+        if slug in built_in:
+            parser.error(f"Australian narration is already in the video: {slug}")
         if slug not in published or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
             parser.error(f"Unknown public episode: {slug}")
         for ext in ("mp4", "webm", "vtt"):

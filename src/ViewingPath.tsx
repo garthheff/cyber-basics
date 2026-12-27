@@ -5,7 +5,7 @@ import type { Step } from './pathSteps';
 import { pathKey } from './progress';
 import './viewingPath.css';
 
-export const librarySections = ['#videos', '#real-stories', '#learn-more', '#creator-links', '#australian-creators', '#guides', '#resources', '#password-managers', '#mfa-apps'];
+export const librarySections = ['#videos', '#real-stories', '#kids-teens', '#learn-more', '#creator-links', '#australian-creators', '#guides', '#resources', '#password-managers', '#mfa-apps'];
 
 export function useViewingPath() {
   const [guided, setGuided] = useState(() => {

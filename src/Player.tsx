@@ -521,22 +521,28 @@ export default function Player({
                 </select>
               </label>
               <div className="player-actions">
-                <button
-                  className="narration"
-                  aria-label="Aussie narration"
-                  aria-pressed={voice.enabled}
-                  aria-busy={voice.loading}
-                  onClick={() => {
-                    setFailed(false);
-                    voice.setUnavailable(false);
-                    setAussie(!voice.enabled);
-                  }}
-                >
-                  <Mic size={17} aria-hidden="true" />
-                  <span>{voice.unavailable ? 'Aussie unavailable' : 'Aussie narration'}</span>
-                  {!voice.unavailable && <span className="voice-state">{voice.enabled ? 'On' : 'Off'}</span>}
-                  <span className="voice-switch" aria-hidden="true" />
-                </button>
+                {voice.fixed ? (
+                  <span className="narration">
+                    <Mic size={17} aria-hidden="true" /> Aussie narration only
+                  </span>
+                ) : (
+                  <button
+                    className="narration"
+                    aria-label="Aussie narration"
+                    aria-pressed={voice.enabled}
+                    aria-busy={voice.loading}
+                    onClick={() => {
+                      setFailed(false);
+                      voice.setUnavailable(false);
+                      setAussie(!voice.enabled);
+                    }}
+                  >
+                    <Mic size={17} aria-hidden="true" />
+                    <span>{voice.unavailable ? 'Aussie unavailable' : 'Aussie narration'}</span>
+                    {!voice.unavailable && <span className="voice-state">{voice.enabled ? 'On' : 'Off'}</span>}
+                    <span className="voice-switch" aria-hidden="true" />
+                  </button>
+                )}
                 {shareButtons}
               </div>
             </div>

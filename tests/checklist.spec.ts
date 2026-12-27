@@ -26,6 +26,9 @@ const groups = [
   ['real-broome', 'real-sylvie'],
   ['real-payday', 'real-recovery'],
   ['real-tipsy', 'real-flood', 'real-family', 'real-appeal', 'real-canberra'],
+  ['youth-robux'],
+  ['youth-gaming'],
+  ['youth-group-chat'],
   ['learn-more', 'australian-creators'],
 ];
 
@@ -94,10 +97,10 @@ test('a folded checklist keeps its filter when browsing shelves and can be clear
   await checklistToggle(page).click();
   const mfa = page.getByRole('checkbox').nth(1);
   await mfa.check();
-  await page.getByRole('button', { name: 'View 46 videos' }).click();
+  await page.getByRole('button', { name: `View ${all.length - 1} videos` }).click();
   await expect(checklistToggle(page)).toBeFocused();
   await expect(checklistToggle(page)).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.shelf-filter')).toContainText('Showing 46 videos');
+  await expect(page.locator('.shelf-filter')).toContainText(`Showing ${all.length - 1} videos`);
   await page.locator('#shelf-jumps a[href="#real-stories"]').click();
   await expect(page.locator('#real-stories-heading')).toBeInViewport();
   await expectVideos(page, all.filter((slug) => slug !== 'mfa'));

@@ -12,6 +12,7 @@ export const sections: { title: string; slugs: Slug[] }[] = [
   { title: 'Make and receive payments', slugs: ['wallet-payments', 'payid-upgrade', 'mattress-sale', 'unexpected-deposit', 'boat-invoice'] },
   { title: 'Look after your devices', slugs: ['real-sylvie', 'adelaide-atm', 'real-broome'] },
   { title: 'Question upfront fees', slugs: ['real-payday', 'real-recovery'] },
+  { title: 'Stay safe in games and group chats', slugs: ['youth-robux', 'youth-gaming', 'youth-group-chat'] },
   { title: 'Check a charity or fundraiser', slugs: ['real-tipsy', 'real-flood', 'real-family', 'real-appeal', 'real-canberra'] },
 ];
 

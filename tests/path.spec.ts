@@ -75,7 +75,7 @@ test('the path shows one video and unlocks the next only after watching or marki
   await leave(page).click();
   await expect(page.locator('.spotlight')).toHaveAttribute('href', '?watch=password-safety');
   await page.reload();
-  await expect(page.locator('section.rack')).toHaveCount(3);
+  await expect(page.locator('section.rack')).toHaveCount(4);
   await expect(page.locator('.rack-archive')).toHaveCount(0);
 });
 
@@ -154,7 +154,7 @@ test('the last step signals completion and keeps the full library a click away',
   await expect(page.getByRole('heading', { name: /You’ve watched all/ })).toBeVisible();
   await page.getByRole('link', { name: 'Browse videos' }).click();
   await expect(page.locator('#videos-heading')).toBeInViewport();
-  await expect(page.locator('.rack-archive')).toHaveCount(3);
+  await expect(page.locator('.rack-archive')).toHaveCount(4);
   for (const toggle of await page.locator('.archive-head').all()) await toggle.click();
   await expect(page.locator('[data-items="watched"] article')).toHaveCount(videos.length);
 });

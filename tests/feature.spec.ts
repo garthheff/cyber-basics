@@ -193,7 +193,7 @@ test('the last unwatched episode leads to a completion message even after reload
   await page.reload();
   await expect(completion).toContainText('You’ve watched every video.');
   await expect(page.locator('.spotlight')).toHaveCount(0);
-  await expect(page.locator('.archive-head')).toHaveCount(3);
+  await expect(page.locator('.archive-head')).toHaveCount(4);
   for (const toggle of await page.locator('.archive-head').all()) await toggle.click();
   await expect(page.locator('article .rack-tick[aria-pressed="true"]')).toHaveCount(videos.length);
   await checklist(page).click();

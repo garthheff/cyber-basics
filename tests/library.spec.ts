@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { getChapters, isLearnMore, videos } from '../src/videos';
+import { getChapters, isLearnMore, isYouth, videos } from '../src/videos';
 import { showPlaybackSettings } from './playback-menu';
 
 async function expectDetailsClosed(dialog: Locator) {
@@ -54,6 +54,7 @@ test('home shows a preview of each shelf and makes no media or off-site requests
   await expect(page.locator('.spotlight h2')).toHaveText(videos[0].title);
   await expect(page.locator('#videos article')).toHaveCount(4);
   await expect(page.locator('#real-stories article')).toHaveCount(4);
+  await expect(page.locator('#kids-teens article')).toHaveCount(3);
   await expect(page.locator('#learn-more article')).toHaveCount(2);
   await expect(page.locator('.spot-art image')).toHaveAttribute(
     'href',
@@ -124,7 +125,8 @@ test('See all expands each shelf in place and keeps every video in creation orde
     'real-appeal',
     'real-canberra',
   ];
-  const creationOrder = [...lessonOrder, ...storyOrder, 'learn-more', 'australian-creators'];
+  const youthOrder = ['youth-robux', 'youth-gaming', 'youth-group-chat'];
+  const creationOrder = [...lessonOrder, ...storyOrder, ...youthOrder, 'learn-more', 'australian-creators'];
   const lessons = page.locator('#videos');
   const stories = page.locator('#real-stories');
   await lessons.getByRole('button', { name: 'See all' }).click();
@@ -172,7 +174,7 @@ for (const episode of videos) {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto('./');
-      if (!isLearnMore(episode)) {
+      if (!isLearnMore(episode) && !isYouth(episode)) {
         const shelf = page.locator(episode.source ? '#real-stories' : '#videos');
         await shelf.getByRole('button', { name: 'See all' }).click();
       }
@@ -493,6 +495,9 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['mygov-warning', 'real-footscray'],
     ['payid-upgrade', 'unexpected-deposit'],
     ['unexpected-deposit', 'bank-callback'],
+    ['youth-robux', 'youth-gaming'],
+    ['youth-gaming', 'youth-group-chat'],
+    ['youth-group-chat', 'social-safety'],
     ['learn-more', 'australian-creators'],
     ['australian-creators', 'footy-tickets'],
   ];
@@ -555,7 +560,7 @@ test('legacy bookmarks open a relevant video without playing sound', async ({ pa
   }
   await page.goto('./?watch=unknown');
   await expect(page.locator('video')).toHaveCount(0);
-  await expect(page.locator('.rack')).toHaveCount(3);
+  await expect(page.locator('.rack')).toHaveCount(4);
 });
 
 test('Back closes the player and Forward returns paused while preserving the current shelf page', async ({ page }) => {
@@ -597,6 +602,7 @@ test('small screens, rotated phones and tablets fit the library and chapter navi
     const previewCount = width >= 641 && width <= 935 ? 3 : 4;
     await expect(page.locator('#videos article')).toHaveCount(previewCount);
     await expect(page.locator('#real-stories article')).toHaveCount(previewCount);
+    await expect(page.locator('#kids-teens article')).toHaveCount(3);
     await expect(page.locator('#learn-more article')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.locator('.spotlight').click();
@@ -812,4 +818,23 @@ test('Get help offers the Australian contact card and direct support on phones a
     await expect(page).toHaveURL('./?watch=scam-help');
     await expect(page.locator('video')).toHaveJSProperty('paused', true);
   }
+});
+
+test('Kids & teens has its own shelf, working bookmark and watched history', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Browse sections' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Kids & teens' }).click();
+  await expect(page).toHaveURL('./#kids-teens');
+  await page.reload();
+  const shelf = page.locator('#kids-teens');
+  await expect(shelf.getByRole('heading', { level: 2 })).toBeInViewport();
+  await expect(shelf.locator('.rack-link')).toHaveCount(3);
+  await shelf.locator('.rack-tick').nth(1).click();
+  await expect(shelf.locator('.archive-head')).toContainText('1 of 3');
+  await page.reload();
+  await shelf.locator('.archive-head').click();
+  await expect(shelf.locator('[data-items="watched"] a')).toHaveAttribute('href', '?watch=youth-gaming');
+  await expect(shelf.locator('[data-items="remaining"] a')).toHaveCount(2);
+  await expect(page.locator('#videos .archive-head, #real-stories .archive-head')).toHaveCount(0);
 });

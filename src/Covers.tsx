@@ -556,8 +556,94 @@ function RomanceCall() {
   );
 }
 
+function PrizeOffer() {
+  return (
+    <g>
+      <g transform="translate(266 169) rotate(-9)">
+        <rect x="-95" y="-16" width="190" height="127" rx="15" fill={gold} />
+        <path d="M-90 18H90" stroke="#ed9931" strokeWidth="16" />
+        <path d="M-19-14H19V111H-19Z" fill={orange} />
+        <path d="M0-43C-98-25-84-146-34-99Q-11-78 0-43Z" fill={orange} />
+        <path d="M0-43C99-25 84-146 34-99Q11-78 0-43Z" fill={orange} />
+        <path d="M-45-85Q-55-87-53-71" stroke="#ffb999" strokeWidth="6" />
+        <rect x="-108" y="-45" width="216" height="53" rx="12" fill={gold} />
+        <path d="M-20-44H20V8H-20Z" fill={orange} />
+        <path d="M-89-27h31" stroke="#fff4b8" />
+      </g>
+      <g transform="translate(391 84) rotate(12)">
+        <circle cx="5" cy="8" r="58" fill="#ed9931" />
+        <circle r="58" fill={gold} />
+        <path d="M-42-8Q-36-37-8-42" stroke="#fff4b8" strokeWidth="7" />
+        <path d="M0-33 11-11 35-8 18 9 21 33 0 22-21 33-18 9-35-8-11-11Z" fill={white} strokeWidth="6" />
+      </g>
+      <g transform="translate(391 232) rotate(7)">
+        <path d="M-15-57Q0-82 15-57L71 38Q83 61 56 61H-56Q-83 61-71 38Z" fill={orange} />
+        <path d="M0-21V10" strokeWidth="14" />
+        <circle cy="34" r="8" fill={ink} stroke="none" />
+      </g>
+    </g>
+  );
+}
+
+function GameChat() {
+  const pad = 'M-92-78H92Q140-78 151-26L171 71Q179 120 133 114Q115 112 98 87L69 47H-69L-98 87Q-115 112-133 114Q-179 120-171 71L-151-26Q-140-78-92-78Z';
+  return (
+    <g>
+      <g transform="translate(296 178) rotate(-8) scale(.92)">
+        <rect x="-118" y="-90" width="61" height="31" rx="10" fill={purple} />
+        <rect x="57" y="-90" width="61" height="31" rx="10" fill={purple} />
+        <path d={pad} transform="translate(2 12)" fill="#8571c3" />
+        <path d={pad} fill={white} />
+        <path d="M-84-54V-32H-62V-10H-84V12H-106V-10H-128V-32H-106V-54Z" fill={ink} strokeWidth="5" />
+        <path d="M-21-38h10m22 0h10" />
+        {[-44, 44].map((x) => (
+          <g key={x} transform={`translate(${x} 25)`}>
+            <circle r="23" fill={purple} />
+            <path d="M-10-2q1-7 9-9" stroke={white} strokeWidth="5" />
+          </g>
+        ))}
+        <g strokeWidth="5">
+          <circle cx="95" cy="-47" r="12" fill={gold} />
+          <circle cx="95" cy="5" r="12" fill={mint} />
+          <circle cx="69" cy="-21" r="12" fill={purple} />
+          <circle cx="121" cy="-21" r="12" fill={orange} />
+        </g>
+      </g>
+      <g transform="translate(246 79) rotate(9) scale(.91)">
+        <path d="M-48-54H48Q70-54 70-32V27Q70 49 48 49H25V79L-13 49H-48Q-70 49-70 27V-32Q-70-54-48-54Z" fill={mint} />
+        <path d="M-17-5v-11a17 17 0 0 1 34 0v11" strokeWidth="7" />
+        <rect x="-27" y="-8" width="54" height="39" rx="8" fill={gold} strokeWidth="7" />
+        <path d="M0 8v8" />
+      </g>
+    </g>
+  );
+}
+
+function ChatSupport() {
+  return (
+    <g>
+      <g transform="translate(287 121) rotate(-7)">
+        <path d="M-94-76H94Q136-76 136-34V29Q136 71 94 71H-28L-85 111V71H-94Q-136 71-136 29V-34Q-136-76-94-76Z" fill={purple} />
+        <circle cx="-71" cy="-5" r="39" fill={white} strokeWidth="7" />
+        <path d="M-80-22-54-5-80 12Z" fill={ink} strokeWidth="5" />
+        {[8, 16, 24, 12, 20, 10, 17, 7].map((height, i) => (
+          <path key={i} d={`M${-6 + i * 16} ${-height - 17}v${height * 2}`} strokeWidth="9" />
+        ))}
+      </g>
+      <g transform="translate(366 208) rotate(8)">
+        <path d="M-54-65H54Q93-65 93-26V21Q93 60 54 60H48V93L0 60H-54Q-93 60-93 21V-26Q-93-65-54-65Z" fill={white} />
+        <path d="M0 38C-98-18-34-68 0-32C34-68 98-18 0 38Z" fill="#ff687b" strokeWidth="7" />
+        <path d="M-35-17q1-9 10-10" stroke="#ffced7" strokeWidth="6" />
+      </g>
+    </g>
+  );
+}
+
 const illustrations = {
   ...moreIllustrations,
+  'youth-robux': <PrizeOffer />,
+  'youth-gaming': <GameChat />,
+  'youth-group-chat': <ChatSupport />,
   'password-safety': <Lock />,
   phishing: <Mail />,
   caller: <Phone />,

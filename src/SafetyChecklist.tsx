@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { ArrowDown, ChevronDown, ClipboardCheck } from 'lucide-react';
-import { episodeNumber, isLearnMore, videos } from './videos';
+import { episodeNumber, isLearnMore, isYouth, videos } from './videos';
 import type { Slug } from './videos';
 import './checklist.css';
 
@@ -121,6 +121,21 @@ export const questions: { id: string; text: string; episodes: Slug[] }[] = [
     episodes: ['real-tipsy', 'real-flood', 'real-family', 'real-appeal', 'real-canberra'],
   },
   {
+    id: 'robux',
+    text: 'Could you spot a fake offer of free Robux?',
+    episodes: ['youth-robux'],
+  },
+  {
+    id: 'gaming',
+    text: 'Would you know what to do if a player asked you to keep a chat secret?',
+    episodes: ['youth-gaming'],
+  },
+  {
+    id: 'group-chat',
+    text: 'Could you help a friend who’s being bullied in a group chat?',
+    episodes: ['youth-group-chat'],
+  },
+  {
     id: 'learning',
     text: 'Do you know where to find more videos, podcasts or free online safety talks?',
     episodes: ['learn-more', 'australian-creators'],
@@ -136,6 +151,7 @@ export function checklistSuggestions(checked: string[]) {
 function episodeLabel(episodes: Slug[]) {
   const matches = videos.filter(({ slug }) => episodes.includes(slug));
   if (matches.some(isLearnMore)) return 'Learn more';
+  if (matches.length === 1 && isYouth(matches[0])) return 'Kids & teens · ' + episodeNumber(matches[0]);
   const groups = [
     { one: 'Episode', many: 'Episodes', items: matches.filter((video) => !video.source) },
     { one: 'Real Story', many: 'Real Stories', items: matches.filter((video) => video.source) },
