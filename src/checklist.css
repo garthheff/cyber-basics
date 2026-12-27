@@ -155,6 +155,11 @@
     padding: 11px 14px;
   }
 }
+@media (min-width: 861px) {
+  .checklist-grid label:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
 @media (max-width: 860px) {
   .checklist-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

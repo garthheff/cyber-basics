@@ -12,9 +12,11 @@ const groups = [
   ['ai', 'how-ai-works'],
   ['caller'],
   ['scam-help'],
+  ['social-safety'],
   ['boat-invoice', 'adelaide-atm'],
   ['footy-tickets', 'mattress-sale'],
   ['sim-swap', 'louise-facebook'],
+  ['maggie-romance'],
 ];
 
 async function expectVideos(page: Page, slugs: string[]) {
@@ -83,7 +85,9 @@ test('the checklist replaces a search and keeps answers while browsing topics', 
 test('the player follows the checklist and returns to the list after its last video', async ({ page }) => {
   await page.goto('./');
   const boxes = page.getByRole('checkbox');
-  for (const index of [0, 2, 4, 5, 6, 7, 8, 9, 10, 11]) await boxes.nth(index).check();
+  for (const index of groups.keys()) {
+    if (index !== 1 && index !== 3) await boxes.nth(index).check();
+  }
   await expectVideos(page, ['mfa', 'password-vaults']);
   await page.locator('article a.tile').first().click();
   const next = page.getByRole('link', { name: /^Next on your list/ });

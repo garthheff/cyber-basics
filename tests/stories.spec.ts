@@ -8,6 +8,7 @@ const reports = [
   ['mattress-sale', 'Scamwatch', 'www.scamwatch.gov.au', 'scam-stories'],
   ['louise-facebook', 'ABC News', 'www.abc.net.au', '104626278'],
   ['adelaide-atm', 'South Australia Police', 'www.police.sa.gov.au', 'police-officer-dave-saves-the-day-through-scam-intervention'],
+  ['maggie-romance', 'ABC News', 'www.abc.net.au', '104279902'],
 ];
 
 test('every Real Story credits the same original report on its card and in its player', async ({ page }) => {
@@ -84,5 +85,5 @@ test('returning viewers move from lessons into Real Stories in order', async ({ 
   await page.getByRole('button', { name: 'Mark watched' }).click();
   await page.getByRole('button', { name: 'Close video' }).click();
   await expect(page.locator('.feature .watch')).toHaveAttribute('href', '?watch=sim-swap');
-  await expect(page.locator('article .watched-tick')).toHaveCount(13);
+  await expect(page.locator('article .watched-tick')).toHaveCount(lessons.length + 1);
 });

@@ -139,6 +139,15 @@ export const lessons: Episode[] = [
     keywords:
       'Australia privacy law penalties notifiable data breaches Optus Australian Clinical Labs OAIC IDCARE ReportCyber Credential Protection Register licence identity theft',
   },
+  {
+    slug: 'social-safety',
+    title: 'Staying safe on social media',
+    description: 'A $400 coffee machine for $49 on Facebook? Sam checks the ad, then a friend sends him the same deal.',
+    duration: 180,
+    topic: 'Privacy & security',
+    color: '#86e0d6',
+    keywords: 'fake ads sponsored shopping retailer scam friend request copied profile holiday photos privacy settings impersonation',
+  },
 ];
 
 // This series has its own numbering, matching the title cards in the videos.
@@ -227,6 +236,20 @@ export const stories: (Episode & { source: StorySource })[] = [
       context: 'South Australia Police shared the woman’s account of what happened on 20 June 2024. She asked to remain anonymous.',
     },
   },
+  {
+    slug: 'maggie-romance',
+    title: 'The video call that gave him away',
+    description: 'Maggie fell in love with a man she met online. Then, during a video call, she heard his voice but saw a different face.',
+    duration: 154,
+    topic: 'Scams',
+    color: '#ffb9cf',
+    keywords: 'Maggie Ayres romance scam online dating relationship loan Perth Western Australia Bryan oil rig AI deepfake',
+    source: {
+      publisher: 'ABC News',
+      url: 'https://www.abc.net.au/news/2024-08-28/deepfake-ai-used-in-wa-romance-scams/104279902',
+      context: 'Maggie Ayres told the ABC about the call in a report published on 28 August 2024. She suspected a deepfake, but the technology used was never confirmed.',
+    },
+  },
 ];
 
 export const videos: Episode[] = [...lessons, ...stories];
@@ -245,12 +268,14 @@ const followUps: Record<Slug, Slug> = {
   'how-ai-works': 'ai',
   'scam-help': 'caller',
   'breach-response': 'scam-help',
+  'social-safety': 'phishing',
   'boat-invoice': 'footy-tickets',
   'footy-tickets': 'sim-swap',
   'sim-swap': 'mattress-sale',
   'mattress-sale': 'louise-facebook',
   'louise-facebook': 'adelaide-atm',
-  'adelaide-atm': 'scam-help',
+  'adelaide-atm': 'maggie-romance',
+  'maggie-romance': 'scam-help',
 };
 
 export const recommendedVideo = (episode: Episode) =>

@@ -1214,5 +1214,145 @@
       "start": 123.24,
       "title": "Calling your bank"
     }
+  ],
+  "social-safety": [
+    {
+      "start": 0,
+      "title": "The $49 coffee machine"
+    },
+    {
+      "start": 10.87,
+      "title": "What does sponsored mean?"
+    },
+    {
+      "start": 20.47,
+      "title": "A familiar shop and glowing reviews"
+    },
+    {
+      "start": 29.18,
+      "title": "Watch the countdown"
+    },
+    {
+      "start": 40,
+      "title": "Where the ad could lead"
+    },
+    {
+      "start": 50.18,
+      "title": "Go directly to a known retailer"
+    },
+    {
+      "start": 61.1,
+      "title": "Checking the price and calling the shop"
+    },
+    {
+      "start": 70.57,
+      "title": "A second friend request"
+    },
+    {
+      "start": 80.49,
+      "title": "Calling Jamie"
+    },
+    {
+      "start": 90.69,
+      "title": "Why not reply?"
+    },
+    {
+      "start": 100.01,
+      "title": "What does a holiday photo reveal?"
+    },
+    {
+      "start": 110.9,
+      "title": "Share it when you’re home"
+    },
+    {
+      "start": 119.93,
+      "title": "Who can see your posts?"
+    },
+    {
+      "start": 128.85,
+      "title": "Protecting personal details"
+    },
+    {
+      "start": 139,
+      "title": "A copy or a break-in?"
+    },
+    {
+      "start": 148.7,
+      "title": "Adding a second check"
+    },
+    {
+      "start": 158.72,
+      "title": "Reporting and getting help"
+    },
+    {
+      "start": 171.35,
+      "title": "Sam’s rule for social media"
+    }
+  ],
+  "maggie-romance": [
+    {
+      "start": 0,
+      "title": "The video call that gave him away"
+    },
+    {
+      "start": 11.81,
+      "title": "Maggie moves to Perth"
+    },
+    {
+      "start": 22.15,
+      "title": "Meeting Bryan online"
+    },
+    {
+      "start": 35.04,
+      "title": "Her family’s concerns"
+    },
+    {
+      "start": 40.19,
+      "title": "Planning every video call"
+    },
+    {
+      "start": 48.88,
+      "title": "A request for a loan"
+    },
+    {
+      "start": 53.49,
+      "title": "The oil rig story"
+    },
+    {
+      "start": 65.91,
+      "title": "What Maggie sent"
+    },
+    {
+      "start": 73.24,
+      "title": "A farmhouse in Scotland"
+    },
+    {
+      "start": 79.78,
+      "title": "A glitch on the call"
+    },
+    {
+      "start": 94.28,
+      "title": "What is a deepfake?"
+    },
+    {
+      "start": 104.78,
+      "title": "What the call could tell her"
+    },
+    {
+      "start": 115.15,
+      "title": "The promise behind the loan"
+    },
+    {
+      "start": 128.05,
+      "title": "If someone asks you for money"
+    },
+    {
+      "start": 133.88,
+      "title": "How to help a friend"
+    },
+    {
+      "start": 144.85,
+      "title": "If you’ve already sent money"
+    }
   ]
 }

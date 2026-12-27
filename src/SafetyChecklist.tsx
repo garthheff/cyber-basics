@@ -51,6 +51,11 @@ const questions: { id: string; text: string; episodes: Slug[] }[] = [
     episodes: ['scam-help'],
   },
   {
+    id: 'social',
+    text: 'Can you check a social media ad or friend request before you trust it?',
+    episodes: ['social-safety'],
+  },
+  {
     id: 'payment',
     text: 'Would you check a payment request by calling a number you already trust?',
     episodes: ['boat-invoice', 'adelaide-atm'],
@@ -65,6 +70,11 @@ const questions: { id: string; text: string; episodes: Slug[] }[] = [
     text: 'Would you recognise the signs that someone took over your phone number or account?',
     episodes: ['sim-swap', 'louise-facebook'],
   },
+  {
+    id: 'romance',
+    text: 'Would you know what to do if someone you met online asked for money?',
+    episodes: ['maggie-romance'],
+  },
 ];
 
 // Subtract only the ticked topics so the remaining videos keep their release order.
@@ -75,7 +85,9 @@ export function checklistSuggestions(checked: string[]) {
 
 function episodeLabel(episodes: Slug[]) {
   const matches = videos.filter(({ slug }) => episodes.includes(slug));
-  const label = matches[0].source ? 'Real Stories' : matches.length === 1 ? 'Episode' : 'Episodes';
+  const label = matches[0].source
+    ? matches.length === 1 ? 'Real Story' : 'Real Stories'
+    : matches.length === 1 ? 'Episode' : 'Episodes';
   return label + ' ' + matches.map(episodeNumber).join(' & ');
 }
 

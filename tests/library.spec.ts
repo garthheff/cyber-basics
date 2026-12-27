@@ -84,12 +84,14 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
     'how-ai-works',
     'scam-help',
     'breach-response',
+    'social-safety',
     'boat-invoice',
     'footy-tickets',
     'sim-swap',
     'mattress-sale',
     'louise-facebook',
     'adelaide-atm',
+    'maggie-romance',
   ];
   const order = () =>
     page
@@ -100,9 +102,9 @@ test('videos stay in creation order across topic filters', async ({ page }) => {
   await expect.poll(order).toEqual(creationOrder);
   for (const [name, expected] of [
     ['Passwords', ['password-safety', 'mfa', 'password-vaults']],
-    ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help', 'boat-invoice', 'footy-tickets', 'mattress-sale', 'adelaide-atm']],
-    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'sim-swap', 'louise-facebook']],
-    ['Real Stories', creationOrder.slice(12)],
+    ['Scams', ['phishing', 'ai', 'caller', 'help', 'scam-help', 'boat-invoice', 'footy-tickets', 'mattress-sale', 'adelaide-atm', 'maggie-romance']],
+    ['Privacy & security', ['browser-safety', 'data-breach', 'how-ai-works', 'breach-response', 'social-safety', 'sim-swap', 'louise-facebook']],
+    ['Real Stories', creationOrder.slice(13)],
     ['All videos', creationOrder],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -115,8 +117,8 @@ test('topic and search work together, including clearing a search with no result
 }) => {
   await page.goto('./');
   for (const [name, n] of [
-    ['Scams', 9],
-    ['Privacy & security', 6],
+    ['Scams', 10],
+    ['Privacy & security', 7],
     ['Passwords', 3],
   ] as const) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -438,6 +440,7 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['help', 'scam-help'],
     ['scam-help', 'caller'],
     ['breach-response', 'scam-help'],
+    ['social-safety', 'phishing'],
     ['how-ai-works', 'ai'],
   ];
   for (const [current, target] of recommendations) {
@@ -506,7 +509,7 @@ test('Back closes the player, Forward returns paused and preserves filters', asy
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('article')).toHaveCount(9);
+  await expect(page.locator('article')).toHaveCount(videos.filter(({ topic }) => topic === 'Scams').length);
   await page.goForward();
   await expect(page.locator('video')).toHaveJSProperty('paused', true);
   await expectDetailsClosed(page.getByRole('dialog'));

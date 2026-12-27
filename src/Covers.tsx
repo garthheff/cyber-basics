@@ -272,6 +272,45 @@ function Robot() {
     </g>
   );
 }
+function CoffeeAd() {
+  return (
+    <g>
+      <g transform="translate(277 166) rotate(-5)">
+        <rect x="-81" y="-127" width="158" height="34" rx="13" fill={white} />
+        <rect x="-104" y="-102" width="224" height="224" rx="24" fill="#138b88" />
+        <rect x="-115" y="-104" width="213" height="220" rx="24" fill="#5de1cc" />
+        <path d="M-83-42H67V95H-83Z" fill="#214953" />
+        <path d="M-60-32H9V-9Q9 4-5 4H-45Q-60 4-60-9Z" fill="#ced9f0" />
+        <path d="M6-24H90" strokeWidth={17} />
+        <rect x="68" y="-39" width="91" height="31" rx="15" fill="#41405c" />
+        <path d="M-102-34V3L-129 29V53" strokeWidth={17} />
+        <path d="M-102-34V3L-129 29V53" stroke="#dce9f9" strokeWidth={5} />
+        <rect x="-119" y="-109" width="222" height="86" rx="30" fill="#5de1cc" />
+        <path d="M-103-75Q-101-93-82-93H-62" stroke="#c8fff1" strokeWidth={7} />
+        <circle cx="-8" cy="-65" r="34" fill={white} strokeWidth={6} />
+        <path d="M-7-61 5-80M-21-51H6" strokeWidth={6} />
+        <circle cx="-8" cy="-63" r="5" fill={ink} stroke="none" />
+        <circle cx="-74" cy="-61" r="14" fill={gold} strokeWidth={6} />
+        <circle cx="62" cy="-64" r="13" fill="#b9fa76" strokeWidth={6} />
+        <g transform="translate(-18 0)" strokeWidth={6}>
+          <path d="M-7 9V44" stroke="#ed9c58" />
+          <path d="M27 46Q58 32 50 56Q45 69 22 71" fill={white} />
+          <path d="M-51 43H34Q31 87-8 87Q-47 87-51 43Z" fill={white} />
+        </g>
+        <rect x="-124" y="88" width="238" height="35" rx="14" fill="#5de1cc" />
+        <path d="M-95 103H-42" stroke={white} strokeWidth={6} />
+      </g>
+      <g transform="translate(399 210) rotate(10) scale(.9)">
+        <path d="M-86 0-56-44H58Q77-44 77-25V27Q77 44 58 44H-56Z" fill={gold} />
+        <circle cx="-58" r="6" fill={ink} stroke="none" />
+        <text x="10" y="18" fill={ink} stroke="none" fontSize="53" fontWeight="900" textAnchor="middle">
+          $49
+        </text>
+      </g>
+    </g>
+  );
+}
+
 // Real Stories
 function Dollar() {
   return <path d="M12-14C5-22-13-19-13-9C-13 3 13-3 13 9C13 20-6 22-14 14M0-25V25" strokeWidth={6.5} />;
@@ -480,6 +519,42 @@ function CryptoAtm() {
   );
 }
 
+function RomanceCall() {
+  return (
+    <g>
+      <g transform="translate(277 165) rotate(-7)">
+        <rect x="-120" y="-116" width="247" height="252" rx="30" fill="#614cae" />
+        <rect x="-126" y="-123" width="245" height="250" rx="26" fill={ink} />
+        <rect x="-113" y="-110" width="219" height="172" rx="14" fill="#ffe2aa" stroke="none" />
+        <g transform="translate(-10 -21)" strokeWidth={6}>
+          <path d="M-79 85Q-78 54-35 47H35Q77 54 79 85" fill="#63b8f4" />
+          <path d="M-22 50 0 76 22 50Z" fill={white} />
+          <path d="M-55-22Q-54-74 0-74Q54-74 55-14V9Q52 61 0 61Q-53 61-55 10Z" fill="#ffbe91" />
+          <path
+            d="M-52-21Q-72-24-61-67Q-45-62-25-73Q13-94 33-71Q64-69 54-11Q36-23 30-47Q15-27-52-21Z"
+            fill="#94a4bf"
+          />
+          <path d="M-45-49Q-27-46-12-57T17-62" stroke="#e7efff" strokeWidth={6} />
+          <path d="M-53 0Q-33 19-15 15Q0 8 15 15Q32 18 53 0Q52 61 0 61Q-52 61-53 0Z" fill="#94a4bf" />
+          <path d="M-20-7V-2M20-7V-2" strokeWidth={10} />
+          <path d="M-13 29Q0 40 13 29" strokeWidth={5} />
+        </g>
+        <path d="M-112 66H98" />
+        <rect x="-34" y="73" width="67" height="40" rx="20" fill="#fb5b58" stroke="none" />
+        <path d="M-16 98v-6q16-10 32 0v6" stroke={white} strokeWidth={6} />
+        <path d="M-95 91v6m11-14v21m11-27v31m11-21v11" stroke={mint} strokeWidth={6} />
+        <rect x="57" y="82" width="25" height="21" rx="4" stroke={white} strokeWidth={4} />
+        <path d="M84 92 96 84V102Z" fill={white} stroke="none" />
+      </g>
+      <g transform="translate(391 109) rotate(10) scale(.85)">
+        <path d="M-68-34Q-68-62-40-62H43Q70-62 70-35V27Q70 51 45 51H-5L-44 80V51Q-68 51-68 28Z" fill={white} />
+        <path d="M0 31C-71-11-25-61 0-32C28-60 69-9 0 31Z" fill="#ff6477" strokeWidth={6} />
+        <path d="M0-31-8-8 6-4-4 16" strokeWidth={5} />
+      </g>
+    </g>
+  );
+}
+
 const illustrations = {
   'password-safety': <Lock />,
   phishing: <Mail />,
@@ -505,12 +580,14 @@ const illustrations = {
   help: <image href="./art/margaret.svg" x="107" y="32" width="386" height="246" />,
   'scam-help': <ScamHelp />,
   'breach-response': <BreachResponse />,
+  'social-safety': <CoffeeAd />,
   'boat-invoice': <BoatInvoice />,
   'footy-tickets': <FootyTickets />,
   'sim-swap': <SimSwap />,
   'mattress-sale': <MattressSale />,
   'louise-facebook': <LouiseAlbum />,
   'adelaide-atm': <CryptoAtm />,
+  'maggie-romance': <RomanceCall />,
 };
 export function Cover({ slug }: { slug: Slug }) {
   return (
