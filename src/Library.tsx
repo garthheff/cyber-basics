@@ -14,11 +14,13 @@ import {
   LockKeyhole,
   MailSearch,
   Play,
+  QrCode,
   Search,
   ShieldCheck,
   Smartphone,
   TriangleAlert,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { Cover } from './Covers';
 import { FeatureArt } from './FeatureArt';
@@ -99,12 +101,20 @@ function Resources() {
   );
 }
 
-const passwordManagers = [
+type AppGuide = {
+  name: string;
+  description: string;
+  links: [label: string, url: string][];
+  guide: string;
+  icon: LucideIcon;
+  color: string;
+};
+
+const passwordManagers: AppGuide[] = [
   {
     name: 'Apple Passwords',
     description: 'Look for the Passwords app on your iPhone, iPad or Mac.',
-    site: 'https://apps.apple.com/au/app/passwords/id6473799789',
-    siteLabel: 'App Store',
+    links: [['App Store', 'https://apps.apple.com/au/app/passwords/id6473799789']],
     guide: 'https://support.apple.com/en-au/120758',
     icon: Smartphone,
     color: '#cbb9ff',
@@ -112,7 +122,7 @@ const passwordManagers = [
   {
     name: 'Google Password Manager',
     description: 'Built into Android and the Google Chrome browser.',
-    site: 'https://passwords.google/intl/en_au/',
+    links: [['Official site', 'https://passwords.google/intl/en_au/']],
     guide: 'https://support.google.com/accounts/answer/6208650',
     icon: KeyRound,
     color: '#ffda59',
@@ -120,7 +130,7 @@ const passwordManagers = [
   {
     name: 'Bitwarden',
     description: 'Offers a free account you can use on your phone and computer.',
-    site: 'https://bitwarden.com/products/personal/',
+    links: [['Official site', 'https://bitwarden.com/products/personal/']],
     guide: 'https://bitwarden.com/help/courses/password-manager-personal/',
     icon: ShieldCheck,
     color: '#a3d5ff',
@@ -128,43 +138,62 @@ const passwordManagers = [
   {
     name: '1Password',
     description: 'Offers paid plans for individuals and families.',
-    site: 'https://1password.com/personal-family-security',
+    links: [['Official site', 'https://1password.com/personal-family-security']],
     guide: 'https://support.1password.com/explore/get-started/',
     icon: LockKeyhole,
     color: '#83dfc9',
   },
 ];
 
-function PasswordManagers() {
+const mfaApps: AppGuide[] = [
+  {
+    name: 'Google Authenticator',
+    description: 'Get a one-time sign-in code even when your phone is offline.',
+    links: [
+      ['iPhone', 'https://apps.apple.com/au/app/google-authenticator/id388497605'],
+      ['Android', 'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2'],
+    ],
+    guide: 'https://support.google.com/accounts/answer/1066447',
+    icon: QrCode,
+    color: '#ffda59',
+  },
+  {
+    name: 'Microsoft Authenticator',
+    description: 'Get sign-in codes or approve a sign-in you started on your Microsoft account.',
+    links: [
+      ['iPhone', 'https://apps.apple.com/au/app/microsoft-authenticator/id983156458'],
+      ['Android', 'https://play.google.com/store/apps/details?id=com.azure.authenticator'],
+    ],
+    guide: 'https://support.microsoft.com/en-au/authenticator/how-to-add-your-accounts-to-microsoft-authenticator',
+    icon: ShieldCheck,
+    color: '#a3d5ff',
+  },
+];
+
+function AppGuides({ apps }: { apps: AppGuide[] }) {
   return (
-    <section id="password-managers" aria-labelledby="managers-title">
-      <h2 id="managers-title">Set up a password manager</h2>
-      <p>
-        You may already have one on your phone. Each setup guide comes from the team that makes the app.
-      </p>
-      <ul className="manager-list">
-        {passwordManagers.map(({ name, description, site, siteLabel, guide, icon: Icon, color }) => (
-          <li key={name}>
-            <span className="resource-icon" style={{ backgroundColor: color }}>
-              <Icon size={26} aria-hidden="true" />
-            </span>
-            <div>
-              <h3>{name}</h3>
-              <p>{description}</p>
-            </div>
-            <div className="manager-links">
-              {[[siteLabel ?? 'Official site', site], ['Setup guide', guide]].map(([label, url]) => (
-                <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-                  {label}
-                  <span className="sr-only"> for {name} (opens in a new tab)</span>
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ul className="manager-list">
+      {apps.map(({ name, description, links, guide, icon: Icon, color }) => (
+        <li key={name}>
+          <span className="resource-icon" style={{ backgroundColor: color }}>
+            <Icon size={26} aria-hidden="true" />
+          </span>
+          <div>
+            <h3>{name}</h3>
+            <p>{description}</p>
+          </div>
+          <div className="manager-links">
+            {[...links, ['Setup guide', guide]].map(([label, url]) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                {label}
+                <span className="sr-only"> for {name} (opens in a new tab)</span>
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -393,7 +422,7 @@ export default function Library() {
 
   useEffect(() => {
     // Shared links may arrive before React has rendered the target section.
-    if (['#resources', '#password-managers'].includes(location.hash) && !linkedVideo()) {
+    if (['#resources', '#password-managers', '#mfa-apps'].includes(location.hash) && !linkedVideo()) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     function onPop() {
@@ -471,6 +500,9 @@ export default function Library() {
             </a>
             <a href="#password-managers">
               Password manager guides <ArrowDown size={17} aria-hidden="true" />
+            </a>
+            <a href="#mfa-apps">
+              MFA app guides <ArrowDown size={17} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -566,7 +598,21 @@ export default function Library() {
           )}
         </section>
         <Resources />
-        <PasswordManagers />
+        <section className="app-guides" id="password-managers" aria-labelledby="managers-title">
+          <h2 id="managers-title">Set up a password manager</h2>
+          <p>
+            You may already have one on your phone. Each setup guide comes from the team that makes the app.
+          </p>
+          <AppGuides apps={passwordManagers} />
+        </section>
+        <section className="app-guides" id="mfa-apps" aria-labelledby="mfa-apps-title">
+          <h2 id="mfa-apps-title">Set up an authenticator app</h2>
+          <p>
+            Install one of these apps on your phone. Then open the security settings for each account
+            you want to protect. Turn on multi-factor authentication (MFA) and follow the steps to link your app.
+          </p>
+          <AppGuides apps={mfaApps} />
+        </section>
       </main>
       <footer>
         <div className="wrap">

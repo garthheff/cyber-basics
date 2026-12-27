@@ -39,6 +39,12 @@ export default function Player({
   const [panel, setPanel] = useState<'Chapters' | 'Transcript' | null>(null);
   const number = episodeNumber(video);
   const following = recommendedVideo(video);
+  const setupGuide =
+    video.slug === 'mfa'
+      ? { path: './#mfa-apps', label: 'MFA app setup guides' }
+      : video.slug === 'password-safety' || video.slug === 'password-vaults'
+        ? { path: './#password-managers', label: 'Password manager setup guides' }
+        : undefined;
   const [cues, setCues] = useState<Cue[]>([]);
   const [started, setStarted] = useState(false);
   const [subtitles, setSubtitles] = useState(false);
@@ -215,15 +221,15 @@ export default function Player({
           </div>
           <h2>{video.title}</h2>
           <p>{video.description}</p>
-          {(video.slug === 'password-safety' || video.slug === 'password-vaults') && (
+          {setupGuide && (
             <a
               className="manager-shortcut"
-              href="./#password-managers"
+              href={setupGuide.path}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => player.current?.pause()}
             >
-              Password manager setup guides
+              {setupGuide.label}
               <ArrowUpRight size={18} aria-hidden="true" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>

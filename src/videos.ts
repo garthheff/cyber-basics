@@ -35,7 +35,8 @@ export const videos: Episode[] = [
     duration: 112,
     topic: 'Passwords',
     color: '#a3d5ff',
-    keywords: 'two factor 2fa code authenticator verification login',
+    keywords:
+      'two factor 2fa code authenticator verification login google microsoft iphone android apps setup guides',
   },
   {
     slug: 'browser-safety',

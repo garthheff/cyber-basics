@@ -8,6 +8,8 @@ The site serves its own videos, artwork and font. It has no accounts, forms, ana
 
 The [password manager guides](https://garthheff.github.io/cyber-basics/#password-managers) link to the official product and setup pages for Apple Passwords, Google Password Manager, Bitwarden and 1Password. They’re also available under **Show details** in episodes 1 and 4.
 
+The [MFA app guides](https://garthheff.github.io/cyber-basics/#mfa-apps) link to the official iPhone and Android downloads and setup instructions for Google Authenticator and Microsoft Authenticator. Find them under **Show details** in episode 2.
+
 ## Local development
 
 Use Node.js 22 or newer.

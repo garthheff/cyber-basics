@@ -475,8 +475,46 @@ test('password manager shortcuts lead to official product and setup pages', asyn
   }
 });
 
-test('both password episodes pause and keep their place when opening setup guides', async ({ page }) => {
-  for (const [slug, width] of [['password-safety', 1280], ['password-vaults', 320]] as const) {
+test('MFA guides link to the correct official apps for each phone and provider', async ({ page }) => {
+  const section = page.getByRole('region', { name: 'Set up an authenticator app' });
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('./');
+    await page.getByRole('link', { name: 'MFA app guides' }).click();
+    await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await expect(section.getByRole('link')).toHaveCount(6);
+  for (const [app, iphone, android, guide] of [
+    [
+      'Google Authenticator',
+      'https://apps.apple.com/au/app/google-authenticator/id388497605',
+      'https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2',
+      'https://support.google.com/accounts/answer/1066447',
+    ],
+    [
+      'Microsoft Authenticator',
+      'https://apps.apple.com/au/app/microsoft-authenticator/id983156458',
+      'https://play.google.com/store/apps/details?id=com.azure.authenticator',
+      'https://support.microsoft.com/en-au/authenticator/how-to-add-your-accounts-to-microsoft-authenticator',
+    ],
+  ]) {
+    const row = section.getByRole('listitem').filter({ hasText: app });
+    for (const [label, url] of [['iPhone', iphone], ['Android', android], ['Setup guide', guide]]) {
+      const link = row.getByRole('link', { name: label + ' for ' + app });
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  }
+});
+
+test('opening the right app guides pauses each episode and keeps its place', async ({ page }) => {
+  for (const [slug, width, section, provider] of [
+    ['password-safety', 1280, 'password-managers', 'Apple'],
+    ['password-vaults', 320, 'password-managers', 'Apple'],
+    ['mfa', 320, 'mfa-apps', 'Google Authenticator'],
+  ] as const) {
     await page.setViewportSize({ width, height: 780 });
     await page.goto('./?watch=' + slug);
     const dialog = page.getByRole('dialog');
@@ -487,11 +525,11 @@ test('both password episodes pause and keep their place when opening setup guide
     await expect(video).toHaveJSProperty('paused', false);
     const [guides] = await Promise.all([
       page.context().waitForEvent('page'),
-      dialog.getByRole('link', { name: /Password manager setup guides/ }).click(),
+      dialog.getByRole('link', { name: /setup guides/ }).click(),
     ]);
-    await expect(guides).toHaveURL(/\/\#password-managers$/);
-    await expect(guides.getByRole('heading', { name: 'Set up a password manager' })).toBeInViewport();
-    await expect(guides.getByRole('link', { name: /Setup guide for Apple/ })).toBeInViewport();
+    await expect(guides).toHaveURL('./#' + section);
+    await expect(guides.locator('#' + section).getByRole('heading', { level: 2 })).toBeInViewport();
+    await expect(guides.getByRole('link', { name: 'Setup guide for ' + provider })).toBeInViewport();
     await guides.close();
     await expect(video).toHaveJSProperty('paused', true);
     expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0);
