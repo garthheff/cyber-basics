@@ -4,6 +4,8 @@
 
 The original lessons follow Sam and Margaret, fictional characters who encounter everyday online safety problems. The separately numbered [Real Stories](https://garthheff.github.io/cyber-basics/#real-stories) series retells Australian incidents reported by the ABC, Scamwatch, police and consumer protection agencies. Each story links to its original source on the card and in the player. Both series follow release order and offer general guidance.
 
+Lessons 22–24 follow Margaret as she [chooses what an app can see](https://garthheff.github.io/cyber-basics/?watch=app-permissions), [checks an app before installing it](https://garthheff.github.io/cyber-basics/?watch=safe-apps) and [finds a phone left at a café](https://garthheff.github.io/cyber-basics/?watch=device-safety). These three lessons have built-in Australian narration.
+
 [Kids & teens](https://garthheff.github.io/cyber-basics/#kids-teens) covers free Robux scams, unsafe requests in games and helping a friend in a group chat. These three videos have built-in Australian narration.
 
 [Learn more and get more involved](https://garthheff.github.io/cyber-basics/#learn-more) introduces Darknet Diaries, Scammer Payback, John Hammond and Be Connected. Choose a podcast, watch a video or find a free online presentation for older Australians. Find the providers under **Podcasts, talks and more videos**.

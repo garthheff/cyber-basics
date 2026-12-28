@@ -2522,5 +2522,155 @@
       "start": 50,
       "title": "When to contact eSafety"
     }
+  ],
+  "app-permissions": [
+    {
+      "start": 0,
+      "title": "Just one photo"
+    },
+    {
+      "start": 11,
+      "title": "What does Allow mean?"
+    },
+    {
+      "start": 21,
+      "title": "Permission and sharing"
+    },
+    {
+      "start": 32,
+      "title": "What else is in the library?"
+    },
+    {
+      "start": 43,
+      "title": "Choose one photo"
+    },
+    {
+      "start": 53,
+      "title": "Try the edit"
+    },
+    {
+      "start": 65,
+      "title": "Why contacts?"
+    },
+    {
+      "start": 77,
+      "title": "When the camera makes sense"
+    },
+    {
+      "start": 89,
+      "title": "Location for directions"
+    },
+    {
+      "start": 101,
+      "title": "On iPhone and iPad"
+    },
+    {
+      "start": 112,
+      "title": "On Android"
+    },
+    {
+      "start": 123,
+      "title": "A question worth asking"
+    }
+  ],
+  "safe-apps": [
+    {
+      "start": 0,
+      "title": "The photo ad"
+    },
+    {
+      "start": 12,
+      "title": "Skip the countdown"
+    },
+    {
+      "start": 23,
+      "title": "Try the built-in editor"
+    },
+    {
+      "start": 34,
+      "title": "Find the right name"
+    },
+    {
+      "start": 45,
+      "title": "Open the store yourself"
+    },
+    {
+      "start": 58,
+      "title": "Spot the lookalike"
+    },
+    {
+      "start": 71,
+      "title": "Check who made it"
+    },
+    {
+      "start": 82,
+      "title": "Look beyond the stars"
+    },
+    {
+      "start": 94,
+      "title": "Check the price"
+    },
+    {
+      "start": 105,
+      "title": "An unexpected caller"
+    },
+    {
+      "start": 116,
+      "title": "Who gets to see your screen?"
+    },
+    {
+      "start": 128,
+      "title": "Before you install"
+    }
+  ],
+  "device-safety": [
+    {
+      "start": 0,
+      "title": "Where’s the phone?"
+    },
+    {
+      "start": 11,
+      "title": "What’s on it?"
+    },
+    {
+      "start": 23,
+      "title": "The night before"
+    },
+    {
+      "start": 34,
+      "title": "A hard-to-guess passcode"
+    },
+    {
+      "start": 45,
+      "title": "Face or fingerprint"
+    },
+    {
+      "start": 57,
+      "title": "Lock the screen"
+    },
+    {
+      "start": 70,
+      "title": "Update the device and apps"
+    },
+    {
+      "start": 82,
+      "title": "Check older tablets"
+    },
+    {
+      "start": 94,
+      "title": "Check your backup"
+    },
+    {
+      "start": 106,
+      "title": "Set up device finding"
+    },
+    {
+      "start": 118,
+      "title": "Mark it as lost"
+    },
+    {
+      "start": 131,
+      "title": "Four checks to make today"
+    }
   ]
 }

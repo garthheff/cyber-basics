@@ -106,6 +106,21 @@ export const questions: { id: string; text: string; episodes: Slug[] }[] = [
     episodes: ['payid-upgrade', 'unexpected-deposit'],
   },
   {
+    id: 'app-permissions',
+    text: 'Can you check which apps have access to your photos, contacts or location?',
+    episodes: ['app-permissions'],
+  },
+  {
+    id: 'safe-apps',
+    text: 'Do you check who made an app and what it costs before you install it?',
+    episodes: ['safe-apps'],
+  },
+  {
+    id: 'device-safety',
+    text: 'Have you set up your phone or tablet so you can find and lock it if it goes missing?',
+    episodes: ['device-safety'],
+  },
+  {
     id: 'computer',
     text: 'Could you protect your files from remote access and restore them from a backup?',
     episodes: ['real-broome', 'real-sylvie'],

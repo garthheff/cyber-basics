@@ -1,6 +1,12 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { getChapters, isLearnMore, isYouth, videos } from '../src/videos';
+import { getChapters, isLearnMore, isYouth, lessons, videos } from '../src/videos';
 import { showPlaybackSettings } from './playback-menu';
+
+const mobileLessons = [
+  { slug: 'app-permissions', title: 'What happens when you tap Allow?', length: '2:15' },
+  { slug: 'safe-apps', title: 'Is that app safe to install?', length: '2:20' },
+  { slug: 'device-safety', title: 'How safe is your phone or tablet?', length: '2:25' },
+];
 
 async function expectDetailsClosed(dialog: Locator) {
   const show = dialog.getByRole('button', { name: 'Show details', exact: true });
@@ -98,6 +104,7 @@ test('See all expands each shelf in place and keeps every video in creation orde
     'mygov-warning',
     'payid-upgrade',
     'unexpected-deposit',
+    ...mobileLessons.map(({ slug }) => slug),
   ];
   const storyOrder = [
     'boat-invoice',
@@ -156,15 +163,37 @@ test('shelf arrows page independently and stop at the first and last videos', as
   await expect(previous).toBeDisabled();
   await next.click();
   await expect(cards.first()).toHaveAttribute('href', '?watch=data-breach');
-  await expect(lessons.getByRole('status')).toContainText('Showing 5 to 8 of 21');
+  await expect(lessons.getByRole('status')).toContainText('Showing 5 to 8 of 24');
   await expect(page.locator('#real-stories a.rack-link').first()).toHaveAttribute('href', '?watch=boat-invoice');
   for (let i = 0; i < 4; i++) await next.click();
   await expect(next).toBeDisabled();
-  await expect(cards).toHaveCount(1);
-  await expect(cards).toHaveAttribute('href', '?watch=unexpected-deposit');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first()).toHaveAttribute('href', '?watch=unexpected-deposit');
+  for (const [index, { title, length }] of mobileLessons.entries()) {
+    await expect(cards.nth(index + 1)).toHaveAccessibleName(`Watch Episode ${index + 22}, ${title} (${length})`);
+  }
   await previous.click();
   await expect(cards.first()).toHaveAttribute('href', '?watch=bank-callback');
   await expect(cards).toHaveCount(4);
+});
+
+test('mobile safety links open paused and share the public title and URL', async ({ page }) => {
+  const shares: ShareData[] = [];
+  await page.exposeFunction('recordShare', (data: ShareData) => { shares.push(data); });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: Reflect.get(window, 'recordShare') });
+  });
+  for (const { slug, title } of mobileLessons) {
+    await page.goto('./?watch=' + slug);
+    await expect(page).toHaveTitle(title + ' · Cyber Basics');
+    await expect(page.locator('video')).toHaveJSProperty('paused', true);
+    await showPlaybackSettings(page);
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
+    await expect.poll(() => shares.at(-1)).toEqual({
+      title: title + ' · Cyber Basics',
+      url: 'https://garthheff.github.io/cyber-basics/?watch=' + slug,
+    });
+  }
 });
 
 for (const episode of videos) {
@@ -266,7 +295,7 @@ test('Mark watched updates only this episode and can be undone across tabs and v
   await expect(other.locator('video')).toHaveJSProperty('paused', true);
   await expect(card).toHaveCount(0);
   const history = page.getByRole('button', { name: /Watched lessons/ });
-  await expect(history).toContainText('1 of 21');
+  await expect(history).toContainText('1 of ' + lessons.length);
   await history.click();
   await expect(card).toHaveAccessibleName(/^Replay Episode 1,/);
   await expect(banner).toHaveAttribute('href', '?watch=mfa');
@@ -495,6 +524,9 @@ test('A recommendation is available with details hidden and resets the menu on e
     ['mygov-warning', 'real-footscray'],
     ['payid-upgrade', 'unexpected-deposit'],
     ['unexpected-deposit', 'bank-callback'],
+    ['app-permissions', 'safe-apps'],
+    ['safe-apps', 'app-permissions'],
+    ['device-safety', 'safe-apps'],
     ['youth-robux', 'youth-gaming'],
     ['youth-gaming', 'youth-group-chat'],
     ['youth-group-chat', 'social-safety'],

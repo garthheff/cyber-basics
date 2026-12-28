@@ -182,7 +182,10 @@ test('cancelling while the new audio loads never restarts an old episode', async
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeCloseTo(42, 1);
 });
 
-const builtInEpisodes = ['youth-robux', 'youth-gaming', 'youth-group-chat'];
+const builtInEpisodes = [
+  'app-permissions', 'safe-apps', 'device-safety',
+  'youth-robux', 'youth-gaming', 'youth-group-chat',
+];
 
 test('built-in Australian voices play directly and keep the saved voice choice for other videos', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 650 });
@@ -211,7 +214,7 @@ test('built-in Australian voices play directly and keep the saved voice choice f
   await expectNarration(page, true);
 });
 
-test('teaching downloads use the existing Australian track for the three youth videos', async ({ page }) => {
+test('teaching downloads use the built-in Australian track for mobile safety and youth videos', async ({ page }) => {
   await page.goto('./?info#terms');
   await page.getByText('Download a video for teaching').click();
   const picker = page.getByLabel('Choose a video');

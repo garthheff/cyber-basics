@@ -130,6 +130,9 @@ function Spotlight({ v, play, started }: { v: Episode; play: Controls['play']; s
     'family-message',
     'mygov-warning',
     'unexpected-deposit',
+    'app-permissions',
+    'safe-apps',
+    'device-safety',
   ].includes(v.slug)
     ? 'margaret'
     : 'sam-laptop';

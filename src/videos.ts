@@ -220,6 +220,33 @@ export const lessons: Episode[] = [
     color: '#ffae95',
     keywords: 'mistaken payment unexpected transfer mistaken deposit banking reversal cash refund bank money mule',
   },
+  {
+    slug: 'app-permissions',
+    title: 'What happens when you tap Allow?',
+    description: 'Margaret wants to brighten one photo of her grandkids. Does the app need to see her other photos or read her contacts?',
+    duration: 135,
+    topic: 'Privacy & security',
+    color: '#bda9fc',
+    keywords: 'app permissions limited access photos contacts camera location privacy settings iPhone iPad Android tablet',
+  },
+  {
+    slug: 'safe-apps',
+    title: 'Is that app safe to install?',
+    description: 'Two apps have almost identical names and logos. Margaret checks who made them and what the free trial will cost.',
+    duration: 140,
+    topic: 'Privacy & security',
+    color: '#ffd460',
+    keywords: 'apps downloads App Store Google Play developer advertising subscriptions reviews remote access screen sharing scam',
+  },
+  {
+    slug: 'device-safety',
+    title: 'How safe is your phone or tablet?',
+    description: 'Margaret leaves her phone at a café. See how a few settings help protect her photos and get her phone back.',
+    duration: 145,
+    topic: 'Privacy & security',
+    color: '#93e4d8',
+    keywords: 'mobile phone tablet passcode lock screen fingerprint face unlock security updates backups lost device Apple Find My Android Find Hub',
+  },
 ];
 
 // This series has its own numbering, matching the title cards in the videos.
@@ -646,6 +673,9 @@ const followUps: Record<Slug, Slug> = {
   'mygov-warning': 'real-footscray',
   'payid-upgrade': 'unexpected-deposit',
   'unexpected-deposit': 'bank-callback',
+  'app-permissions': 'safe-apps',
+  'safe-apps': 'app-permissions',
+  'device-safety': 'safe-apps',
   'maggie-romance': 'real-booking',
   'real-booking': 'real-broome',
   'real-broome': 'real-footscray',

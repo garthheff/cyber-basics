@@ -1,5 +1,6 @@
 import { Star } from './FeatureArt';
 import { moreIllustrations } from './MoreCovers';
+import { mobileIllustrations } from './MobileCovers';
 import type { Slug } from './videos';
 
 const ink = '#181621',
@@ -641,6 +642,7 @@ function ChatSupport() {
 
 const illustrations = {
   ...moreIllustrations,
+  ...mobileIllustrations,
   'youth-robux': <PrizeOffer />,
   'youth-gaming': <GameChat />,
   'youth-group-chat': <ChatSupport />,

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { currentStep, sections } from '../src/pathSteps';
 import { showPlaybackSettings } from './playback-menu';
-import { videos, type Slug } from '../src/videos';
+import { lessons, videos, type Slug } from '../src/videos';
 
 const enter = (page: Page) => page.getByRole('button', { name: 'One at a time' });
 const leave = (page: Page) => page.getByRole('button', { name: 'Show full library' });
@@ -17,6 +17,11 @@ async function close(page: Page) {
 }
 
 test('each video is reachable exactly once in small, themed groups', () => {
+  const devices = sections.findIndex(({ title }) => title === 'Look after your devices');
+  expect(sections[devices - 1]).toEqual({
+    title: 'Protect your phone or tablet',
+    slugs: ['app-permissions', 'safe-apps', 'device-safety'],
+  });
   const order = sections.flatMap(({ slugs }) => slugs);
   expect([...order].sort()).toEqual(videos.map(({ slug }) => slug).sort());
   const watched = new Set<Slug>();
@@ -100,7 +105,7 @@ test('guided steps honour the checklist and watched videos without changing eith
   await expect(watch(page)).toHaveAttribute('href', '?watch=phishing');
   await leave(page).click();
   await expect(page.getByRole('checkbox', { name: /each password unique/ })).toBeChecked();
-  await expect(page.locator('#videos .archive-count')).toHaveText('3 of 20');
+  await expect(page.locator('#videos .archive-count')).toHaveText('3 of ' + (lessons.length - 1));
   await page.locator('#videos .archive-head').click();
   await expect(page.locator('#videos-history .rack-tick[aria-pressed="true"]')).toHaveCount(3);
 });
